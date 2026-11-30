@@ -88,7 +88,7 @@ export function TodayView({
         : `/${workspaceSlug}/calendar`,
     });
   }
-  if (firstUnpaidInvoice) {
+  if (financeOn && firstUnpaidInvoice) {
     // No dedicated Invoice Detail route exists yet — Finance is the
     // closest existing screen, opened with the invoice pre-selected so
     // it's highlighted and scrolled into view instead of making the
@@ -109,16 +109,18 @@ export function TodayView({
       </header>
 
       {/* Neutral cards: colour is reserved for the one number that needs attention. */}
-      <section className={`${styles.metrics} ${financeOn ? styles.metricsFour : ""}`}>
+      <section className={`${styles.metrics} ${financeOn ? styles.metricsFour : styles.metricsTwo}`}>
         <div className={styles.metricCard}>
           <span className={styles.metricLabel}>{dashboard.cardToday}</span>
           <span className={styles.metricValue}>{todayAppointments.length}</span>
           <span className={styles.metricMeta}>{dashboard.cardBookings}</span>
         </div>
-        <div className={`${styles.metricCard} ${styles.metricWide}`}>
-          <span className={styles.metricLabel}>{dashboard.cardRevenue}</span>
-          <span className={styles.metricValue}>{formatCurrency(revenueToday, "EUR", locale)}</span>
-        </div>
+        {financeOn ? (
+          <div className={`${styles.metricCard} ${styles.metricWide}`}>
+            <span className={styles.metricLabel}>{dashboard.cardRevenue}</span>
+            <span className={styles.metricValue}>{formatCurrency(revenueToday, "EUR", locale)}</span>
+          </div>
+        ) : null}
         <div className={styles.metricCard}>
           <span className={styles.metricLabel}>{dashboard.cardRequests}</span>
           <span className={`${styles.metricValue} ${pendingToday.length > 0 ? styles.metricValueAttention : ""}`}>{pendingToday.length}</span>

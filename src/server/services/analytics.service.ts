@@ -6,6 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { RepositoryError, RepositoryNotFoundError, toRepositoryError } from "@/server/repository/errors";
 import { analyticsRangeSchema, type AnalyticsRangeInput } from "@/server/validation/analytics.schema";
 import { mapAnalyticsOverview, type AnalyticsOverview } from "@/features/analytics/overview";
+import { isFeatureEnabled } from "@/lib/config/features";
 
 /**
  * Analytics for REAL workspaces: one call to the SECURITY INVOKER SQL function `analytics_overview`
@@ -32,5 +33,24 @@ export async function getAnalyticsOverview(session: Session, input: AnalyticsRan
   });
   if (error) throw toRepositoryError(error, "analytics.overview");
   if (!data || typeof data !== "object") throw new RepositoryError("analytics.overview");
-  return mapAnalyticsOverview(data, can(session.role, "financial_bucket.private.view"));
+  const overview = mapAnalyticsOverview(data, can(session.role, "financial_bucket.private.view"));
+  return isFeatureEnabled("finance") ? overview : withoutMoney(overview);
+}
+
+/**
+ * Finance module switched off (SERVICEOS_FEATURES): no money leaves the server at all —
+ * neither the finance section nor the amounts of quotes/jobs. Counts stay.
+ */
+export function withoutMoney(overview: AnalyticsOverview): AnalyticsOverview {
+  const { finance: _finance, ...rest } = overview;
+  void _finance;
+  return {
+    ...rest,
+    permissions: { ...overview.permissions, finance: false, privateBucket: false },
+    work: overview.work && {
+      ...overview.work,
+      quotes: overview.work.quotes.map((r) => ({ ...r, minor: 0 })),
+      jobs: overview.work.jobs.map((r) => ({ ...r, minor: 0 })),
+    },
+  };
 }

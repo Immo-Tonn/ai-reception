@@ -257,7 +257,7 @@ function Overview({
                 <span>
                   {messages.quotesTitle}: {statusLabel(r.status)} <span className={styles.muted}>({r.count})</span>
                 </span>
-                <span>{money(r.minor, r.currency)}</span>
+                {data.permissions.finance ? <span>{money(r.minor, r.currency)}</span> : null}
               </div>
             ))}
             {work.jobs.map((r) => (
@@ -265,7 +265,7 @@ function Overview({
                 <span>
                   {messages.jobsTitle}: {statusLabel(r.status)} <span className={styles.muted}>({r.count})</span>
                 </span>
-                <span>{money(r.minor, r.currency)}</span>
+                {data.permissions.finance ? <span>{money(r.minor, r.currency)}</span> : null}
               </div>
             ))}
             {work.projects.map((r) => (
