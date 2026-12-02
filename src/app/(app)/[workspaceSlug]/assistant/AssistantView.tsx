@@ -12,7 +12,11 @@ interface TextMessage {
   id: string;
   role: "user" | "assistant";
   text: string;
+  /** A notice shown in the thread (limit, error). Never sent back to the model as history. */
+  notice?: boolean;
 }
+
+export type AssistantMode = "demo" | "live" | "unavailable";
 
 interface ActionMessage {
   kind: "action";
@@ -25,9 +29,11 @@ type ThreadMessage = TextMessage | ActionMessage;
 export function AssistantView({
   workspaceSlug,
   messages,
+  mode,
 }: {
   workspaceSlug: string;
   messages: Messages["assistant"];
+  mode: AssistantMode;
 }) {
   const router = useRouter();
   const [thread, setThread] = useState<ThreadMessage[]>([
@@ -38,6 +44,9 @@ export function AssistantView({
   // — keeps the button from re-firing and shows the card as handled.
   const [confirmedActionIds, setConfirmedActionIds] = useState<Set<string>>(new Set());
 
+  const [pending, setPending] = useState(false);
+  const live = mode === "live";
+
   const suggestions = [
     messages.suggestion1,
     messages.suggestion2,
@@ -45,7 +54,52 @@ export function AssistantView({
     messages.suggestion4,
   ];
 
+  async function sendLive(raw: string) {
+    const text = raw.trim().slice(0, 1000);
+    if (!text || pending) return;
+    const userMessage: TextMessage = { kind: "text", id: newLocalId("user"), role: "user", text };
+    // The server keeps no chat: send the conversation so far (no intro, no notices).
+    const history = [...thread, userMessage]
+      .filter((m): m is TextMessage => m.kind === "text" && m.id !== "intro" && !m.notice)
+      .map((m) => ({ role: m.role, content: m.text }));
+    setThread((current) => [...current, userMessage]);
+    setDraft("");
+    setPending(true);
+    const notice = (text: string): TextMessage => ({ kind: "text", id: newLocalId("assistant"), role: "assistant", text, notice: true });
+    try {
+      const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceSlug)}/ai/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+      });
+      if (response.ok) {
+        const data = (await response.json()) as { reply?: string };
+        const reply = typeof data.reply === "string" && data.reply.trim() ? data.reply : null;
+        setThread((current) => [
+          ...current,
+          reply ? { kind: "text", id: newLocalId("assistant"), role: "assistant", text: reply } : notice(messages.errorGeneric),
+        ]);
+      } else if (response.status === 429) {
+        const retry = Number(response.headers.get("Retry-After"));
+        setThread((current) => [...current, notice(retry > 0 && retry <= 120 ? messages.tooFast : messages.limitReached)]);
+      } else if (response.status === 503) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        setThread((current) => [...current, notice(data.error === "budget_exhausted" ? messages.budgetExhausted : messages.unavailableNotice)]);
+      } else {
+        setThread((current) => [...current, notice(messages.errorGeneric)]);
+      }
+    } catch {
+      setThread((current) => [...current, notice(messages.errorGeneric)]);
+    } finally {
+      setPending(false);
+    }
+  }
+
   function send(text: string) {
+    if (live) {
+      void sendLive(text);
+      return;
+    }
     if (!text.trim()) return;
     const userMessage: TextMessage = {
       kind: "text",
@@ -103,12 +157,23 @@ export function AssistantView({
         <p className={styles.subtitle}>{messages.subtitle}</p>
       </header>
 
-      <div className={styles.attentionRow}>
-        <span className={styles.attentionChip}>2 unconfirmed</span>
-        <span className={styles.attentionChip}>€420 overdue</span>
-        <span className={styles.attentionChip}>1 empty slot</span>
-      </div>
+      {mode === "demo" && (
+        <div className={styles.attentionRow}>
+          <span className={styles.attentionChip}>2 unconfirmed</span>
+          <span className={styles.attentionChip}>€420 overdue</span>
+          <span className={styles.attentionChip}>1 empty slot</span>
+        </div>
+      )}
 
+      {mode === "unavailable" && (
+        <div className={styles.thread}>
+          <div className={styles.bubbleRow}>
+            <div className={`${styles.bubble} ${styles.bubbleAssistant}`}>{messages.unavailableNotice}</div>
+          </div>
+        </div>
+      )}
+
+      {mode !== "unavailable" && (
       <div className={styles.thread}>
         {thread.map((message) => {
           if (message.kind === "action") {
@@ -151,6 +216,12 @@ export function AssistantView({
           );
         })}
 
+        {pending && (
+          <div className={styles.bubbleRow}>
+            <div className={`${styles.bubble} ${styles.bubbleAssistant}`} role="status">{messages.thinking}</div>
+          </div>
+        )}
+
         {thread.length === 1 && (
           <div className={styles.suggestions}>
             {suggestions.map((suggestion) => (
@@ -167,19 +238,23 @@ export function AssistantView({
           </div>
         )}
       </div>
+      )}
 
+      {mode !== "unavailable" && (
       <form suppressHydrationWarning className={styles.composer} onSubmit={handleSubmit}>
         <input suppressHydrationWarning
           type="text"
           className={styles.composerInput}
           placeholder={messages.composerPlaceholder}
           value={draft}
+          maxLength={1000}
           onChange={(event) => setDraft(event.target.value)}
         />
-        <button type="submit" className={styles.sendButton} disabled={!draft.trim()} aria-label={messages.send}>
+        <button type="submit" className={styles.sendButton} disabled={!draft.trim() || pending} aria-label={messages.send}>
           <Icon name="send" size={18} />
         </button>
       </form>
+      )}
     </div>
   );
 }

@@ -14,8 +14,10 @@
     "check:legal": "LEGAL_RELEASE_CHECK=1 vitest run src/content/legal"
   },
   "dependencies": {
+    "@ai-sdk/openai": "4.0.125",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.2",
+    "ai": "7.0.184",
     "next": "16.4.6",
     "qrcode": "^1.5.4",
     "react": "19.2.8",
