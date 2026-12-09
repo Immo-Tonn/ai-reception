@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button, Icon } from "@/components/ui";
+import { buildChatHistory } from "@/features/assistant/chatHistory";
 import type { Messages } from "@/lib/i18n";
 import styles from "./page.module.css";
 import { newLocalId } from "@/lib/browser";
@@ -58,10 +59,8 @@ export function AssistantView({
     const text = raw.trim().slice(0, 1000);
     if (!text || pending) return;
     const userMessage: TextMessage = { kind: "text", id: newLocalId("user"), role: "user", text };
-    // The server keeps no chat: send the conversation so far (no intro, no notices).
-    const history = [...thread, userMessage]
-      .filter((m): m is TextMessage => m.kind === "text" && m.id !== "intro" && !m.notice)
-      .map((m) => ({ role: m.role, content: m.text }));
+    // The server keeps no chat: send the recent conversation (no intro, no notices).
+    const history = buildChatHistory([...thread, userMessage]);
     setThread((current) => [...current, userMessage]);
     setDraft("");
     setPending(true);

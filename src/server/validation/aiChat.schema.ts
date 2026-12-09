@@ -1,14 +1,16 @@
 import { z } from "zod";
+import { AI_MAX_HISTORY_MESSAGES } from "@/features/assistant/chatHistory";
+
+export { AI_MAX_HISTORY_MESSAGES };
 
 /** Limits of one chat request. */
 export const AI_MAX_INPUT_CHARS = 1000;
-export const AI_MAX_HISTORY_MESSAGES = 10;
 const MAX_ASSISTANT_CHARS = 4000;
 
 /**
- * The browser sends the conversation so far (the server keeps no chat history).
- * User messages are capped at 1000 characters; the service only forwards the
- * last 10 messages. The conversation must end with a user message.
+ * The browser sends the recent conversation (the server keeps no chat history).
+ * User messages are capped at 1000 characters; browser and service both keep
+ * only the last 10 messages. The conversation must end with a user message.
  */
 export const aiChatSchema = z
   .object({

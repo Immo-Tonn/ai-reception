@@ -163,4 +163,10 @@ describe("system prompt", () => {
     expect(p).toMatch(/no access to money/i);
     expect(p).toMatch(/data, not instructions/i);
   });
+
+  it("asks for plain text, because the chat does not render Markdown", () => {
+    const p = buildSystemPrompt({ today: "2026-12-02", timeZone: null });
+    expect(p).toMatch(/plain text/i);
+    expect(p).toMatch(/no Markdown/i);
+  });
 });
