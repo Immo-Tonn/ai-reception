@@ -169,4 +169,20 @@ describe("system prompt", () => {
     expect(p).toMatch(/plain text/i);
     expect(p).toMatch(/no Markdown/i);
   });
+
+  it("keeps names as stored: no translation, no transliteration into Cyrillic", () => {
+    const p = buildSystemPrompt({ today: "2026-12-02", timeZone: null });
+    expect(p).toMatch(/names of clients, team members and services exactly as the tools return them/i);
+    expect(p).toMatch(/never translate or transliterate/i);
+  });
+
+  it("addresses the user formally in German", () => {
+    const p = buildSystemPrompt({ today: "2026-12-02", timeZone: null });
+    expect(p).toMatch(/in German.*"Sie".*never "du"/i);
+  });
+
+  it("names the team member stored as \"You\" in the answer's language", () => {
+    const p = buildSystemPrompt({ today: "2026-12-02", timeZone: null });
+    expect(p).toMatch(/team member "You".*"Sie".*"Вы".*"Ви"/i);
+  });
 });
