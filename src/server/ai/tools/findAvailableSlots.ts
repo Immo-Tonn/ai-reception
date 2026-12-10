@@ -17,8 +17,6 @@ import {
 import { getWorkspaceTimeZone } from "@/server/services/finance.service";
 import type { AiTool } from "../provider";
 
-const MAX_SLOTS = 30;
-
 export const findAvailableSlotsInput = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD").describe("Day, YYYY-MM-DD (workspace local date)"),
   serviceId: z.string().trim().max(100).optional().describe("Service id from a previous call. Omit to get the list of services first."),
@@ -88,12 +86,20 @@ export function createFindAvailableSlotsTool(session: Session): AiTool {
         ...external,
       }).sort((a, b) => a.time.localeCompare(b.time) || a.staffName.localeCompare(b.staffName));
 
+      // Never cut this list: the model reads the last time it gets as the end of the
+      // free day. Grouping by person keeps it small (each name is sent once).
+      const byStaff = new Map<string, { staff: string; times: string[] }>();
+      for (const slot of slots) {
+        const person = byStaff.get(slot.staffId) ?? { staff: slot.staffName, times: [] };
+        person.times.push(slot.time);
+        byStaff.set(slot.staffId, person);
+      }
+
       return {
         date: input.date,
         service: { id: service.id, name: service.name, durationMinutes: service.durationMinutes },
-        slots: slots.slice(0, MAX_SLOTS).map((s) => ({ time: s.time, staff: s.staffName })),
+        team: [...byStaff.values()],
         total: slots.length,
-        truncated: slots.length > MAX_SLOTS,
       };
     },
   };
