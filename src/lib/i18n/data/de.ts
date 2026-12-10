@@ -8,7 +8,7 @@ export const de: Messages = {
     showPassword: "Passwort anzeigen",
     hidePassword: "Passwort verbergen",
     back: "Zurück",
-    you: "Du",
+    you: "Sie",
     backToBusiness: "ServiceOS für Unternehmen",
     backToClientArea: "Kundenbereich",
   },

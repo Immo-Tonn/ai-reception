@@ -144,7 +144,7 @@ describe("client / booking screens: no hard-coded English UI text", () => {
   it("common.you is translated in every non-English locale", () => {
     expect(uk.common.you).toBe("Ви");
     expect(ru.common.you).toBe("Вы");
-    expect(de.common.you).not.toBe("You");
+    expect(de.common.you).toBe("Sie");
     expect(en.common.you).toBe("You");
   });
 });
