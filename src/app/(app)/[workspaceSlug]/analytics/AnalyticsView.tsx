@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useAppointments } from "@/features/appointments/useAppointments";
 import { useInvoices } from "@/features/finance/useInvoices";
+import { useFeatureEnabled } from "@/features/workspace/FeatureFlags";
 import { useLeads } from "@/features/work/useWork";
 import { computeAnalytics, type AnalyticsPeriod } from "@/features/analytics/calculations";
 import type { FinancialBucket } from "@/features/appointments/types";
@@ -22,7 +23,8 @@ export function AnalyticsView({
   messages: Messages["analytics"];
 }) {
   const { items: appointments } = useAppointments(workspaceSlug);
-  const { items: invoices } = useInvoices(workspaceSlug);
+  const financeOn = useFeatureEnabled("finance");
+  const { items: invoices } = useInvoices(workspaceSlug, financeOn);
   const today = useWorkspaceToday(workspaceSlug);
   const { items: leads } = useLeads(workspaceSlug);
   const workspace = useMemo(() => getWorkspaceConfig(workspaceSlug), [workspaceSlug]);
@@ -74,11 +76,13 @@ export function AnalyticsView({
           <option value={90}>{messages.period90}</option>
         </select>
 
-        <select suppressHydrationWarning className={styles.select} value={bucket} onChange={(event) => setBucket(event.target.value as FinancialBucket | "all")}>
-          <option value="all">{messages.bucketAll}</option>
-          <option value="main">{messages.bucketMain}</option>
-          <option value="private">{messages.bucketPrivate}</option>
-        </select>
+        {financeOn ? (
+          <select suppressHydrationWarning className={styles.select} value={bucket} onChange={(event) => setBucket(event.target.value as FinancialBucket | "all")}>
+            <option value="all">{messages.bucketAll}</option>
+            <option value="main">{messages.bucketMain}</option>
+            <option value="private">{messages.bucketPrivate}</option>
+          </select>
+        ) : null}
 
         <select suppressHydrationWarning className={styles.select} value={service} onChange={(event) => setService(event.target.value)}>
           <option value="all">{messages.filterAllOption}</option>
@@ -99,22 +103,24 @@ export function AnalyticsView({
         </select>
       </div>
 
-      <div className={styles.revenueCard}>
-        <div className={styles.revenueLabel}>{messages.revenueTitle}</div>
-        <div className={styles.revenueValue}>
-          {formatCurrency(result.revenue.combined, result.revenue.currency, locale)}
+      {financeOn ? (
+        <div className={styles.revenueCard}>
+          <div className={styles.revenueLabel}>{messages.revenueTitle}</div>
+          <div className={styles.revenueValue}>
+            {formatCurrency(result.revenue.combined, result.revenue.currency, locale)}
+          </div>
+          <div className={styles.revenueBreakdown}>
+            <span>
+              <span className={styles.revenueDotMain} />
+              {messages.bucketMain}: {formatCurrency(result.revenue.main, result.revenue.currency, locale)}
+            </span>
+            <span>
+              <span className={styles.revenueDotPrivate} />
+              {messages.bucketPrivate}: {formatCurrency(result.revenue.private, result.revenue.currency, locale)}
+            </span>
+          </div>
         </div>
-        <div className={styles.revenueBreakdown}>
-          <span>
-            <span className={styles.revenueDotMain} />
-            {messages.bucketMain}: {formatCurrency(result.revenue.main, result.revenue.currency, locale)}
-          </span>
-          <span>
-            <span className={styles.revenueDotPrivate} />
-            {messages.bucketPrivate}: {formatCurrency(result.revenue.private, result.revenue.currency, locale)}
-          </span>
-        </div>
-      </div>
+      ) : null}
 
       <div className={styles.summaryRow}>
         <div className={styles.summaryCard}>

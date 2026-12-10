@@ -141,6 +141,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* Finance module off: only two cards (no money), side by side at every width. */
+.metricsTwo,
+.metricsTwo.metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 /* With four cards the 2 x 2 grid is already even. */
 .metricsFour .metricWide {
   grid-column: auto;
