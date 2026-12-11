@@ -108,6 +108,7 @@
 
 .bubble {
   max-width: 84%;
+  white-space: pre-wrap;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   font-size: var(--font-size-body);

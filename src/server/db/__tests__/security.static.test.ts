@@ -175,6 +175,7 @@ describe("service-role and secret hygiene", () => {
     const importers = sources.filter((f) => /createSupabaseAdminClient/.test(read(f))).map(rel).sort();
     expect(importers).toEqual([
       "src/lib/supabase/admin.ts",
+      "src/server/ai/usage.ts", // the ONLY insert into ai_usage (0035) + the global month total: after the server checked session + membership
       "src/server/audit/deps.ts", // the ONLY insert into audit_logs (0033): after the server checked user + membership
       "src/server/auth/supabaseBusinessAuth.ts", // roll back a half-made sign-up
       "src/server/billing/subscriptions.ts", // workspace_subscriptions (0034: no RLS policies, service role only; callers authorize first)
@@ -193,6 +194,30 @@ describe("service-role and secret hygiene", () => {
       .filter((f) => /from\(["']audit_logs["']\)\s*\.insert\(/.test(read(f).replace(/\s+/g, " ")))
       .map(rel);
     expect(inserts).toEqual(["src/server/audit/deps.ts"]);
+  });
+
+  it("ai_usage is written from exactly one place, and only the server can (never a user client)", () => {
+    const inserts = sources
+      .filter((f) => /from\(["']ai_usage["']\)\s*\.insert\(/.test(read(f).replace(/\s+/g, " ")))
+      .map(rel);
+    expect(inserts).toEqual(["src/server/ai/usage.ts"]);
+  });
+
+  it("the AI SDK is imported in exactly one file; it always sends store:false and never a model string", () => {
+    const importers = sources.filter((f) => /from\s+["'](ai|@ai-sdk\/[^"']+)["']/.test(read(f))).map(rel);
+    expect(importers).toEqual(["src/server/ai/openaiProvider.ts"]);
+    const provider = read(path.join(root, "src/server/ai/openaiProvider.ts"));
+    expect(provider).toMatch(/store:\s*false/);
+    expect(provider).toMatch(/model:\s*openai\.responses\(/); // a provider object, never a "provider/model" string (that would use the AI Gateway)
+  });
+
+  it("the AI tools read no money fields; the key is read in one file only", () => {
+    const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    for (const f of sources.filter((f) => rel(f).startsWith("src/server/ai/tools/"))) {
+      expect(strip(read(f)), rel(f)).not.toMatch(/\b(price|amount|invoice|payment|revenue|financialBucket|bucket|paid|currency|notes)\b/i);
+    }
+    const keyReaders = sources.filter((f) => /OPENAI_API_KEY/.test(read(f))).map(rel);
+    expect(keyReaders).toEqual(["src/server/ai/config.ts"]);
   });
 
   it("the service-role key is read in exactly one file and never behind NEXT_PUBLIC_", () => {
