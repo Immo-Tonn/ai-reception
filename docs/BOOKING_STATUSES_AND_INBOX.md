@@ -106,7 +106,7 @@ filter, read/unread filter, newest/oldest, groups by day (workspace timezone),
 links to the appointment (calendar opens on its day) and to the client.
 Works without 0027 (events simply have no snapshot).
 
-## 5. Feature flags (Finance, Analytics) — `src/lib/config/features.ts`
+## 5. Feature flags (Finance, Analytics, AI assistant) — `src/lib/config/features.ts`
 
 In plain words: `SERVICEOS_FEATURES` is a list of the unfinished modules that
 are switched ON for one deployment. It is read on the server when a page is
@@ -117,19 +117,38 @@ is only hidden and locked.
 
 | Value | Result |
 |---|---|
-| not set + `next dev` / tests | both on |
-| not set + production build (Vercel production AND preview) | both off |
-| `finance,analytics` | both on |
+| not set + `next dev` / tests | all on |
+| not set + production build (Vercel production AND preview) | all off |
+| `finance,analytics,ai` | all on |
+| `finance,analytics` | finance and analytics; AI assistant off |
 | `finance` | only finance |
-| `""` | both off |
+| `ai` | only the AI assistant |
+| `""` | all off |
 
-Off means: hidden in Sidebar / More / Quick create, `notFound()` on the pages,
-every finance / analytics Server Action answers `not_found`, the Today
-"Outstanding" card and the client's invoice section disappear, no invoice
-requests are made. Code, tables, data and calendar price / paid stay.
-Re-enable: set the variable in Vercel and redeploy.
+A set variable switches on exactly what it lists, so add `ai` to an existing
+value to keep the assistant on.
+
+Finance / Analytics off means: hidden in Sidebar / More / Quick create,
+`notFound()` on the pages, every finance / analytics Server Action answers
+`not_found`, the Today "Outstanding" card and the client's invoice section
+disappear, no invoice requests are made. Code, tables, data and calendar
+price / paid stay. Re-enable: set the variable in Vercel and redeploy.
+
+AI assistant off means: the Assistant page stays in the menu but says the
+assistant is unavailable, and the chat endpoint refuses requests. No request
+goes to OpenAI.
+
+The flag alone does not switch the assistant on. It also needs
+`OPENAI_API_KEY` (server env) and `AI_DISABLED` must not be `true` (kill
+switch). It is never available in demo workspaces or to the `accountant`
+role. Other settings (model, monthly budget): `src/server/ai/config.ts` and
+`.env.example`. Before enabling it for customers: name OpenAI as a data
+recipient in the Datenschutzerklärung and sign a DPA with OpenAI.
 
 ### Recommended setup per environment
+
+The table is about Finance / Analytics. The AI assistant sends appointment and
+client data to OpenAI, so it follows the Datenschutz condition above.
 
 | Environment | Database | `SERVICEOS_FEATURES` | Who sees Finance / Analytics |
 |---|---|---|---|
