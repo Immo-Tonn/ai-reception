@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Button, Icon, Input, Sheet } from "@/components/ui";
 import { ClientPicker } from "./ClientPicker";
 import type { ClientRecord } from "@/features/clients/types";
@@ -21,6 +21,7 @@ import type { ServiceDefinition } from "@/features/services/types";
 import { getServiceLabel } from "@/features/services/label";
 import type { StaffMember } from "@/features/staff/types";
 import { getStaffLabel } from "@/features/staff/label";
+import { resolveFormStaff } from "@/features/appointments/formStaff";
 import type { ResourceDefinition } from "@/features/resources/types";
 import { getResourceLabel } from "@/features/resources/label";
 import type { WorkingHoursProfile } from "@/features/workingHours/types";
@@ -123,7 +124,7 @@ export function AppointmentSheet({
   const [client, setClient] = useState(initialValue?.client ?? prefillClient ?? "");
   const [selectedClientId, setSelectedClientId] = useState<string | undefined>(initialValue?.clientId);
   const [serviceName, setServiceName] = useState(initialValue?.service ?? services[0]?.name ?? "");
-  const [staff, setStaff] = useState(initialValue?.staff ?? staffList[0]?.name ?? "");
+  const [chosenStaff, setStaff] = useState(initialValue?.staff ?? staffList[0]?.name ?? "");
   const [date, setDate] = useState(initialValue?.date ?? defaultDate ?? today ?? todayIso());
   const [time, setTime] = useState(initialValue?.time ?? "09:00");
   const [duration, setDuration] = useState(
@@ -151,6 +152,12 @@ export function AppointmentSheet({
   const [saving, setSaving] = useState(false);
 
   const selectedService = services.find((s) => s.name === serviceName);
+  const { staff, options: staffOptions } = resolveFormStaff({
+    staffList,
+    allowedStaffIds: selectedService?.allowedStaffIds ?? [],
+    chosen: chosenStaff,
+    keep: initialValue && serviceName === initialValue.service ? initialValue.staff : undefined,
+  });
   const selectedStaffId = staffList.find((s) => s.name === staff)?.id;
 
   // Picking a service fills in its duration/price, but only when creating —
@@ -165,15 +172,7 @@ export function AppointmentSheet({
     if (!next.requiredResourceType) setResourceId(null);
   }
 
-  const eligibleStaff = useMemo(() => {
-    if (!selectedService || selectedService.allowedStaffIds.length === 0) return staffList;
-    return staffList.filter((s) => selectedService.allowedStaffIds.includes(s.id));
-  }, [selectedService, staffList]);
-
-  const eligibleResources = useMemo(
-    () => resources.filter((r) => r.type === selectedService?.requiredResourceType),
-    [resources, selectedService],
-  );
+  const eligibleResources = resources.filter((r) => r.type === selectedService?.requiredResourceType);
 
   const availability = checkAvailability(selectedStaffId ?? staff, date, time, duration, workingHours, staff);
   const conflict = findConflicts(
@@ -442,9 +441,9 @@ export function AppointmentSheet({
             value={staff}
             onChange={(event) => setStaff(event.target.value)}
           >
-            {eligibleStaff.map((item) => (
-              <option key={item.id} value={item.name}>
-                {getStaffLabel(item.name, youLabel)}
+            {staffOptions.map((name) => (
+              <option key={name} value={name}>
+                {getStaffLabel(name, youLabel)}
               </option>
             ))}
           </select>
