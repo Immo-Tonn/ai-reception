@@ -92,7 +92,7 @@ async function checkBusinessRules(
     "id" | "staff" | "resourceId" | "date" | "time" | "durationMinutes" | "service"
   > &
     Partial<Pick<Appointment, "staffId" | "serviceId">>,
-  options: { rejectInactiveService?: boolean; checkExternalCalendar?: boolean } = {},
+  options: { rejectInactiveService?: boolean; checkServiceStaff?: boolean; checkExternalCalendar?: boolean } = {},
 ) {
   const [existing, services, staffList, workingHours] = await Promise.all([
     getServerAppointmentsRepository(session.workspaceId).list(),
@@ -111,6 +111,12 @@ async function checkBusinessRules(
   const staff =
     staffList.find((s) => (candidate.staffId ? s.id === candidate.staffId : s.name === candidate.staff)) ??
     ({ id: candidate.staffId ?? candidate.staff, name: candidate.staff } as const);
+  // The service's team restriction (`service_staff`; empty = everyone) — the same rule the
+  // form (formStaff.ts) and Public Booking apply. Checked only when the person or the
+  // service is new, so an old appointment keeps its person while edited.
+  if (options.checkServiceStaff && "allowedStaffIds" in service && service.allowedStaffIds.length > 0 && !service.allowedStaffIds.includes(staff.id)) {
+    throw new BusinessRuleError(`${candidate.staff} does not offer this service.`, "staff_not_allowed");
+  }
 
   // External calendar busy time counts only when the slot itself changes (a
   // new appointment, another time/person/duration): editing notes or status of
@@ -236,7 +242,7 @@ export async function createAppointment(
     time: data.time,
     durationMinutes: data.durationMinutes,
     service: data.service,
-  }, { rejectInactiveService: true, checkExternalCalendar: true });
+  }, { checkServiceStaff: true, rejectInactiveService: true, checkExternalCalendar: true });
 
   const draft: Appointment = {
     ...data,
@@ -299,6 +305,10 @@ export async function updateAppointment(
   }, {
     // Editing an old appointment keeps its (possibly archived) service; only picking another one is checked.
     rejectInactiveService: merged.serviceId !== before.serviceId || merged.service !== before.service,
+    // Likewise the person / service pairing is checked only when one of them changes.
+    checkServiceStaff:
+      (merged.staffId ?? merged.staff) !== (before.staffId ?? before.staff) ||
+      (merged.serviceId ?? merged.service) !== (before.serviceId ?? before.service),
     checkExternalCalendar: slotChanged(before, merged),
   });
 

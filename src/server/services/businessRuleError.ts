@@ -5,6 +5,7 @@ export class BusinessRuleError extends Error {
       | "resource_conflict"
       | "outside_working_hours"
       | "service_inactive"
+      | "staff_not_allowed"
       | "resource_type_mismatch"
       | "invalid_work_transition"
       | "external_calendar_busy"
