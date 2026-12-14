@@ -7,6 +7,17 @@ export const AI_RULES = {
   workspaceDay: { scope: "ai_chat_workspace_day", limit: 300, windowSeconds: 86_400 },
 } as const satisfies Record<string, RateLimitRule>;
 
+/**
+ * Customer-facing assistant (anonymous visitors): limited per IP, per business and for the whole
+ * deployment per day, so bots cannot run up the bill. `global` is a ceiling over every business.
+ */
+export const AI_PUBLIC_RULES = {
+  ipMinute: { scope: "ai_public_ip", limit: 8, windowSeconds: 60 },
+  ipDay: { scope: "ai_public_ip_day", limit: 40, windowSeconds: 86_400 },
+  workspaceDay: { scope: "ai_public_workspace_day", limit: 150, windowSeconds: 86_400 },
+  globalDay: { scope: "ai_public_global_day", limit: 1_000, windowSeconds: 86_400 },
+} as const satisfies Record<string, RateLimitRule>;
+
 export type LimitCheck = { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
 /**
@@ -20,6 +31,21 @@ export async function checkAiLimits(limiter: RateLimiter, ids: { userId: string;
     [AI_RULES.userMinute, user],
     [AI_RULES.userDay, user],
     [AI_RULES.workspaceDay, ids.workspaceId],
+  ];
+  for (const [rule, subject] of checks) {
+    const decision = await limiter.hit(rule, subject);
+    if (!decision.allowed) return { allowed: false, retryAfterSeconds: Math.max(1, decision.retryAfterSeconds) };
+  }
+  return { allowed: true };
+}
+
+/** Same contract as `checkAiLimits`, for anonymous visitors of a public booking page. */
+export async function checkPublicAiLimits(limiter: RateLimiter, ids: { ip: string; workspaceId: string }): Promise<LimitCheck> {
+  const checks: [RateLimitRule, string][] = [
+    [AI_PUBLIC_RULES.ipMinute, ids.ip],
+    [AI_PUBLIC_RULES.ipDay, ids.ip],
+    [AI_PUBLIC_RULES.workspaceDay, ids.workspaceId],
+    [AI_PUBLIC_RULES.globalDay, "all"],
   ];
   for (const [rule, subject] of checks) {
     const decision = await limiter.hit(rule, subject);

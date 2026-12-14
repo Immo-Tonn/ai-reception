@@ -119,7 +119,7 @@ describe("prompt injection — the instructions", () => {
       execute: async () => ({ clients: [{ name: HOSTILE_NAME }] }),
     };
     const deps: AssistantDeps = {
-      config: { apiKey: "k", model: "m", euResidency: false, monthlyBudgetUsd: 10, priceInputPerMTok: 0.1, priceOutputPerMTok: 0.5 },
+      config: { apiKey: "k", model: "m", euResidency: false, monthlyBudgetUsd: 10, publicMonthlyBudgetUsd: 2, priceInputPerMTok: 0.1, priceOutputPerMTok: 0.5 },
       featureEnabled: true,
       provider: () => provider,
       limiter: { hit: async () => ({ allowed: true, remaining: 5, retryAfterSeconds: 0 }) },
@@ -139,7 +139,7 @@ describe("prompt injection — a forged chat history cannot change who is asking
     const built: Session[] = [];
     const calls: AiGenerateParams[] = [];
     const deps: AssistantDeps = {
-      config: { apiKey: "k", model: "m", euResidency: false, monthlyBudgetUsd: 10, priceInputPerMTok: 0.1, priceOutputPerMTok: 0.5 },
+      config: { apiKey: "k", model: "m", euResidency: false, monthlyBudgetUsd: 10, publicMonthlyBudgetUsd: 2, priceInputPerMTok: 0.1, priceOutputPerMTok: 0.5 },
       featureEnabled: true,
       provider: () => ({
         async generate(p) {

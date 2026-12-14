@@ -53,6 +53,7 @@ export function BookingWizard({
   staffList,
   chromeless = false,
   headerActions,
+  prefill,
 }: {
   workspaceSlug: string;
   locale: Locale;
@@ -71,16 +72,23 @@ export function BookingWizard({
   staffList: StaffMember[];
   chromeless?: boolean;
   headerActions?: ReactNode;
+  /**
+   * A time the booking helper proposed (already validated by the server page): the form opens on
+   * "your details" with service, person, day and time chosen. Booking still re-checks the slot.
+   */
+  prefill?: { serviceId: string; staffId: string | null; staffName: string; date: string; time: string };
 }) {
   const { identity } = useClientAuth();
-  const [step, setStep] = useState<Step>("service");
+  const [step, setStep] = useState<Step>(prefill ? "details" : "service");
   // Bumped on every step change: entering the date / time step always asks the server again
   // (free times change), exactly like before.
   const [stepVisit, setStepVisit] = useState(0);
-  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
-  const [selectedStaffId, setSelectedStaffId] = useState<string | null | "any">("any");
-  const [selectedDate, setSelectedDate] = useState(() => resolveToday(new Date(), timezone));
-  const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
+  const [selectedServiceId, setSelectedServiceId] = useState<string | null>(prefill?.serviceId ?? null);
+  const [selectedStaffId, setSelectedStaffId] = useState<string | null | "any">(prefill ? (prefill.staffId ?? "any") : "any");
+  const [selectedDate, setSelectedDate] = useState(() => prefill?.date ?? resolveToday(new Date(), timezone));
+  const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(
+    prefill ? { time: prefill.time, staffId: prefill.staffId ?? "", staffName: prefill.staffName, resourceId: null } : null,
+  );
   const [result, setResult] = useState<PublicBookingResult | null>(null);
   // null = untouched: the field shows the signed-in client's details (if any),
   // so prefill needs no effect. Once typed (even to ""), the typed value wins.

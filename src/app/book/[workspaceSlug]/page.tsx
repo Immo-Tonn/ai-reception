@@ -7,7 +7,13 @@ import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getCurrentUserSafe } from "@/server/auth/supabaseBusinessAuth";
 import { isClientCalendarConnected } from "@/server/clientAccount/pageData";
+import { isFeatureEnabled } from "@/lib/config/features";
+import { readAiConfig } from "@/server/ai/config";
+import { findWorkspaceConfig } from "@/features/workspace/registry";
+import { customerStaffLabel } from "@/features/staff/customerLabel";
+import { parsePrefill } from "@/features/publicBooking/prefill";
 import { BookingWizard } from "./BookingWizard";
+import { PublicAssistant } from "./PublicAssistant";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -19,13 +25,14 @@ export default async function PublicBookingPage({
   searchParams,
 }: {
   params: Promise<{ workspaceSlug: string }>;
-  searchParams: Promise<{ from?: string | string[] }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { workspaceSlug } = await params;
   // "Back to all businesses" only for visitors who came from the ServiceOS list.
-  const cameFromList = (await searchParams).from === "client";
+  const query = await searchParams;
+  const cameFromList = query.from === "client";
   const locale = await getRequestLocale();
-  const { booking, client } = getMessages(locale);
+  const { booking, client, publicAssistant } = getMessages(locale);
   // Unknown slug = 404 inside (never another business's catalog).
   const { branding, services, staff, profile, timezone } = await loadPublicPageData(workspaceSlug);
   // A signed-in client whose calendar already subscribes gets "it will appear automatically"
@@ -33,9 +40,18 @@ export default async function PublicBookingPage({
   const user = isSupabaseConfigured() ? await getCurrentUserSafe() : null;
   const calendarConnected = user ? await isClientCalendarConnected(user.id) : false;
 
+  // The booking helper: only for real businesses (demo presets have no backend), and only when switched on.
+  const assistantEnabled = isFeatureEnabled("ai_public") && Boolean(readAiConfig()) && !findWorkspaceConfig(workspaceSlug);
+  // A time proposed by the helper, validated against THIS business's catalog (anything off = ignored).
+  const prefill = parsePrefill(query, { services, staff }, (name) =>
+    customerStaffLabel(name, { businessName: branding.businessName, neutralLabel: client.specialistNeutral }),
+  );
+
   return (
     <div className={styles.page}>
       <BookingWizard
+        key={prefill ? `${prefill.serviceId}|${prefill.staffId}|${prefill.date}|${prefill.time}` : "form"}
+        prefill={prefill ?? undefined}
         workspaceSlug={workspaceSlug}
         locale={locale}
         booking={booking}
@@ -50,6 +66,7 @@ export default async function PublicBookingPage({
         // One compact header row: language only (the theme follows the device).
         headerActions={<LanguageSwitcher currentLocale={locale} />}
       />
+      {assistantEnabled && <PublicAssistant workspaceSlug={workspaceSlug} locale={locale} messages={publicAssistant} />}
       <PublicFooter />
     </div>
   );

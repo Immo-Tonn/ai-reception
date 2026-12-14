@@ -2,7 +2,7 @@
  * Product feature flags for modules that exist (code, tables and data stay) but
  * are not shown to businesses yet. Driven by ONE server variable:
  *
- *   SERVICEOS_FEATURES = "finance,analytics,ai"   (comma list, case-insensitive)
+ *   SERVICEOS_FEATURES = "finance,analytics,ai,ai_public"   (comma list, case-insensitive)
  *
  * - Variable SET: exactly the listed modules are on (empty string = all off).
  * - Variable NOT set: on in development / tests, OFF in production builds
@@ -10,22 +10,24 @@
  *
  * "ai" is the AI assistant; it additionally needs the OpenAI key and the kill switch off (see src/server/ai/config.ts).
  *
+ * "ai_public" is the customer-facing assistant on the public booking page (needs "ai"-style config: key, kill switch off).
+ *
  * Re-enabling a module = add it to SERVICEOS_FEATURES in the Vercel project
  * and redeploy. Not a secret, not an authorization mechanism (permissions and
  * RLS still apply on top). Read on the server only; the client gets the
  * resolved booleans from the workspace layout.
  */
-export const PRODUCT_FEATURES = ["finance", "analytics", "ai"] as const;
+export const PRODUCT_FEATURES = ["finance", "analytics", "ai", "ai_public"] as const;
 export type ProductFeature = (typeof PRODUCT_FEATURES)[number];
 export type FeatureFlags = Record<ProductFeature, boolean>;
 
 export function resolveFeatureFlags(raw: string | undefined | null, nodeEnv: string | undefined): FeatureFlags {
   if (raw === undefined || raw === null) {
     const on = nodeEnv !== "production";
-    return { finance: on, analytics: on, ai: on };
+    return { finance: on, analytics: on, ai: on, ai_public: on };
   }
   const listed = new Set(raw.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean));
-  return { finance: listed.has("finance"), analytics: listed.has("analytics"), ai: listed.has("ai") };
+  return { finance: listed.has("finance"), analytics: listed.has("analytics"), ai: listed.has("ai"), ai_public: listed.has("ai_public") };
 }
 
 /** Server-side: the flags of this deployment. */

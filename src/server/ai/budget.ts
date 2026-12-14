@@ -17,3 +17,11 @@ export function costUsd(tokens: TokenTotals, config: Pick<AiConfig, "priceInputP
 export function isBudgetExhausted(spentUsd: number, config: Pick<AiConfig, "monthlyBudgetUsd">): boolean {
   return spentUsd >= config.monthlyBudgetUsd;
 }
+
+/** The public assistant stops at ITS share of the budget, and never beyond the total one. */
+export function isPublicBudgetExhausted(
+  spent: { publicUsd: number; totalUsd: number },
+  config: Pick<AiConfig, "monthlyBudgetUsd" | "publicMonthlyBudgetUsd">,
+): boolean {
+  return spent.publicUsd >= config.publicMonthlyBudgetUsd || spent.totalUsd >= config.monthlyBudgetUsd;
+}
