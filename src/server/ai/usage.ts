@@ -4,7 +4,10 @@ import type { TokenTotals } from "./budget";
 
 export interface AiUsageRow {
   workspaceId: string;
-  userId: string;
+  /** `null` for the anonymous customer-facing assistant. */
+  userId: string | null;
+  /** Default "staff". "public" needs migration 0036 (column `channel`). */
+  channel?: "staff" | "public";
   model: string;
   inputTokens: number;
   outputTokens: number;
@@ -13,8 +16,8 @@ export interface AiUsageRow {
 /** The usage ledger (migration 0035). Token counts only — never message text. */
 export interface AiUsageStore {
   record(row: AiUsageRow): Promise<void>;
-  /** Tokens of the current calendar month (UTC) over ALL workspaces. */
-  monthTotals(): Promise<TokenTotals>;
+  /** Tokens of the current calendar month (UTC) over ALL workspaces; with "public": only the customer-facing assistant (0036). */
+  monthTotals(channel?: "public"): Promise<TokenTotals>;
 }
 
 const MAX_TOKENS = 5_000_000;
@@ -38,11 +41,16 @@ export function createAiUsageStore(): AiUsageStore {
           model: row.model.slice(0, 100),
           input_tokens: clamp(row.inputTokens),
           output_tokens: clamp(row.outputTokens),
+          // Only sent for the public assistant, so the staff assistant keeps working before 0036 is applied.
+          ...(row.channel === "public" ? { channel: "public" } : {}),
         });
       if (error) throw new Error("ai_usage insert failed");
     },
-    async monthTotals() {
-      const { data, error } = await createSupabaseAdminClient().rpc("ai_usage_month_totals");
+    async monthTotals(channel) {
+      const admin = createSupabaseAdminClient();
+      const { data, error } = channel
+        ? await admin.rpc("ai_usage_month_totals_by_channel", { p_channel: channel })
+        : await admin.rpc("ai_usage_month_totals");
       const row = Array.isArray(data) ? data[0] : data;
       if (error || !row) throw new Error("ai_usage totals unavailable");
       return { inputTokens: Number(row.input_tokens), outputTokens: Number(row.output_tokens) };

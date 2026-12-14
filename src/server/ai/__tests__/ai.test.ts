@@ -8,7 +8,7 @@ import { buildSystemPrompt } from "../systemPrompt";
 import type { Session } from "@/server/auth/session";
 import type { RateLimiter } from "@/server/ratelimit";
 
-const config: AiConfig = { apiKey: "k", model: "m", euResidency: false, monthlyBudgetUsd: 10, priceInputPerMTok: 0.1, priceOutputPerMTok: 0.5 };
+const config: AiConfig = { apiKey: "k", model: "m", euResidency: false, monthlyBudgetUsd: 10, publicMonthlyBudgetUsd: 2, priceInputPerMTok: 0.1, priceOutputPerMTok: 0.5 };
 const session: Session = { userId: "u1", workspaceId: "11111111-1111-4111-8111-111111111111", role: "owner" };
 const userMsg = (content: string) => ({ role: "user" as const, content });
 

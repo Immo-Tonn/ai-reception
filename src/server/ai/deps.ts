@@ -8,6 +8,10 @@ import { createOpenAIProvider } from "./openaiProvider";
 import { createAiUsageStore } from "./usage";
 import { buildAssistantTools } from "./tools";
 import type { AssistantDeps } from "./assistant.service";
+import type { PublicAssistantDeps } from "./publicAssistant.service";
+import { buildPublicTools } from "./tools/publicTools";
+import { getPublicBookingDeps } from "@/server/booking/deps";
+import { loadPublicCatalog } from "@/server/booking/publicBooking.service";
 
 /** Production wiring of the assistant. */
 export function productionAssistantDeps(): AssistantDeps {
@@ -26,5 +30,23 @@ export function productionAssistantDeps(): AssistantDeps {
       const timeZone = await getWorkspaceTimeZone(session);
       return { today: resolveToday(new Date(), timeZone), timeZone };
     },
+  };
+}
+
+/** Production wiring of the customer-facing assistant (public catalog through the guest-booking service-role functions). */
+export function productionPublicAssistantDeps(): PublicAssistantDeps {
+  const config = readAiConfig();
+  const booking = getPublicBookingDeps();
+  return {
+    config,
+    featureEnabled: isFeatureEnabled("ai_public"),
+    provider: () => {
+      if (!config) throw new Error("ai not configured");
+      return createOpenAIProvider(config);
+    },
+    limiter: booking.rateLimiter,
+    usage: createAiUsageStore(),
+    loadCatalog: (slug) => loadPublicCatalog(booking, slug),
+    buildTools: (catalog, proposals) => buildPublicTools(catalog, booking, proposals),
   };
 }
