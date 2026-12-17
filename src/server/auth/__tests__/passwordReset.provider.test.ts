@@ -10,6 +10,8 @@ vi.mock("@/lib/supabase/server", () => ({ createSupabaseServerClient: async () =
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({}) }));
 vi.mock("@/lib/supabase/config", () => ({ isSupabaseConfigured: () => true }));
 
+vi.mock("../mailLanguage", () => ({ getMailLanguage: async () => ({ lang: "ru", redirectTo: "https://app.test/?mail_lang=ru" }) }));
+
 const { requestPasswordResetCode, verifyPasswordResetCode, completePasswordReset } = await import("../supabaseBusinessAuth");
 
 beforeEach(() => {
@@ -23,7 +25,7 @@ describe("requestPasswordResetCode", () => {
   it("answers ok when the code was sent", async () => {
     auth.resetPasswordForEmail.mockResolvedValue({ error: null });
     await expect(requestPasswordResetCode("a@x.test")).resolves.toEqual({ ok: true });
-    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("a@x.test");
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("a@x.test", { redirectTo: "https://app.test/?mail_lang=ru" });
   });
 
   it("looks the same for any other failure (no hint whether the address has an account)", async () => {

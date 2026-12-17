@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { AuthErrorCode, BusinessAuthProvider } from "./businessAuth";
+import { getMailLanguage } from "./mailLanguage";
 
 /** Maps a Supabase Auth error to a stable code. The raw message is dropped on purpose. */
 export function mapSupabaseAuthError(error: Pick<AuthError, "code" | "status"> | null | undefined): AuthErrorCode {
@@ -22,7 +23,12 @@ export const supabaseBusinessAuth: BusinessAuthProvider = {
   async signUpWithPassword(email, password) {
     if (!isSupabaseConfigured()) return { ok: false, code: "not_configured" };
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { lang, redirectTo } = await getMailLanguage();
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: lang ? { lang } : undefined, emailRedirectTo: redirectTo },
+    });
     if (error) return { ok: false, code: mapSupabaseAuthError(error) };
     // With e-mail confirmation on, an existing address comes back as a user
     // with no identities instead of an error.
@@ -115,7 +121,8 @@ export async function requestPasswordResetCode(
 ): Promise<{ ok: true } | { ok: false; code: AuthErrorCode }> {
   if (!isSupabaseConfigured()) return { ok: false, code: "not_configured" };
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  const { redirectTo } = await getMailLanguage();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
   if (!error) return { ok: true };
   const code = mapSupabaseAuthError(error);
   if (code === "rate_limited") return { ok: false, code };
