@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import Link from "next/link";
 import { BackLink } from "@/components/ui";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
@@ -11,7 +12,7 @@ import { LoginForm } from "./LoginForm";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: "Sign in — ServiceOS",
+  title: "Sign in — LiveTermin",
 };
 
 export default async function LoginPage({
@@ -26,6 +27,7 @@ export default async function LoginPage({
 
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <div className={styles.topBar}>
         <BackLink href="/business" label={common.backToBusiness} />
         <Preferences />
@@ -33,7 +35,7 @@ export default async function LoginPage({
 
       <div className={styles.body}>
         <section className={styles.brandPanel}>
-          <span className={styles.logo}>ServiceOS</span>
+          <span className={styles.logo}>LiveTermin</span>
           <div className={styles.brandContent}>
             <h1 className={styles.brandTitle}>{login.brandTitle}</h1>
             <p className={styles.brandSubtitle}>{login.brandSubtitle}</p>

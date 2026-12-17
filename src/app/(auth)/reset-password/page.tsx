@@ -7,7 +7,7 @@ import styles from "../login/page.module.css";
 import { ResetCodeForm } from "./ResetCodeForm";
 
 export const metadata: Metadata = {
-  title: "Enter code — ServiceOS",
+  title: "Enter code — LiveTermin",
 };
 
 export default async function ResetPasswordPage({

@@ -18,7 +18,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.2",
     "ai": "7.0.184",
-    "next": "16.4.6",
+    "next": "^16.5.3",
     "qrcode": "^1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -33,7 +33,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.1.1",
     "eslint": "^9",
-    "eslint-config-next": "16.4.6",
+    "eslint-config-next": "^16.5.3",
     "typescript": "^5",
     "vitest": "^4.1.11"
   },

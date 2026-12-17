@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
@@ -15,7 +16,7 @@ import { listMyBookings } from "@/server/clientAccount/clientAccount.service";
 import styles from "../client.module.css";
 
 export const metadata: Metadata = {
-  title: "Book an appointment — ServiceOS",
+  title: "Book an appointment — LiveTermin",
 };
 
 /**
@@ -62,6 +63,7 @@ export default async function ClientDiscoverPage({
 
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       {signedIn ? (
         <ClientNav client={client} active="book" />
       ) : (

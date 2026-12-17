@@ -15,7 +15,7 @@ const PROVISIONAL_ANDROID_PACKAGE = "com.serviceos.app"; // PROVISIONAL
 
 const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: "ServiceOS",
+  name: "LiveTermin",
   slug: "serviceos",
   scheme: "serviceos",
   version: "0.1.0",

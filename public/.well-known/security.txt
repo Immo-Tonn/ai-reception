@@ -1,0 +1,4 @@
+Contact: mailto:labrity@web.de
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: de, en, ru, uk
+Canonical: https://livetermin.de/.well-known/security.txt

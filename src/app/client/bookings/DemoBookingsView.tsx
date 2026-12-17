@@ -1,5 +1,6 @@
 "use client";
 
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/ui";
@@ -99,6 +100,7 @@ export function DemoBookingsView({
   if (!identity) {
     return (
       <main className={styles.screen}>
+        <MeshBackground fixed />
         {/* Same navigation as everywhere in the client area: a way back and the tab bar. */}
         <ClientNav
           client={client}
@@ -139,6 +141,7 @@ export function DemoBookingsView({
 
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <ClientNav
         client={client}
         active="bookings"

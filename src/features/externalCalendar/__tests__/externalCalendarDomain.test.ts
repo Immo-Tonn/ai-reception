@@ -182,7 +182,7 @@ describe("freshness policy", () => {
 });
 
 describe("findExternalConflicts", () => {
-  it("lists active ServiceOS appointments that overlap their person's external busy time (never cancelled ones)", () => {
+  it("lists active LiveTermin appointments that overlap their person's external busy time (never cancelled ones)", () => {
     const appt = (id: string, time: string, status: Appointment["status"] = "confirmed", staffId = "s1") =>
       ({ id, staffId, staff: "Master 1", date: "2026-10-05", time, durationMinutes: 60, service: "Cut", status, resourceId: null }) as Appointment;
     const conflicts = findExternalConflicts(

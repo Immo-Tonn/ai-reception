@@ -44,7 +44,7 @@ export function ResizingIframe({ src }: { src: string }) {
     <iframe
       ref={iframeRef}
       src={src}
-      title="ServiceOS booking"
+      title="LiveTermin booking"
       className={styles.iframeFrame}
       style={{ height }}
     />

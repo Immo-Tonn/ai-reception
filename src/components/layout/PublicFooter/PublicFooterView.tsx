@@ -13,7 +13,7 @@ export function PublicFooterView({ locale, year }: { locale: Locale; year: numbe
 
   return (
     <footer className={styles.footer}>
-      <p className={styles.item}>© {year} ServiceOS</p>
+      <p className={styles.item}>© {year} LiveTermin</p>
       <nav aria-label={legal.footerNavLabel} className={styles.nav}>
         <Link href="/impressum" prefetch={false} className={styles.link}>
           {legal.impressumLabel}

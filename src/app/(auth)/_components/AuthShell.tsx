@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { BackLink } from "@/components/ui";
@@ -12,6 +13,7 @@ export async function AuthShell({ children, audience = "business" }: { children:
   const { login } = getMessages(await getRequestLocale());
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <div className={styles.topBar}>
         <BackLink href={recoveryLoginPath(audience)} label={login.backToSignIn} />
         <Preferences />

@@ -4,7 +4,7 @@ import { getRequestLocale } from "@/lib/i18n/next";
 import { OnboardingWizard } from "./OnboardingWizard";
 
 export const metadata: Metadata = {
-  title: "Set up your workspace — ServiceOS",
+  title: "Set up your workspace — LiveTermin",
 };
 
 export default async function OnboardingPage() {

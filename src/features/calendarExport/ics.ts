@@ -74,7 +74,7 @@ export function buildIcsCalendar(
   options: { name?: string; refreshMinutes?: number; now?: Date } = {},
 ): string {
   const stamp = options.now ?? new Date();
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ServiceOS//Bookings//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//LiveTermin//Bookings//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
   if (options.name) lines.push(`X-WR-CALNAME:${escapeIcsText(options.name)}`);
   if (options.refreshMinutes) {
     lines.push(`REFRESH-INTERVAL;VALUE=DURATION:PT${options.refreshMinutes}M`, `X-PUBLISHED-TTL:PT${options.refreshMinutes}M`);

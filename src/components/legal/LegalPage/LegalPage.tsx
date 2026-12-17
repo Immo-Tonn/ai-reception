@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { BackLink } from "@/components/ui";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { getMessages } from "@/lib/i18n";
@@ -16,6 +17,7 @@ export async function LegalPage({ title, children }: { title: string; children: 
 
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <div className={styles.topBar}>
         <BackLink href="/" label={legal.back} />
         <Preferences />
