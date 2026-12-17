@@ -14,7 +14,7 @@ import { getRequestLocale } from "@/lib/i18n/next";
 export async function generateMetadata(): Promise<Metadata> {
   const { legal } = getMessages(await getRequestLocale());
   return {
-    title: `${legal.datenschutzTitle} — ServiceOS`,
+    title: `${legal.datenschutzTitle} — LiveTermin`,
     description: legal.datenschutzDescription,
     alternates: { canonical: "/datenschutz" },
     robots: { index: true, follow: true },
@@ -22,9 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Public, no auth. Layout only: NO legal text exists yet. While
- * `datenschutzApproved` is false a loud draft banner is shown; the release
- * check `npm run check:legal` fails until real, reviewed text replaces it.
+ * Public, no auth. While `datenschutzApproved` is false a banner says the legal
+ * review is pending, and `npm run check:legal` fails the release check.
  */
 export default async function DatenschutzPage() {
   const locale = await getRequestLocale();
@@ -69,16 +68,29 @@ export default async function DatenschutzPage() {
           <h2 id={`h-${s.id}`} className={styles.sectionTitle}>
             {s.title}
           </h2>
-          <p className={styles.pending}>{legal.sectionPending}</p>
+          {s.blocks.map((block, i) => (
+            <div key={block.heading ?? i}>
+              {block.heading && <h3 className={styles.subTitle}>{block.heading}</h3>}
+              {block.paragraphs?.map((t) => (
+                <p key={t} className={styles.text}>{t}</p>
+              ))}
+              {block.items && (
+                <ul className={styles.list}>
+                  {block.items.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
         </section>
       ))}
 
-      {/* Drafted from the implementation; NOT legally approved (see googleCalendarPrivacy.ts). */}
+      {/* Drafted from the implementation; open legal questions stay in googleCalendarPrivacy.ts, not on the page. */}
       <section id={GOOGLE_CALENDAR_SECTION_ID} className={styles.section} aria-labelledby={`h-${GOOGLE_CALENDAR_SECTION_ID}`}>
         <h2 id={`h-${GOOGLE_CALENDAR_SECTION_ID}`} className={styles.sectionTitle}>
           {gcal.title}
         </h2>
-        <p className={styles.todo}>{gcal.draftNote}</p>
         {!googleCalendarIntegrationLive && <p className={styles.text}><strong>{gcal.notLiveNote}</strong></p>}
         {gcal.blocks.map((block) => (
           <div key={block.heading}>
@@ -103,14 +115,6 @@ export default async function DatenschutzPage() {
             {gcal.policyLinkLabel}
           </a>
         </p>
-        <div className={styles.review} role="note">
-          <h3 className={styles.subTitle}>{gcal.reviewTitle}</h3>
-          <ul className={styles.list}>
-            {gcal.reviewNotes.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </div>
       </section>
     </LegalPage>
   );

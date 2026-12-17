@@ -8,7 +8,7 @@ import { BackLink } from "@/components/ui";
 import styles from "../client/client.module.css";
 
 export const metadata: Metadata = {
-  title: "ServiceOS for business",
+  title: "LiveTermin for business",
 };
 
 /**

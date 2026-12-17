@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 import { networkInterfaces } from "node:os";
 import { isStagingEnv, parseAllowedDevOrigins } from "./src/lib/config/appEnv";
+import { buildCsp, type CspOptions } from "./src/lib/config/csp";
+
+const csp = (frameAncestors: CspOptions["frameAncestors"]) =>
+  buildCsp({
+    frameAncestors,
+    dev: process.env.NODE_ENV === "development",
+    supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  });
 
 // DEV ONLY: say it loudly in the dev-server console if a phone on the LAN would get a page that
 // never hydrates (Next 16 blocks /_next dev resources from origins not in allowedDevOrigins).
@@ -62,7 +70,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path((?!book/[^/]+/embed$).*)",
         headers: [
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "Content-Security-Policy", value: csp("'self'") },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
         ],
       },
@@ -86,7 +94,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/book/:workspaceSlug/embed",
-        headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
+        headers: [{ key: "Content-Security-Policy", value: csp("*") }],
       },
     ];
   },

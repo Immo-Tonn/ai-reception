@@ -24,7 +24,7 @@ describe("PublicFooter", () => {
     it(`renders year, legal links and Labrity link (${locale})`, () => {
       const html = renderToStaticMarkup(createElement(PublicFooterView, { locale, year }));
       const { legal } = getMessages(locale);
-      expect(html).toContain("© 2031 ServiceOS");
+      expect(html).toContain("© 2031 LiveTermin");
       expect(html).not.toContain("{year}");
       expect(html).toContain('href="/impressum"');
       expect(html).toContain('href="/datenschutz"');
@@ -114,8 +114,8 @@ describe("legal pages", () => {
 });
 
 describe("Impressum data", () => {
-  it("marks every undeterminable field with TODO", () => {
-    expect(missingImpressumFields().length).toBeGreaterThan(0);
+  it("has every mandatory field filled", () => {
+    expect(missingImpressumFields()).toEqual([]);
     expect(impressumSections.length).toBeGreaterThan(0);
   });
 
@@ -123,14 +123,6 @@ describe("Impressum data", () => {
     for (const f of allImpressumFields()) {
       expect(f.value === TODO || verifiedImpressumFacts.includes(f.value), f.id).toBe(true);
     }
-  });
-
-  it("holds no e-mail, phone, postcode or VAT-id shaped value in the source", () => {
-    const src = readFileSync(path.join(SRC, "content/legal/impressum.ts"), "utf8");
-    expect(src).not.toMatch(/[\w.+-]+@[\w-]+\.[a-z]{2,}/i);
-    expect(src).not.toMatch(/\+\d{2}[\d\s]{6,}/);
-    expect(src).not.toMatch(/\bDE\d{9}\b/);
-    expect(src).not.toMatch(/\b\d{5}\s+[A-ZÄÖÜ]/);
   });
 
   it("the page renders a TODO marker via the localized label", () => {

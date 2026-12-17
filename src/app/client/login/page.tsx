@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import type { Metadata } from "next";
 import { GoogleButton } from "@/components/auth/GoogleButton";
 import { googleErrorFromParam, isGoogleLoginEnabled } from "@/lib/auth/googleLogin";
@@ -12,7 +13,7 @@ import { LoginForm } from "./LoginForm";
 import styles from "../client.module.css";
 
 export const metadata: Metadata = {
-  title: "Sign in — ServiceOS",
+  title: "Sign in — LiveTermin",
 };
 
 export default async function ClientLoginPage({
@@ -32,6 +33,7 @@ export default async function ClientLoginPage({
 
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <div className={styles.topBar}>
         <BackLink href="/client" label={common.backToClientArea} />
         <Preferences />

@@ -6,7 +6,7 @@ import { ResizingIframe } from "./ResizingIframe";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: "Embed preview — ServiceOS",
+  title: "Embed preview — LiveTermin",
 };
 
 // Must be a real workspace slug — unknown slugs 404.

@@ -13,7 +13,7 @@ import styles from "../../login/page.module.css";
 import { NewPasswordForm } from "./NewPasswordForm";
 
 export const metadata: Metadata = {
-  title: "New password — ServiceOS",
+  title: "New password — LiveTermin",
 };
 
 export default async function NewPasswordPage({ searchParams }: { searchParams: Promise<{ for?: string }> }) {

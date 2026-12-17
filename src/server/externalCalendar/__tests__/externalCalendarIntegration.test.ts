@@ -201,7 +201,7 @@ describe("safety policy when Google cannot answer", () => {
   it("revoked access: the master is unconfirmed until reconnected or disconnected; the token is wiped", async () => {
     const { b, masters, cut } = await salon();
     await connect(b, masters[0], "rv1");
-    google.accounts.delete("rv1"); // the person removed ServiceOS in their Google account
+    google.accounts.delete("rv1"); // the person removed LiveTermin in their Google account
     later(6);
     expect(await times(b, cut, masters[0], D.mon)).toEqual([]);
     const [row] = await w.q<{ status: string; refresh_token_ciphertext: string | null; calendar_ids: string[]; busy_intervals: unknown[] }>(
@@ -523,7 +523,7 @@ describe("shared Google grant: connect / reconnect / revoke / business disconnec
 
   it("revoked in Google: every business with that account sees 'revoked' (minimal status), the person can clear it on the manage page", async () => {
     const { a, b2 } = await twoBusinessesOneAccount("sub-ida");
-    await google.revoke("sub-ida-a"); // the person removes ServiceOS in their Google account
+    await google.revoke("sub-ida-a"); // the person removes LiveTermin in their Google account
     later(6);
     expect(await times(a.b, a.cut, a.masters[0], D.mon)).toEqual([]); // blocked, never "free"
     expect(await times(b2.b, b2.cut, b2.masters[0], D.mon)).toEqual([]);

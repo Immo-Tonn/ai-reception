@@ -8,7 +8,7 @@ import { getRequestLocale } from "@/lib/i18n/next";
 export async function generateMetadata(): Promise<Metadata> {
   const { legal } = getMessages(await getRequestLocale());
   return {
-    title: `${legal.impressumTitle} — ServiceOS`,
+    title: `${legal.impressumTitle} — LiveTermin`,
     description: legal.impressumDescription,
     alternates: { canonical: "/impressum" },
     robots: { index: true, follow: true },

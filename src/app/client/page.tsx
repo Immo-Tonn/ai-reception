@@ -8,7 +8,7 @@ import { BackLink } from "@/components/ui";
 import styles from "./client.module.css";
 
 export const metadata: Metadata = {
-  title: "Book an appointment — ServiceOS",
+  title: "Book an appointment — LiveTermin",
 };
 
 /**

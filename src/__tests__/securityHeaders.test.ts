@@ -6,10 +6,14 @@ describe("framing headers", async () => {
   const headerMap = (source: string) =>
     Object.fromEntries((rules.find((r) => r.source === source)?.headers ?? []).map((h) => [h.key, h.value]));
 
-  it("ordinary pages can only be framed by ServiceOS itself", () => {
+  it("ordinary pages can only be framed by LiveTermin itself", () => {
     const general = rules.find((r) => r.source.startsWith("/:path") && r.headers.some((h) => h.key === "X-Frame-Options"))!;
     const map = Object.fromEntries(general.headers.map((h) => [h.key, h.value]));
-    expect(map["Content-Security-Policy"]).toBe("frame-ancestors 'self'");
+    expect(map["Content-Security-Policy"]).toContain("frame-ancestors 'self'");
+    for (const part of ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"]) {
+      expect(map["Content-Security-Policy"]).toContain(part);
+    }
+    expect(map["Content-Security-Policy"]).not.toContain("unsafe-eval");
     expect(map["X-Frame-Options"]).toBe("SAMEORIGIN");
     // The pattern must exclude the embed route, so the two rules never overlap.
     expect(general.source).toContain("(?!book/[^/]+/embed$)");
@@ -17,7 +21,7 @@ describe("framing headers", async () => {
 
   it("the booking embed is frameable anywhere and has NO X-Frame-Options", () => {
     const map = headerMap("/book/:workspaceSlug/embed");
-    expect(map["Content-Security-Policy"]).toBe("frame-ancestors *");
+    expect(map["Content-Security-Policy"]).toContain("frame-ancestors *");
     expect(map["X-Frame-Options"]).toBeUndefined();
   });
 

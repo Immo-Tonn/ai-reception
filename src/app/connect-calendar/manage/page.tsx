@@ -18,7 +18,7 @@ import styles from "../connect.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Google Calendar — ServiceOS",
+  title: "Google Calendar — LiveTermin",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

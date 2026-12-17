@@ -7,7 +7,7 @@ import { getSession, UnauthenticatedError, WorkspaceAccessError } from "@/server
 import { OnboardingWizard } from "../OnboardingWizard";
 
 export const metadata: Metadata = {
-  title: "Set up your workspace — ServiceOS",
+  title: "Set up your workspace — LiveTermin",
 };
 
 /** Onboarding for a just-created REAL workspace; only its signed-in member may open it. */

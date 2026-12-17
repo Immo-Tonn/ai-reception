@@ -26,7 +26,7 @@ export interface Messages {
 export const messages: Record<Locale, Messages> = {
   en: {
     welcomeTitle: "Everything for services and bookings, in one place.",
-    welcomeSubtitle: "ServiceOS connects a business with the people who book its services.",
+    welcomeSubtitle: "LiveTermin connects a business with the people who book its services.",
     manageBusiness: "Manage a business",
     bookService: "Book a service",
     businessTitle: "Business",
@@ -39,7 +39,7 @@ export const messages: Record<Locale, Messages> = {
   },
   de: {
     welcomeTitle: "Alles für Dienstleistungen und Termine an einem Ort.",
-    welcomeSubtitle: "ServiceOS verbindet ein Unternehmen mit den Menschen, die seine Leistungen buchen.",
+    welcomeSubtitle: "LiveTermin verbindet ein Unternehmen mit den Menschen, die seine Leistungen buchen.",
     manageBusiness: "Unternehmen verwalten",
     bookService: "Termin buchen",
     businessTitle: "Unternehmen",
@@ -52,7 +52,7 @@ export const messages: Record<Locale, Messages> = {
   },
   uk: {
     welcomeTitle: "Усе для послуг і записів в одному місці.",
-    welcomeSubtitle: "ServiceOS з'єднує бізнес і людей, які записуються на послуги.",
+    welcomeSubtitle: "LiveTermin з'єднує бізнес і людей, які записуються на послуги.",
     manageBusiness: "Керувати бізнесом",
     bookService: "Записатися на послугу",
     businessTitle: "Бізнес",
@@ -65,7 +65,7 @@ export const messages: Record<Locale, Messages> = {
   },
   ru: {
     welcomeTitle: "Всё для услуг и записей в одном месте.",
-    welcomeSubtitle: "ServiceOS соединяет бизнес и людей, которые записываются на услуги.",
+    welcomeSubtitle: "LiveTermin соединяет бизнес и людей, которые записываются на услуги.",
     manageBusiness: "Управлять бизнесом",
     bookService: "Записаться на услугу",
     businessTitle: "Бизнес",

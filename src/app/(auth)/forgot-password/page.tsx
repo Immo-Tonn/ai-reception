@@ -8,7 +8,7 @@ import styles from "../login/page.module.css";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 
 export const metadata: Metadata = {
-  title: "Forgot password — ServiceOS",
+  title: "Forgot password — LiveTermin",
 };
 
 export default async function ForgotPasswordPage({

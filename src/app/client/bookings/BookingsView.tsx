@@ -1,5 +1,6 @@
 "use client";
 
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -82,6 +83,7 @@ export function BookingsView({
 function SignedOutPrompt({ client, expired }: { client: Messages["client"]; expired: boolean }) {
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <ClientNav client={client} active="bookings" showSignOut={false} />
       <div className={styles.body}>
         <h1 className={styles.title}>{client.signedOutTitle}</h1>
@@ -208,6 +210,7 @@ function ReadyView({
 
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <ClientNav client={client} active="bookings" />
       <div className={styles.body}>
         <h1 className={styles.title}>{client.myBookingsTitle}</h1>

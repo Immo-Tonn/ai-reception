@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
@@ -8,7 +9,7 @@ import { findOwnerHomeSlug } from "@/server/auth/ownerHome";
 import { GoogleSignupForm } from "./GoogleSignupForm";
 import styles from "../../login/page.module.css";
 
-export const metadata: Metadata = { title: "Create your workspace — ServiceOS", robots: { index: false } };
+export const metadata: Metadata = { title: "Create your workspace — LiveTermin", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 /** Second step of "Sign up with Google": the account exists, the workspace is still to be named. */
@@ -21,6 +22,7 @@ export default async function GoogleSignupPage() {
   const { googleAuth, authErrors } = getMessages(await getRequestLocale());
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <div className={styles.body}>
         <section className={styles.formPanel}>
           <div className={styles.formCard}>

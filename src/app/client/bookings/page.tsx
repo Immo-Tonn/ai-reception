@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
@@ -8,7 +9,7 @@ import { DemoBookingsView } from "./DemoBookingsView";
 import styles from "./BookingsView.module.css";
 
 export const metadata: Metadata = {
-  title: "My bookings — ServiceOS",
+  title: "My bookings — LiveTermin",
 };
 
 export default async function ClientBookingsPage({
@@ -31,6 +32,7 @@ export default async function ClientBookingsPage({
   if (data.state === "unconfigured") {
     return (
       <main className={styles.screen}>
+        <MeshBackground fixed />
         <div className={styles.body}>
           <h1 className={styles.title}>{client.myBookingsTitle}</h1>
           <div className={styles.signInPrompt}>
