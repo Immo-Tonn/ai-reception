@@ -171,7 +171,7 @@ def switch(variants: dict) -> str:
 def steps_html(steps) -> str:
     rows = "".join(
         f'<tr><td valign="top" style="width:40px;padding:0 0 16px"><div style="width:28px;height:28px;line-height:28px;border-radius:8px;background:#eaf1ff;color:#3a66e0;text-align:center;font-size:13px;font-weight:700">{n}</div></td>'
-        f'<td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#3d3d3d"><b style="color:#111111">{title}</b><br>{text}</td></tr>'
+        f'<td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#474d5e"><b style="color:#232838">{title}</b><br>{text}</td></tr>'
         for n, (title, text) in enumerate(steps, 1)
     )
     return f'<table role="presentation" cellpadding="0" cellspacing="0">{rows}</table>'
@@ -181,11 +181,11 @@ def action_html(kind: str, m: dict) -> str:
     if kind == "recovery":
         return (
             '<div style="background:#f6f5f2;border-radius:12px;padding:22px;text-align:center">'
-            '<div style="font-size:36px;font-weight:700;letter-spacing:8px;color:#111111">{{ .Token }}</div>'
+            '<div style="font-size:36px;font-weight:700;letter-spacing:8px;color:#232838">{{ .Token }}</div>'
             f'<div style="margin-top:6px;font-size:13px;color:#6e6e6e">{m["valid"]}</div></div>'
         )
     return (
-        f'<a href="{{{{ .ConfirmationURL }}}}" style="display:inline-block;background:#111111;color:#f6f5f2;text-decoration:none;padding:16px 34px;border-radius:10px;font-size:16px;font-weight:600">{m["button"]}</a>'
+        f'<a href="{{{{ .ConfirmationURL }}}}" style="display:inline-block;background:#232838;color:#f6f5f2;text-decoration:none;padding:16px 34px;border-radius:10px;font-size:16px;font-weight:600">{m["button"]}</a>'
         f'<p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6e6e6e;word-break:break-all">{m["fallback"]}<br>'
         '<a href="{{ .ConfirmationURL }}" style="color:#3a66e0">{{ .ConfirmationURL }}</a></p>'
     )
@@ -206,25 +206,25 @@ def body(kind: str, lang: str) -> str:
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">{m["preview"]}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e4e2de;border-radius:16px;overflow:hidden">
 <tr><td class="pad" style="padding:30px 32px;border-bottom:1px solid #e4e2de">
-<div style="font-size:22px;font-weight:600;color:#111111">LiveTermin</div>
+<div style="font-size:22px;font-weight:600;color:#232838">LiveTermin</div>
 <div style="margin-top:4px;font-size:13px;color:#6e6e6e">{s["tagline"]}</div></td></tr>
 <tr><td class="pad" style="padding:36px 32px 4px">
-<h1 style="margin:0 0 14px;font-size:27px;line-height:1.25;color:#111111">{m["title"]}</h1>
-<p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#3d3d3d">{m["text"]}</p>
+<h1 style="margin:0 0 14px;font-size:27px;line-height:1.25;color:#232838">{m["title"]}</h1>
+<p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#474d5e">{m["text"]}</p>
 {action_html(kind, m)}</td></tr>
 <tr><td class="pad" style="padding:30px 32px 4px">
 <div style="margin-bottom:14px;font-size:13px;font-weight:700;color:#6e6e6e">{m["stepsTitle"]}</div>
 {steps_html(m["steps"])}</td></tr>
 <tr><td class="pad" style="padding:6px 32px 30px">
-<div style="background:#f6f5f2;border-radius:12px;padding:18px 20px;font-size:14px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">{s["security"]}</b> {m["safe"]}</div>
-<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">{s["help"]}</b><br>{s["write"]} <a href="mailto:labrity@web.de" style="color:#3a66e0">labrity@web.de</a></p>
-<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d">{s["regards"]},<br><b style="color:#111111">{s["team"]}</b></p></td></tr>
+<div style="background:#f6f5f2;border-radius:12px;padding:18px 20px;font-size:14px;line-height:1.6;color:#474d5e"><b style="color:#232838">{s["security"]}</b> {m["safe"]}</div>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#474d5e"><b style="color:#232838">{s["help"]}</b><br>{s["write"]} <a href="mailto:labrity@web.de" style="color:#3a66e0">labrity@web.de</a></p>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#474d5e">{s["regards"]},<br><b style="color:#232838">{s["team"]}</b></p></td></tr>
 <tr><td class="pad" style="padding:26px 32px 30px;background:#f6f5f2;border-top:1px solid #e4e2de;font-size:13px;line-height:1.8;color:#6e6e6e">
-<b style="color:#111111">LiveTermin</b> — {s["by"]}<br>
-<a href="https://www.labrity.com" style="color:#111111">Labrity</a> · {s["owner"]}: Andreas Tonn<br>
+<b style="color:#232838">LiveTermin</b> — {s["by"]}<br>
+<a href="https://www.labrity.com" style="color:#232838">Labrity</a> · {s["owner"]}: Andreas Tonn<br>
 Sessendrupweg 54 · 48161 Münster · {s["country"]}<br>
 labrity@web.de<br>
-<a href="{{{{ .SiteURL }}}}/impressum" style="color:#111111">Impressum</a> · <a href="{{{{ .SiteURL }}}}/datenschutz" style="color:#111111">{s["privacy"]}</a><br>
+<a href="{{{{ .SiteURL }}}}/impressum" style="color:#232838">Impressum</a> · <a href="{{{{ .SiteURL }}}}/datenschutz" style="color:#232838">{s["privacy"]}</a><br>
 <span style="display:inline-block;margin-top:10px">{s["auto"]}</span>
 </td></tr>
 </table>
