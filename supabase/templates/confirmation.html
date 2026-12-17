@@ -1,0 +1,150 @@
+{{- $lang := "de" -}}{{- if .Data.lang }}{{ $lang = .Data.lang }}{{ end -}}{{- if eq .RedirectTo (printf "%s/?mail_lang=de" .SiteURL) }}{{ $lang = "de" }}{{ end -}}{{- if eq .RedirectTo (printf "%s/?mail_lang=en" .SiteURL) }}{{ $lang = "en" }}{{ end -}}{{- if eq .RedirectTo (printf "%s/?mail_lang=ru" .SiteURL) }}{{ $lang = "ru" }}{{ end -}}{{- if eq .RedirectTo (printf "%s/?mail_lang=uk" .SiteURL) }}{{ $lang = "uk" }}{{ end -}}
+{{ if eq $lang "en" }}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Welcome to LiveTermin</title>
+<style>@media(max-width:480px){.pad{padding-left:20px!important;padding-right:20px!important}h1{font-size:23px!important}}</style>
+</head>
+<body style="margin:0;padding:24px 12px;background:#f6f5f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Just one step left to finish signing up.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e4e2de;border-radius:16px;overflow:hidden">
+<tr><td class="pad" style="padding:30px 32px;border-bottom:1px solid #e4e2de">
+<div style="font-size:22px;font-weight:600;color:#111111">LiveTermin</div>
+<div style="margin-top:4px;font-size:13px;color:#6e6e6e">Online appointment booking</div></td></tr>
+<tr><td class="pad" style="padding:36px 32px 4px">
+<h1 style="margin:0 0 14px;font-size:27px;line-height:1.25;color:#111111">Welcome to LiveTermin</h1>
+<p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#3d3d3d">Hello! Thank you for signing up. Please confirm your email address now.</p>
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#111111;color:#f6f5f2;text-decoration:none;padding:16px 34px;border-radius:10px;font-size:16px;font-weight:600">Confirm email</a><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6e6e6e;word-break:break-all">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#3a66e0">{{ .ConfirmationURL }}</a></p></td></tr>
+<tr><td class="pad" style="padding:30px 32px 4px">
+<div style="margin-bottom:14px;font-size:13px;font-weight:700;color:#6e6e6e">WHAT TO EXPECT</div>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="top" style="width:40px;padding:0 0 16px"><div style="width:28px;height:28px;line-height:28px;border-radius:8px;background:#eaf1ff;color:#3a66e0;text-align:center;font-size:13px;font-weight:700">1</div></td><td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#3d3d3d"><b style="color:#111111">Online booking</b><br>Appointments at any time, no phone call needed.</td></tr><tr><td valign="top" style="width:40px;padding:0 0 16px"><div style="width:28px;height:28px;line-height:28px;border-radius:8px;background:#eaf1ff;color:#3a66e0;text-align:center;font-size:13px;font-weight:700">2</div></td><td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#3d3d3d"><b style="color:#111111">Everything in one place</b><br>Your appointments always at a glance.</td></tr></table></td></tr>
+<tr><td class="pad" style="padding:6px 32px 30px">
+<div style="background:#f6f5f2;border-radius:12px;padding:18px 20px;font-size:14px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">Security.</b> If you did not sign up, you do not need to do anything. Please do not click the button.</div>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">Need help?</b><br>Write to us: <a href="mailto:labrity@web.de" style="color:#3a66e0">labrity@web.de</a></p>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d">Kind regards,<br><b style="color:#111111">The LiveTermin team</b></p></td></tr>
+<tr><td class="pad" style="padding:26px 32px 30px;background:#f6f5f2;border-top:1px solid #e4e2de;font-size:13px;line-height:1.8;color:#6e6e6e">
+<b style="color:#111111">LiveTermin</b> — developed by <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a><br>
+<a href="https://www.labrity.com" style="color:#111111">Labrity</a> · Owner: Andreas Tonn<br>
+Sessendrupweg 54 · 48161 Münster · Germany<br>
+labrity@web.de<br>
+<a href="{{ .SiteURL }}/impressum" style="color:#111111">Impressum</a> · <a href="{{ .SiteURL }}/datenschutz" style="color:#111111">Privacy policy</a><br>
+<span style="display:inline-block;margin-top:10px">This is an automated email. It was sent because your address was entered on LiveTermin.</span>
+</td></tr>
+</table>
+</body>
+</html>
+{{ else if eq $lang "ru" }}<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Добро пожаловать в LiveTermin</title>
+<style>@media(max-width:480px){.pad{padding-left:20px!important;padding-right:20px!important}h1{font-size:23px!important}}</style>
+</head>
+<body style="margin:0;padding:24px 12px;background:#f6f5f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Остался один шаг до завершения регистрации.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e4e2de;border-radius:16px;overflow:hidden">
+<tr><td class="pad" style="padding:30px 32px;border-bottom:1px solid #e4e2de">
+<div style="font-size:22px;font-weight:600;color:#111111">LiveTermin</div>
+<div style="margin-top:4px;font-size:13px;color:#6e6e6e">Онлайн-запись</div></td></tr>
+<tr><td class="pad" style="padding:36px 32px 4px">
+<h1 style="margin:0 0 14px;font-size:27px;line-height:1.25;color:#111111">Добро пожаловать в LiveTermin</h1>
+<p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#3d3d3d">Здравствуйте! Спасибо за регистрацию. Теперь подтвердите ваш адрес электронной почты.</p>
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#111111;color:#f6f5f2;text-decoration:none;padding:16px 34px;border-radius:10px;font-size:16px;font-weight:600">Подтвердить email</a><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6e6e6e;word-break:break-all">Кнопка не работает? Скопируйте ссылку в браузер:<br><a href="{{ .ConfirmationURL }}" style="color:#3a66e0">{{ .ConfirmationURL }}</a></p></td></tr>
+<tr><td class="pad" style="padding:30px 32px 4px">
+<div style="margin-bottom:14px;font-size:13px;font-weight:700;color:#6e6e6e">ЧТО ВАС ЖДЁТ</div>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="top" style="width:40px;padding:0 0 16px"><div style="width:28px;height:28px;line-height:28px;border-radius:8px;background:#eaf1ff;color:#3a66e0;text-align:center;font-size:13px;font-weight:700">1</div></td><td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#3d3d3d"><b style="color:#111111">Онлайн-запись</b><br>В любое время, без телефонных звонков.</td></tr><tr><td valign="top" style="width:40px;padding:0 0 16px"><div style="width:28px;height:28px;line-height:28px;border-radius:8px;background:#eaf1ff;color:#3a66e0;text-align:center;font-size:13px;font-weight:700">2</div></td><td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#3d3d3d"><b style="color:#111111">Всё в одном месте</b><br>Ваши записи всегда перед глазами.</td></tr></table></td></tr>
+<tr><td class="pad" style="padding:6px 32px 30px">
+<div style="background:#f6f5f2;border-radius:12px;padding:18px 20px;font-size:14px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">Безопасность.</b> Если вы не регистрировались, ничего не делайте и не нажимайте на кнопку.</div>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">Нужна помощь?</b><br>Напишите нам: <a href="mailto:labrity@web.de" style="color:#3a66e0">labrity@web.de</a></p>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d">С уважением,<br><b style="color:#111111">команда LiveTermin</b></p></td></tr>
+<tr><td class="pad" style="padding:26px 32px 30px;background:#f6f5f2;border-top:1px solid #e4e2de;font-size:13px;line-height:1.8;color:#6e6e6e">
+<b style="color:#111111">LiveTermin</b> — разработка <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a><br>
+<a href="https://www.labrity.com" style="color:#111111">Labrity</a> · Владелец: Andreas Tonn<br>
+Sessendrupweg 54 · 48161 Münster · Германия<br>
+labrity@web.de<br>
+<a href="{{ .SiteURL }}/impressum" style="color:#111111">Impressum</a> · <a href="{{ .SiteURL }}/datenschutz" style="color:#111111">Конфиденциальность</a><br>
+<span style="display:inline-block;margin-top:10px">Это автоматическое письмо: оно отправлено, потому что ваш адрес указали в LiveTermin.</span>
+</td></tr>
+</table>
+</body>
+</html>
+{{ else if eq $lang "uk" }}<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Ласкаво просимо до LiveTermin</title>
+<style>@media(max-width:480px){.pad{padding-left:20px!important;padding-right:20px!important}h1{font-size:23px!important}}</style>
+</head>
+<body style="margin:0;padding:24px 12px;background:#f6f5f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Залишився один крок до завершення реєстрації.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e4e2de;border-radius:16px;overflow:hidden">
+<tr><td class="pad" style="padding:30px 32px;border-bottom:1px solid #e4e2de">
+<div style="font-size:22px;font-weight:600;color:#111111">LiveTermin</div>
+<div style="margin-top:4px;font-size:13px;color:#6e6e6e">Онлайн-запис</div></td></tr>
+<tr><td class="pad" style="padding:36px 32px 4px">
+<h1 style="margin:0 0 14px;font-size:27px;line-height:1.25;color:#111111">Ласкаво просимо до LiveTermin</h1>
+<p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#3d3d3d">Вітаємо! Дякуємо за реєстрацію. Тепер підтвердьте вашу адресу електронної пошти.</p>
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#111111;color:#f6f5f2;text-decoration:none;padding:16px 34px;border-radius:10px;font-size:16px;font-weight:600">Підтвердити email</a><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6e6e6e;word-break:break-all">Кнопка не працює? Скопіюйте посилання в браузер:<br><a href="{{ .ConfirmationURL }}" style="color:#3a66e0">{{ .ConfirmationURL }}</a></p></td></tr>
+<tr><td class="pad" style="padding:30px 32px 4px">
+<div style="margin-bottom:14px;font-size:13px;font-weight:700;color:#6e6e6e">ЩО НА ВАС ЧЕКАЄ</div>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="top" style="width:40px;padding:0 0 16px"><div style="width:28px;height:28px;line-height:28px;border-radius:8px;background:#eaf1ff;color:#3a66e0;text-align:center;font-size:13px;font-weight:700">1</div></td><td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#3d3d3d"><b style="color:#111111">Онлайн-запис</b><br>У будь-який час, без телефонних дзвінків.</td></tr><tr><td valign="top" style="width:40px;padding:0 0 16px"><div style="width:28px;height:28px;line-height:28px;border-radius:8px;background:#eaf1ff;color:#3a66e0;text-align:center;font-size:13px;font-weight:700">2</div></td><td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#3d3d3d"><b style="color:#111111">Усе в одному місці</b><br>Ваші записи завжди перед очима.</td></tr></table></td></tr>
+<tr><td class="pad" style="padding:6px 32px 30px">
+<div style="background:#f6f5f2;border-radius:12px;padding:18px 20px;font-size:14px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">Безпека.</b> Якщо ви не реєструвалися, нічого не робіть і не натискайте на кнопку.</div>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">Потрібна допомога?</b><br>Напишіть нам: <a href="mailto:labrity@web.de" style="color:#3a66e0">labrity@web.de</a></p>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d">З повагою,<br><b style="color:#111111">команда LiveTermin</b></p></td></tr>
+<tr><td class="pad" style="padding:26px 32px 30px;background:#f6f5f2;border-top:1px solid #e4e2de;font-size:13px;line-height:1.8;color:#6e6e6e">
+<b style="color:#111111">LiveTermin</b> — розробка <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a><br>
+<a href="https://www.labrity.com" style="color:#111111">Labrity</a> · Власник: Andreas Tonn<br>
+Sessendrupweg 54 · 48161 Münster · Німеччина<br>
+labrity@web.de<br>
+<a href="{{ .SiteURL }}/impressum" style="color:#111111">Impressum</a> · <a href="{{ .SiteURL }}/datenschutz" style="color:#111111">Конфіденційність</a><br>
+<span style="display:inline-block;margin-top:10px">Це автоматичний лист: його надіслано, тому що вашу адресу вказали в LiveTermin.</span>
+</td></tr>
+</table>
+</body>
+</html>
+{{ else }}<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Willkommen bei LiveTermin</title>
+<style>@media(max-width:480px){.pad{padding-left:20px!important;padding-right:20px!important}h1{font-size:23px!important}}</style>
+</head>
+<body style="margin:0;padding:24px 12px;background:#f6f5f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Nur noch ein Schritt bis zum Abschluss der Registrierung.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e4e2de;border-radius:16px;overflow:hidden">
+<tr><td class="pad" style="padding:30px 32px;border-bottom:1px solid #e4e2de">
+<div style="font-size:22px;font-weight:600;color:#111111">LiveTermin</div>
+<div style="margin-top:4px;font-size:13px;color:#6e6e6e">Online-Terminbuchung</div></td></tr>
+<tr><td class="pad" style="padding:36px 32px 4px">
+<h1 style="margin:0 0 14px;font-size:27px;line-height:1.25;color:#111111">Willkommen bei LiveTermin</h1>
+<p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#3d3d3d">Guten Tag! Vielen Dank für Ihre Registrierung. Bitte bestätigen Sie jetzt Ihre E-Mail-Adresse.</p>
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#111111;color:#f6f5f2;text-decoration:none;padding:16px 34px;border-radius:10px;font-size:16px;font-weight:600">E-Mail bestätigen</a><p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6e6e6e;word-break:break-all">Funktioniert die Schaltfläche nicht? Kopieren Sie diesen Link in Ihren Browser:<br><a href="{{ .ConfirmationURL }}" style="color:#3a66e0">{{ .ConfirmationURL }}</a></p></td></tr>
+<tr><td class="pad" style="padding:30px 32px 4px">
+<div style="margin-bottom:14px;font-size:13px;font-weight:700;color:#6e6e6e">DAS ERWARTET SIE</div>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td valign="top" style="width:40px;padding:0 0 16px"><div style="width:28px;height:28px;line-height:28px;border-radius:8px;background:#eaf1ff;color:#3a66e0;text-align:center;font-size:13px;font-weight:700">1</div></td><td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#3d3d3d"><b style="color:#111111">Online buchen</b><br>Termine jederzeit, ganz ohne Telefonanruf.</td></tr><tr><td valign="top" style="width:40px;padding:0 0 16px"><div style="width:28px;height:28px;line-height:28px;border-radius:8px;background:#eaf1ff;color:#3a66e0;text-align:center;font-size:13px;font-weight:700">2</div></td><td style="padding:2px 0 16px;font-size:15px;line-height:1.5;color:#3d3d3d"><b style="color:#111111">Alles an einem Ort</b><br>Ihre Termine immer im Blick.</td></tr></table></td></tr>
+<tr><td class="pad" style="padding:6px 32px 30px">
+<div style="background:#f6f5f2;border-radius:12px;padding:18px 20px;font-size:14px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">Sicherheit.</b> Wenn Sie sich nicht registriert haben, müssen Sie nichts tun. Klicken Sie bitte nicht auf die Schaltfläche.</div>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d"><b style="color:#111111">Brauchen Sie Hilfe?</b><br>Schreiben Sie uns: <a href="mailto:labrity@web.de" style="color:#3a66e0">labrity@web.de</a></p>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#3d3d3d">Mit freundlichen Grüßen,<br><b style="color:#111111">Ihr LiveTermin-Team</b></p></td></tr>
+<tr><td class="pad" style="padding:26px 32px 30px;background:#f6f5f2;border-top:1px solid #e4e2de;font-size:13px;line-height:1.8;color:#6e6e6e">
+<b style="color:#111111">LiveTermin</b> — entwickelt von <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a><br>
+<a href="https://www.labrity.com" style="color:#111111">Labrity</a> · Inhaber: Andreas Tonn<br>
+Sessendrupweg 54 · 48161 Münster · Deutschland<br>
+labrity@web.de<br>
+<a href="{{ .SiteURL }}/impressum" style="color:#111111">Impressum</a> · <a href="{{ .SiteURL }}/datenschutz" style="color:#111111">Datenschutz</a><br>
+<span style="display:inline-block;margin-top:10px">Dies ist eine automatische E-Mail. Sie wurde versendet, weil Ihre Adresse bei LiveTermin angegeben wurde.</span>
+</td></tr>
+</table>
+</body>
+</html>
+{{ end }}
