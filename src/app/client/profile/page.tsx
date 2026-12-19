@@ -10,9 +10,10 @@ import { ClientNav } from "@/components/layout/ClientNav/ClientNav";
 import { ProfileView } from "./ProfileView";
 import styles from "../bookings/BookingsView.module.css";
 
-export const metadata: Metadata = {
-  title: "Profile — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: `${client.profileTitle} — LiveTermin` };
+}
 
 export default async function ClientProfilePage() {
   const locale = await getRequestLocale();

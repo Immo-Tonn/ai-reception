@@ -59,11 +59,11 @@
 }
 
 .itemDestructive {
-  color: var(--color-status-no-show);
+  color: var(--status-text-negative);
 }
 
 .itemDestructive .itemIcon {
-  color: var(--color-status-no-show);
+  color: var(--status-text-negative);
 }
 
 .divider {

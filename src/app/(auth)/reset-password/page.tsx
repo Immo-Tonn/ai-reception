@@ -6,9 +6,10 @@ import { AuthShell } from "../_components/AuthShell";
 import styles from "../login/page.module.css";
 import { ResetCodeForm } from "./ResetCodeForm";
 
-export const metadata: Metadata = {
-  title: "Enter code — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { passwordReset } = getMessages(await getRequestLocale());
+  return { title: `${passwordReset.codeTitle} — LiveTermin` };
+}
 
 export default async function ResetPasswordPage({
   searchParams,

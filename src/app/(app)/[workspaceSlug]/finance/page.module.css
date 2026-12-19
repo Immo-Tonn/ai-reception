@@ -254,17 +254,17 @@
 
 .badgePaid {
   background: var(--tint-mint);
-  color: var(--color-status-confirmed);
+  color: var(--status-text-confirmed);
 }
 
 .badgeUnpaid {
   background: var(--tint-peach);
-  color: var(--color-status-no-show);
+  color: var(--status-text-negative);
 }
 
 .badgePartial {
   background: var(--tint-yellow);
-  color: var(--color-status-pending);
+  color: var(--status-text-pending);
 }
 
 .fab {
@@ -297,7 +297,7 @@
 
 .badgeOverdue {
   background: var(--tint-peach);
-  color: var(--color-status-no-show);
+  color: var(--status-text-negative);
   font-weight: var(--font-weight-semibold);
 }
 

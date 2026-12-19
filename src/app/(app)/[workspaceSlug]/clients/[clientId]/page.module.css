@@ -272,7 +272,7 @@ a.row {
 }
 
 .countWarning {
-  color: var(--panel-status-negative-text, #b42318);
+  color: var(--status-text-negative);
   font-weight: var(--font-weight-semibold);
 }
 

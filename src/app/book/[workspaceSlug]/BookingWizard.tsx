@@ -116,7 +116,7 @@ export function BookingWizard({
   // don't scold an untouched field either).
   const [touched, setTouched] = useState<{ firstName?: boolean; lastName?: boolean; email?: boolean; phone?: boolean }>({});
   const [submitAttempted, setSubmitAttempted] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
   const firstNameFieldRef = useRef<HTMLInputElement>(null);
   const lastNameFieldRef = useRef<HTMLInputElement>(null);
   const emailFieldRef = useRef<HTMLInputElement>(null);
@@ -293,7 +293,7 @@ export function BookingWizard({
   const progress = ((stepIndex(step) + 1) / steps.length) * 100;
 
   return (
-    <div ref={rootRef} className={`${styles.screen} ${chromeless ? styles.screenEmbedded : ""}`}>
+    <main ref={rootRef} className={`${styles.screen} ${chromeless ? styles.screenEmbedded : ""}`}>
       {!chromeless && (
         <header className={styles.header}>
           <span className={styles.logo} style={{ background: branding.primaryColor }}>
@@ -413,7 +413,7 @@ export function BookingWizard({
                 {booking.noDatesDescription}
               </div>
             ) : null}
-            <div className={styles.dateStrip}>
+            <div className={styles.dateStrip} role="group" aria-label={booking.stepDate}>
               {dateStrip.map((iso) => {
                 const date = new Date(iso + "T00:00:00");
                 const unavailable = datesLoading || (availableDates !== null && !availableDates.has(iso));
@@ -421,6 +421,8 @@ export function BookingWizard({
                   <button
                     key={iso}
                     type="button"
+                    aria-label={formatDate(date, locale, { dateStyle: "full" })}
+                    aria-pressed={selectedDate === iso}
                     disabled={unavailable}
                     title={unavailable && !datesLoading ? booking.dateUnavailable : undefined}
                     className={`${styles.dateChip} ${selectedDate === iso ? styles.dateChipActive : ""} ${unavailable ? styles.dateChipDisabled : ""}`}
@@ -455,11 +457,13 @@ export function BookingWizard({
                 {booking.noSlotsDescription}
               </div>
             ) : (
-              <div className={styles.timeGrid}>
+              <div className={styles.timeGrid} role="group" aria-label={booking.stepTime}>
                 {slots.map((slot) => (
                   <button
                     key={slot.time}
                     type="button"
+                    aria-label={`${formatDate(new Date(selectedDate + "T00:00:00"), locale, { dateStyle: "full" })}, ${slot.time}`}
+                    aria-pressed={selectedSlot?.time === slot.time}
                     className={`${styles.timeSlot} ${selectedSlot?.time === slot.time ? styles.timeSlotSelected : ""}`}
                     onClick={() => {
                       setSelectedSlot(slot);
@@ -663,7 +667,7 @@ export function BookingWizard({
       </div>
 
       {step === "details" && (
-        <div className={styles.footer}>
+        <div className={styles.footer} data-booking-actions>
           <Button variant="secondary" className={styles.footerBack} onClick={() => goTo("time")}>
             {booking.back}
           </Button>
@@ -681,7 +685,7 @@ export function BookingWizard({
       {!chromeless && step !== "confirmation" && (
         <p className={styles.poweredBy}>{booking.poweredBy}</p>
       )}
-    </div>
+    </main>
   );
 }
 

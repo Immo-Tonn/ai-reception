@@ -11,9 +11,10 @@ import { getRequestLocale } from "@/lib/i18n/next";
 import { SignupForm } from "./SignupForm";
 import styles from "../login/page.module.css";
 
-export const metadata: Metadata = {
-  title: "Create a workspace — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { signup } = getMessages(await getRequestLocale());
+  return { title: `${signup.title} — LiveTermin` };
+}
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ google?: string | string[] }> }) {
   const locale = await getRequestLocale();

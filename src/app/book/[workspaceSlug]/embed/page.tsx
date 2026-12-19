@@ -4,9 +4,10 @@ import { getRequestLocale } from "@/lib/i18n/next";
 import { loadPublicPageData } from "@/server/booking/pageData";
 import { BookingWizard } from "../BookingWizard";
 
-export const metadata: Metadata = {
-  title: "Book an appointment",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: client.bookAppointmentCta };
+}
 
 /**
  * Chromeless variant for iframe embedding (§3). Same BookingWizard, same

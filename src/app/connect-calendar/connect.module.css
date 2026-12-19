@@ -79,11 +79,11 @@
 }
 
 .error {
-  border-color: var(--panel-status-negative-text, #b42318);
+  border-color: var(--status-text-negative);
 }
 
 .success {
-  border-color: var(--panel-status-positive-text, #1f7a52);
+  border-color: var(--status-text-confirmed);
 }
 
 .form {

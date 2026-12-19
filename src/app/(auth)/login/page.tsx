@@ -11,9 +11,10 @@ import { getRequestLocale } from "@/lib/i18n/next";
 import { LoginForm } from "./LoginForm";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "Sign in — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { login } = getMessages(await getRequestLocale());
+  return { title: `${login.submit} — LiveTermin` };
+}
 
 export default async function LoginPage({
   searchParams,

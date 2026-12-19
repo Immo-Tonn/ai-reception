@@ -12,9 +12,10 @@ import { AuthShell } from "../../_components/AuthShell";
 import styles from "../../login/page.module.css";
 import { NewPasswordForm } from "./NewPasswordForm";
 
-export const metadata: Metadata = {
-  title: "New password — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { passwordReset } = getMessages(await getRequestLocale());
+  return { title: `${passwordReset.newTitle} — LiveTermin` };
+}
 
 export default async function NewPasswordPage({ searchParams }: { searchParams: Promise<{ for?: string }> }) {
   const audience = parseRecoveryAudience((await searchParams).for);

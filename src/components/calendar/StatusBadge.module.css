@@ -10,17 +10,17 @@
 
 .positive {
   background: var(--tint-mint);
-  color: var(--color-status-confirmed);
+  color: var(--status-text-confirmed);
 }
 
 .warning {
   background: var(--tint-yellow);
-  color: var(--color-status-pending);
+  color: var(--status-text-pending);
 }
 
 .negative {
   background: var(--tint-peach);
-  color: var(--color-status-no-show);
+  color: var(--status-text-negative);
 }
 
 .neutral {

@@ -39,7 +39,7 @@
 
 .errorText {
   font-size: var(--font-size-small);
-  color: var(--color-status-no-show);
+  color: var(--status-text-negative);
 }
 
 /* Password field: the toggle sits inside the input, on the right. */

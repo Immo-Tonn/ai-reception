@@ -30,6 +30,11 @@
   overflow-y: auto;
 }
 
+/* Focused by script when it opens; the controls inside keep their own focus ring. */
+.sheet:focus {
+  outline: none;
+}
+
 @media (min-width: 768px) {
   .sheet {
     border-radius: var(--radius-lg);
@@ -82,6 +87,7 @@
 }
 
 .closeButton {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -91,6 +97,13 @@
   color: var(--text-secondary);
   background: var(--surface-secondary);
   border: none;
+}
+
+/* 44px touch target around the 32px circle. */
+.closeButton::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 
 @keyframes fadeIn {

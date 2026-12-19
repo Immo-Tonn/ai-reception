@@ -506,8 +506,8 @@
   margin: 0 var(--space-4) var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
-  border: 1px solid var(--panel-status-negative-text, #b42318);
-  color: var(--panel-status-negative-text, #b42318);
+  border: 1px solid var(--status-text-negative);
+  color: var(--status-text-negative);
   font-size: var(--font-size-small);
 }
 

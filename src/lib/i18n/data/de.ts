@@ -14,7 +14,7 @@ export const de: Messages = {
   },
   home: {
     eyebrow: "LiveTermin",
-    title: "Alles für Dienstleistungen und Termine an einem Ort.",
+    title: "Alles für Dienstleistungen und Termine an einem Ort",
     subtitle: "LiveTermin verbindet ein Unternehmen mit den Menschen, die seine Leistungen buchen.",
     rowBusiness: "Unternehmen verwalten",
     rowClient: "Termin buchen",
@@ -1518,7 +1518,7 @@ export const de: Messages = {
     leadConversionValue: "{won} von {total} Anfragen wurden zu Aufträgen",
     noData: "Noch keine Daten für diesen Zeitraum",
     loading: "Analysen werden geladen ...",
-    errorTitle: "Die Analysen konnten nicht geladen werden.",
+    errorTitle: "Die Analysen konnten nicht geladen werden",
     errorRetry: "Erneut versuchen",
     forbidden: "Sie haben keinen Zugriff auf die Analysen.",
     pendingLabel: "Ausstehend",

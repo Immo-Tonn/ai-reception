@@ -28,7 +28,7 @@ export const en = {
   },
   home: {
     eyebrow: "LiveTermin",
-    title: "Everything for services and bookings, in one place.",
+    title: "Everything for services and bookings, in one place",
     subtitle: "LiveTermin connects a business with the people who book its services.",
     rowBusiness: "Manage a business",
     rowClient: "Book a service",
@@ -789,7 +789,7 @@ export const en = {
     hoursWeekend: "Weekends off",
     bucketsTitle: "Choose your financial buckets",
     bucketsSubtitle:
-      "Buckets keep revenue organized — separate from who can see an appointment (§ visibility is set per booking, not here).",
+      "Buckets keep revenue organized — separate from who can see an appointment (visibility is set per booking, not here).",
     bucketMain: "Main business",
     bucketMainHint: "Default — most of your revenue",
     bucketPrivate: "Private",
@@ -1542,7 +1542,7 @@ export const en = {
     leadConversionValue: "{won} of {total} requests turned into work",
     noData: "No data for this period yet",
     loading: "Loading analytics...",
-    errorTitle: "Analytics could not be loaded.",
+    errorTitle: "Analytics could not be loaded",
     errorRetry: "Try again",
     forbidden: "You do not have access to analytics.",
     pendingLabel: "Pending",

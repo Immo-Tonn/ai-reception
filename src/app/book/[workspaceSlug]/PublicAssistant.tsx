@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Icon } from "@/components/ui";
 import type { Locale, Messages } from "@/lib/i18n";
 import { formatDate } from "@/lib/i18n/format";
@@ -39,6 +40,24 @@ export function PublicAssistant({ workspaceSlug, locale, messages }: { workspace
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") close();
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [open]);
+
+  /** Closes the panel and puts focus back on the launcher that replaces it. */
+  function close() {
+    flushSync(() => setOpen(false));
+    launcherRef.current?.focus();
+  }
 
   async function send(raw: string) {
     const text = raw.trim().slice(0, 1000);
@@ -92,7 +111,7 @@ export function PublicAssistant({ workspaceSlug, locale, messages }: { workspace
 
   if (!open) {
     return (
-      <button type="button" className={styles.launcher} onClick={() => setOpen(true)} aria-label={messages.open}>
+      <button ref={launcherRef} type="button" className={styles.launcher} onClick={() => setOpen(true)} aria-label={messages.open}>
         <Icon name="assistant" size={18} />
         <span>{messages.title}</span>
       </button>
@@ -103,7 +122,7 @@ export function PublicAssistant({ workspaceSlug, locale, messages }: { workspace
     <section className={styles.panel} role="dialog" aria-label={messages.title}>
       <header className={styles.panelHeader}>
         <strong>{messages.title}</strong>
-        <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label={messages.close}>
+        <button type="button" className={styles.close} onClick={close} aria-label={messages.close}>
           <Icon name="close" size={18} />
         </button>
       </header>
@@ -138,9 +157,11 @@ export function PublicAssistant({ workspaceSlug, locale, messages }: { workspace
       <p className={styles.notice}>{messages.notice}</p>
       <form suppressHydrationWarning className={styles.composer} onSubmit={handleSubmit}>
         <input
+          ref={inputRef}
           suppressHydrationWarning
           type="text"
           className={styles.input}
+          aria-label={messages.placeholder}
           placeholder={messages.placeholder}
           value={draft}
           maxLength={1000}

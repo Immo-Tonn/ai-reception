@@ -17,9 +17,10 @@ import { BookingWizard } from "./BookingWizard";
 import { PublicAssistant } from "./PublicAssistant";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "Book an appointment — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: `${client.bookAppointmentCta} — LiveTermin` };
+}
 
 export default async function PublicBookingPage({
   params,
