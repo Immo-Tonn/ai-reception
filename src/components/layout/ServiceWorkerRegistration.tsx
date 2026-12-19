@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reloadOnUpdate } from "@/lib/pwa/reloadOnUpdate";
 
 /**
  * Registers the service worker and reloads once when a new version
@@ -32,12 +33,7 @@ export function ServiceWorkerRegistration() {
       return;
     }
 
-    let refreshed = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (refreshed) return;
-      refreshed = true;
-      window.location.reload();
-    });
+    reloadOnUpdate(navigator.serviceWorker, () => window.location.reload());
 
     navigator.serviceWorker.register("/sw.js").catch(() => {
       // Installability still works without the SW registered (browsers
