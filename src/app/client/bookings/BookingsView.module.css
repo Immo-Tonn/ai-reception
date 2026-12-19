@@ -144,7 +144,7 @@
 }
 
 .textButtonDestructive {
-  color: var(--color-status-no-show, #d64545);
+  color: var(--status-text-negative);
 }
 
 .confirmPanel {
@@ -272,7 +272,7 @@
 }
 
 .inlineError {
-  color: var(--color-status-no-show, #d64545);
+  color: var(--status-text-negative);
   font-size: var(--font-size-small);
 }
 

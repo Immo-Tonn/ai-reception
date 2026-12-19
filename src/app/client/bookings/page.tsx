@@ -8,9 +8,10 @@ import { BookingsView } from "./BookingsView";
 import { DemoBookingsView } from "./DemoBookingsView";
 import styles from "./BookingsView.module.css";
 
-export const metadata: Metadata = {
-  title: "My bookings — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: `${client.myBookingsTitle} — LiveTermin` };
+}
 
 export default async function ClientBookingsPage({
   searchParams,
