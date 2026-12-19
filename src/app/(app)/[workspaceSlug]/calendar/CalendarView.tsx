@@ -15,6 +15,7 @@ import { HistorySheet } from "@/components/calendar/HistorySheet";
 import { StatusBadge } from "@/components/calendar/StatusBadge";
 import { TimeGrid, type TimeGridColumn } from "@/components/calendar/TimeGrid";
 import { MonthGrid } from "@/components/calendar/MonthGrid";
+import { formatMinutes } from "@/lib/i18n/format";
 import { useAppointments } from "@/features/appointments/useAppointments";
 import { useAuditLog } from "@/features/auditLog/useAuditLog";
 import { useWaitingList } from "@/features/waitingList/useWaitingList";
@@ -25,7 +26,6 @@ import { useClients } from "@/features/clients/useClients";
 import { resolveServiceLabel } from "@/features/services/label";
 import { getStaffLabel } from "@/features/staff/label";
 import type { Locale, Messages } from "@/lib/i18n";
-import { formatMinutes } from "@/lib/i18n/format";
 import styles from "./page.module.css";
 
 // "Show cancelled" is remembered per browser; read through useSyncExternalStore (server render = hidden).
