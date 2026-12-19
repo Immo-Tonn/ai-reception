@@ -7,7 +7,11 @@
 import { getRateLimiter } from "@/server/ratelimit";
 
 const SAME_PROBLEM = { scope: "alert_same", limit: 1, windowSeconds: 3600 };
-const OVERALL = { scope: "alert_all", limit: 20, windowSeconds: 3600 };
+/** Separate budgets: anyone can post browser reports, so they must not mute server alerts. */
+const OVERALL = {
+  server: { scope: "alert_all", limit: 20, windowSeconds: 3600 },
+  browser: { scope: "alert_browser_all", limit: 10, windowSeconds: 3600 },
+};
 
 /** Path segments safe to name; anything else (workspace slugs, tokens) is masked. */
 const KNOWN_PAGES = new Set(["business", "client", "book", "login", "signup", "onboarding", "impressum", "datenschutz", "connect-calendar", "forgot-password", "reset-password", "embed-demo", "api"]);
@@ -28,6 +32,14 @@ export function scrub(value: unknown): string {
     .slice(0, 200);
 }
 
+/** Browser reports are written by strangers: nothing in them may become a Telegram link or mention. */
+function unlink(text: string): string {
+  return text
+    .replace(/[a-z][a-z0-9+.-]*:\/\/\S*/gi, "[url]")
+    .replace(/[.。．｡](?=[\p{L}\p{N}])/gu, "[.]")
+    .replace(/@/g, "(at)");
+}
+
 export function pageOf(path: unknown): string {
   const first = String(path ?? "").split(/[?#]/)[0].split("/")[1] ?? "";
   if (!first) return "/";
@@ -39,25 +51,27 @@ export function browserAlert(body: unknown): string | null {
   const data = body as { message?: unknown; page?: unknown; "csp-report"?: Record<string, unknown> } | null;
   const csp = data?.["csp-report"];
   if (csp && typeof csp === "object") {
-    const rule = scrub(csp["effective-directive"] ?? csp["violated-directive"]).split(" ")[0];
+    const rule = unlink(scrub(csp["effective-directive"] ?? csp["violated-directive"]).split(" ")[0]);
     const raw = String(csp["blocked-uri"] ?? "");
-    if (!rule || NOISE.test(raw)) return null;
+    // "eval": a library probing for eval support, which the policy forbids on purpose.
+    if (!rule || raw === "eval" || NOISE.test(raw)) return null;
     let blocked = scrub(raw);
     let page = "";
     try {
-      blocked = new URL(raw).origin;
+      const url = new URL(raw);
+      blocked = (url.host || url.protocol.slice(0, -1)).slice(0, 100);
     } catch {
-      // keywords such as "inline" or "eval"
+      // keywords such as "inline"
     }
     try {
       page = pageOf(new URL(String(csp["document-uri"])).pathname);
     } catch {
       page = "";
     }
-    return `⚠️ LiveTermin: браузер заблокировал ресурс\nПравило: ${rule}\nЧто: ${blocked || "—"}\nСтраница: ${page}`;
+    return `⚠️ LiveTermin: браузер заблокировал ресурс\nПравило: ${rule}\nЧто: ${unlink(blocked) || "—"}\nСтраница: ${page}`;
   }
   if (typeof data?.message !== "string" || NOISE.test(data.message)) return null;
-  const message = scrub(data.message);
+  const message = unlink(scrub(data.message));
   return message ? `🔴 LiveTermin: ошибка в браузере\n${message}\nСтраница: ${pageOf(data.page)}` : null;
 }
 
@@ -93,13 +107,13 @@ export function alertsConfigured(): boolean {
   return Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
 }
 
-/** Sends once per hour per distinct problem, 20 per hour in total. Never throws. */
-export async function notify(text: string): Promise<void> {
+/** Sends once per hour per distinct problem, within the source's hourly total. Never throws. */
+export async function notify(text: string, source: keyof typeof OVERALL = "server"): Promise<void> {
   if (!alertsConfigured()) return;
   try {
     const limiter = getRateLimiter();
     if (!(await limiter.hit(SAME_PROBLEM, text)).allowed) return;
-    if (!(await limiter.hit(OVERALL, "all")).allowed) return;
+    if (!(await limiter.hit(OVERALL[source], "all")).allowed) return;
     await sendToTelegram(text);
   } catch {
     // limiter unavailable: stay silent rather than flood the chat

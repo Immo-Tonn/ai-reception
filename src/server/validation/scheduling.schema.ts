@@ -1,3 +1,4 @@
+import "@/lib/config/zodJitless";
 import { z } from "zod";
 import { slotIntervalOptions } from "@/features/scheduling/types";
 import { HHMM, MAX_INTERVALS_PER_DAY, minutesOf, normalizeWeekly, validateWeekly } from "@/features/scheduling/weeklyEdit";

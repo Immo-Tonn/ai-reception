@@ -18,6 +18,11 @@
   z-index: 1;
 }
 
+/* The open language menu must not be painted under the body. */
+.screen > .topBar {
+  z-index: 3;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .screen {
     background: #12141c;
