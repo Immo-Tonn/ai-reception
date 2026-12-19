@@ -84,6 +84,12 @@ export interface PublicCatalog {
 /** Largest window one availability-dates call may cover. */
 export const MAX_DATES_WINDOW = 120;
 
+/** Online bookings one business can receive: far above a busy day, low enough to stop a flood. */
+export const PUBLIC_BOOKING_WORKSPACE_LIMITS = {
+  hour: { scope: "public_booking_workspace_hour", limit: 60, windowSeconds: 3600 },
+  day: { scope: "public_booking_workspace_day", limit: 300, windowSeconds: 86_400 },
+} as const;
+
 const slugSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(60);
 const uuid = z.string().uuid();
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -423,6 +429,12 @@ export async function createPublicBooking(deps: PublicBookingDeps, ctx: { ip: st
   const slots = await computeSlots(deps, catalog, serviceId, staffId, date, undefined, "commit");
   const slot = pickSlot(slots, time, staffId);
   if (!slot) throw new PublicBookingError("slot_unavailable");
+
+  // Per business, counted only for bookings about to be written: rotating addresses and contacts cannot fill a calendar.
+  await enforce(deps, [
+    { ...PUBLIC_BOOKING_WORKSPACE_LIMITS.hour, subject: catalog.workspace.id },
+    { ...PUBLIC_BOOKING_WORKSPACE_LIMITS.day, subject: catalog.workspace.id },
+  ]);
 
   const { data, error } = await deps.admin.rpc("create_public_booking", {
     p_workspace_id: catalog.workspace.id,

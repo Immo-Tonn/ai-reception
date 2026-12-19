@@ -125,7 +125,8 @@ describe("reschedule", () => {
   it("moves onto a really free slot; the business sees it (same row) and the old time frees up", async () => {
     const date = addDays(monday, 14);
     const { id } = await bookAndClaim(C1, date, "09:00");
-    const slots = await getRescheduleSlots(deps(), C1, id, date);
+    const { slots, maxHorizonDays } = await getRescheduleSlots(deps(), C1, id, date);
+    expect(maxHorizonDays).toBe(90);
     expect(slots.some((s) => s.time === "13:00")).toBe(true);
     await rescheduleMyBooking(deps(), C1, id, date, "13:00", staffId);
     const mine = (await listMyBookings(deps(), C1)).find((b) => b.id === id)!;
@@ -141,7 +142,7 @@ describe("reschedule", () => {
     const date = addDays(monday, 21);
     const { id } = await bookAndClaim(C1, date, "10:00");
     expect(await publicTimes(date)).not.toContain("10:15");
-    expect((await getRescheduleSlots(deps(), C1, id, date)).some((s) => s.time === "10:15")).toBe(true);
+    expect((await getRescheduleSlots(deps(), C1, id, date)).slots.some((s) => s.time === "10:15")).toBe(true);
     await rescheduleMyBooking(deps(), C1, id, date, "10:15", staffId);
     expect((await listMyBookings(deps(), C1)).find((b) => b.id === id)).toMatchObject({ date, time: "10:15" });
   });
@@ -149,7 +150,7 @@ describe("reschedule", () => {
   it("buffers are part of the own window (service with buffer before/after)", async () => {
     const date = addDays(monday, 28);
     const { id } = await bookAndClaim(C1, date, "12:00", svcBufId);
-    const slots = await getRescheduleSlots(deps(), C1, id, date);
+    const slots = (await getRescheduleSlots(deps(), C1, id, date)).slots;
     expect(slots.some((s) => s.time === "12:15")).toBe(true);
     await rescheduleMyBooking(deps(), C1, id, date, "12:15", staffId);
     expect((await listMyBookings(deps(), C1)).find((b) => b.id === id)?.time).toBe("12:15");
@@ -172,7 +173,7 @@ describe("reschedule", () => {
     const { id } = await bookAndClaim(C1, date, "09:00");
     await expect(rescheduleMyBooking(deps(), C1, id, date, "23:00", staffId)).rejects.toMatchObject({ code: "slot_unavailable" });
     await expect(rescheduleMyBooking(deps(), C1, id, addDays(date, -1), "10:00", staffId)).rejects.toMatchObject({ code: "slot_unavailable" });
-    expect(await getRescheduleSlots(deps(), C1, id, addDays(date, -1))).toEqual([]);
+    expect((await getRescheduleSlots(deps(), C1, id, addDays(date, -1))).slots).toEqual([]);
   });
 
   it("past dates and bad input are refused", async () => {

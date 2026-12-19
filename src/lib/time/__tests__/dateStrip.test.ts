@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDateStrip, zoneCityLabel } from "../dateStrip";
+import { buildDateStrip, DATE_PAGE_DAYS, dateStripPage, zoneCityLabel } from "../dateStrip";
 import { splitBookings } from "@/features/publicBooking/bookingTime";
 
 const BERLIN = "Europe/Berlin";
@@ -96,5 +96,20 @@ describe("My Bookings upcoming/past split", () => {
     );
     expect(upcoming.map((b) => b.date)).toEqual(["2026-10-05", "2026-10-09"]);
     expect(past.map((b) => b.date)).toEqual(["2026-10-06"]);
+  });
+});
+
+describe("dateStripPage (booking horizon)", () => {
+  it("covers every day up to and including today + horizon, in pages", () => {
+    const strip = buildDateStrip(new Date("2026-10-04T10:00:00Z"), "Europe/Berlin", { maxDaysAhead: 180 });
+    const { pageCount } = dateStripPage(strip, 0);
+    const pages = Array.from({ length: pageCount }, (_, i) => dateStripPage(strip, i).days);
+    expect(pages.flat()).toEqual(strip);
+    expect(strip).toHaveLength(181);
+    expect(Math.max(...pages.map((d) => d.length))).toBe(DATE_PAGE_DAYS);
+  });
+  it("a short horizon is one short page", () => {
+    const strip = buildDateStrip(new Date("2026-10-04T10:00:00Z"), "Europe/Berlin", { maxDaysAhead: 3 });
+    expect(dateStripPage(strip, 0)).toEqual({ days: strip, pageCount: 1 });
   });
 });

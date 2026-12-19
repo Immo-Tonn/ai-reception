@@ -30,6 +30,9 @@ vi.mock("@/server/auth/supabaseBusinessAuth", () => ({
   getBusinessAuth: () => ({ signOut: provider.signOut }),
 }));
 
+const allowed = vi.fn();
+vi.mock("@/server/auth/authRateLimit", () => ({ authAttemptAllowed: (...a: unknown[]) => allowed(...a) }));
+
 const actions = await import("../passwordReset.actions");
 const { RECOVERY_FLAG_COOKIE } = await import("@/lib/auth/recoveryFlag");
 
@@ -41,6 +44,7 @@ const form = (o: Record<string, string>) => {
 
 beforeEach(() => {
   jar.clear();
+  allowed.mockReset().mockResolvedValue(true);
   store.set.mockClear();
   store.delete.mockClear();
   redirect.mockClear();
@@ -67,6 +71,20 @@ describe("step 1: request a code", () => {
     provider.requestPasswordResetCode.mockResolvedValue({ ok: false, code: "rate_limited" });
     await expect(actions.requestPasswordResetAction({}, form({ email: "a@x.test" }))).resolves.toEqual({ error: "rate_limited", email: "a@x.test" });
     expect(redirect).not.toHaveBeenCalled();
+  });
+});
+
+describe("app-level rate limit", () => {
+  it("a blocked request or code check never reaches the provider", async () => {
+    allowed.mockResolvedValue(false);
+    await expect(actions.requestPasswordResetAction({}, form({ email: "A@x.test" }))).resolves.toEqual({ error: "rate_limited", email: "A@x.test" });
+    await expect(actions.verifyResetCodeAction({}, form({ email: "a@x.test", code: "123456" }))).resolves.toEqual({ error: "rate_limited", email: "a@x.test" });
+    expect(allowed.mock.calls.map((c) => c[0])).toEqual([
+      { kind: "reset_request", email: "a@x.test" },
+      { kind: "reset_verify", email: "a@x.test" },
+    ]);
+    expect(provider.requestPasswordResetCode).not.toHaveBeenCalled();
+    expect(provider.verifyPasswordResetCode).not.toHaveBeenCalled();
   });
 });
 

@@ -480,6 +480,23 @@ describe("rate limiting (PostgreSQL, shared, no PII)", () => {
     expect(codes[5]).toBe("rate_limited");
   });
 
+  it("a business has its own hourly and daily cap, whatever the address and contact; nothing is written then", async () => {
+    const date = addDays(guestDate, 77);
+    for (const scope of ["public_booking_workspace_hour", "public_booking_workspace_day"]) {
+      const hits: string[] = [];
+      const rateLimiter = {
+        hit: async (rule: { scope: string }) => {
+          hits.push(rule.scope);
+          return { allowed: rule.scope !== scope, remaining: 0, retryAfterSeconds: 60 };
+        },
+      };
+      expect((await fail(createPublicBooking(deps({ rateLimiter }), ctx, req({ date, time: "14:00", client: guest(60) }))))?.code).toBe("rate_limited");
+      expect(hits.at(-1)).toBe(scope);
+    }
+    // The time is still free: the refused attempts booked nothing.
+    expect((await createPublicBooking(deps(), ctx, req({ date, time: "14:00", client: guest(61) }))).time).toBe("14:00");
+  });
+
   it("stores only keyed hashes — never the IP address or e-mail", async () => {
     const rows = await q<{ scope: string; key_hash: string }>("select scope, key_hash from rate_limits");
     expect(rows.length).toBeGreaterThan(0);

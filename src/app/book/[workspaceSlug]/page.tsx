@@ -34,7 +34,7 @@ export default async function PublicBookingPage({
   const locale = await getRequestLocale();
   const { booking, client, publicAssistant } = getMessages(locale);
   // Unknown slug = 404 inside (never another business's catalog).
-  const { branding, services, staff, profile, timezone } = await loadPublicPageData(workspaceSlug);
+  const { branding, services, staff, profile, timezone, maxHorizonDays } = await loadPublicPageData(workspaceSlug);
   // A signed-in client whose calendar already subscribes gets "it will appear automatically"
   // instead of "add to calendar" buttons (no duplicates). Anonymous visitors: false.
   const user = isSupabaseConfigured() ? await getCurrentUserSafe() : null;
@@ -59,6 +59,7 @@ export default async function PublicBookingPage({
         branding={branding}
         profile={profile}
         timezone={timezone ?? null}
+        maxHorizonDays={maxHorizonDays}
         services={services}
         staffList={staff}
         backToBusinessesHref={cameFromList ? "/client/book" : null}

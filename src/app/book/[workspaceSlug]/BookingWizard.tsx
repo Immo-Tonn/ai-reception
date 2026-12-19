@@ -24,17 +24,15 @@ import type { ServiceDefinition } from "@/features/services/types";
 import type { StaffMember } from "@/features/staff/types";
 import type { WorkspaceBranding } from "@/features/branding/types";
 import type { PublicProfile } from "@/server/booking/publicBooking.service";
-import { browserTimeZone, buildDateStrip, zoneCityLabel } from "@/lib/time/dateStrip";
+import { browserTimeZone, buildDateStrip, DATE_PAGE_DAYS, dateStripPage, zoneCityLabel } from "@/lib/time/dateStrip";
 import { resolveToday } from "@/lib/time/zonedTime";
 import type { Locale, Messages } from "@/lib/i18n";
 import { formatCurrency, formatDate } from "@/lib/i18n/format";
 import styles from "./page.module.css";
 import { useClientValue } from "@/lib/hooks/useClientValue";
+import { DatePager } from "@/components/calendar/DatePager";
 import { AddToCalendar } from "@/components/calendar/AddToCalendar";
 import { wallToInstant } from "@/lib/time/zonedTime";
-
-const DATE_STRIP_DAYS = 28;
-
 
 type Step = "service" | "staff" | "date" | "time" | "details" | "confirmation";
 const steps: Step[] = ["service", "staff", "date", "time", "details", "confirmation"];
@@ -47,6 +45,7 @@ export function BookingWizard({
   branding,
   profile,
   timezone = null,
+  maxHorizonDays,
   backToBusinessesHref = null,
   calendarConnected = false,
   services,
@@ -63,6 +62,8 @@ export function BookingWizard({
   profile?: PublicProfile;
   /** Business IANA zone; null (demo presets) keeps browser-local "today". */
   timezone?: string | null;
+  /** The business's booking horizon: last bookable day = today + this. */
+  maxHorizonDays: number;
   /** Set when the visitor came from the ServiceOS business list (never for a business's own shared link). */
   backToBusinessesHref?: string | null;
   /** Signed-in client whose own calendar already subscribes to their bookings. */
@@ -122,7 +123,10 @@ export function BookingWizard({
   const emailFieldRef = useRef<HTMLInputElement>(null);
   const phoneFieldRef = useRef<HTMLInputElement>(null);
 
-  const dateStrip = useMemo(() => buildDateStrip(new Date(), timezone, { maxDaysAhead: DATE_STRIP_DAYS - 1 }), [timezone]);
+  const allDates = useMemo(() => buildDateStrip(new Date(), timezone, { maxDaysAhead: maxHorizonDays }), [timezone, maxHorizonDays]);
+  // Only the shown page is checked for availability, so a long horizon costs nothing up front.
+  const [datePage, setDatePage] = useState(() => Math.max(0, Math.floor(allDates.indexOf(selectedDate) / DATE_PAGE_DAYS)));
+  const { days: dateStrip, pageCount } = useMemo(() => dateStripPage(allDates, datePage), [allDates, datePage]);
   // Days that really have slots (server-computed with the same engine as the time step).
   // null = not known yet / could not be determined: every day stays selectable then.
   // Each answer is stored WITH the request it belongs to, so "loading" is derived (no setState
@@ -180,8 +184,9 @@ export function BookingWizard({
   }, [datesRequest, workspaceSlug, selectedServiceId, selectedStaffId, dateStrip, booking.rateLimitedError]);
 
   const slotsRequest = step === "time" && selectedServiceId ? `${stepVisit}|${selectedServiceId}|${selectedStaffId}|${selectedDate}` : null;
-  const [slotsAnswer, setSlotsAnswer] = useState<{ request: string; slots: AvailableSlot[] } | null>(null);
+  const [slotsAnswer, setSlotsAnswer] = useState<{ request: string; slots: AvailableSlot[] | null } | null>(null);
   const slotsLoading = slotsRequest !== null && slotsAnswer?.request !== slotsRequest;
+  // null = could not be loaded (an error and "try again" are shown instead of "no times").
   const slots = slotsAnswer && slotsAnswer.request === slotsRequest ? slotsAnswer.slots : [];
 
   useEffect(() => {
@@ -197,13 +202,13 @@ export function BookingWizard({
       })
       .catch((err) => {
         if (cancelled) return;
-        setSlotsAnswer({ request: slotsRequest, slots: [] });
-        if (err instanceof BookingRateLimitedError) setError(booking.rateLimitedError);
+        setSlotsAnswer({ request: slotsRequest, slots: null });
+        setError(err instanceof BookingRateLimitedError ? booking.rateLimitedError : booking.genericError);
       });
     return () => {
       cancelled = true;
     };
-  }, [slotsRequest, workspaceSlug, selectedServiceId, selectedStaffId, selectedDate, booking.rateLimitedError]);
+  }, [slotsRequest, workspaceSlug, selectedServiceId, selectedStaffId, selectedDate, booking.rateLimitedError, booking.genericError]);
 
   // Embed resizing (§3): tell the embedding page how tall we are so an
   // iframe embed can size itself instead of showing a scrollbar. Messages
@@ -279,12 +284,15 @@ export function BookingWizard({
       setResult(booked);
       goTo("confirmation");
     } catch (err) {
-      if (!(err instanceof BookingUnavailableError)) {
-        console.error("Public booking failed", err);
+      if (err instanceof BookingUnavailableError) {
+        setError(booking.slotTakenError);
+        setStep("time");
+        setStepVisit((n) => n + 1); // reload the times: the chosen one was just taken
+        return;
       }
-      setError(err instanceof BookingRateLimitedError ? booking.rateLimitedError : booking.slotTakenError);
-      setStep("time");
-      setStepVisit((n) => n + 1); // reload the times: the chosen one was just taken
+      // Anything else: stay on the details, so the visitor can simply press "confirm" again.
+      console.error("Public booking failed", err);
+      setError(err instanceof BookingRateLimitedError ? booking.rateLimitedError : booking.genericError);
     } finally {
       setSubmitting(false);
     }
@@ -406,6 +414,7 @@ export function BookingWizard({
             </button>
             <h1 className={styles.stepTitle}>{booking.stepDate}</h1>
             {error && <p className={styles.errorText}>{error}</p>}
+            <DatePager days={dateStrip} page={datePage} pageCount={pageCount} locale={locale} messages={client} onPage={setDatePage} />
             {datesLoading ? <p className={styles.fieldHint}>{booking.datesLoading}</p> : null}
             {!datesLoading && availableDates && availableDates.size === 0 ? (
               <div className={styles.empty}>
@@ -449,7 +458,11 @@ export function BookingWizard({
             <h1 className={styles.stepTitle}>{booking.stepTime}</h1>
             {zoneNote && <p className={styles.fieldHint}>{zoneNote}</p>}
             {error && <p className={styles.errorText}>{error}</p>}
-            {slotsLoading ? null : slots.length === 0 ? (
+            {slotsLoading ? null : slots === null ? (
+              <Button variant="secondary" onClick={() => goTo("time")}>
+                {booking.retry}
+              </Button>
+            ) : slots.length === 0 ? (
               <div className={styles.empty}>
                 <span className={styles.emptyTitle}>{booking.noSlotsTitle}</span>
                 {booking.noSlotsDescription}

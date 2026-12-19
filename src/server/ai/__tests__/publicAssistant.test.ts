@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { AiError } from "../assistant.service";
 import { askPublicAssistant, type PublicAssistantDeps } from "../publicAssistant.service";
 import { isPublicBudgetExhausted } from "../budget";
-import { AI_PUBLIC_RULES, checkPublicAiLimits } from "../limits";
+import { AI_PUBLIC_RULES, checkPublicAiIpLimits, checkPublicAiSharedLimits } from "../limits";
 import type { AiConfig } from "../config";
 import type { AiGenerateParams, AiProvider } from "../provider";
 import type { PublicCatalog } from "@/server/booking/publicBooking.service";
@@ -82,6 +82,18 @@ describe("askPublicAssistant", () => {
     expect(full.calls).toHaveLength(0);
   });
 
+  it("per-IP limits run before the database; an unknown business uses up only the IP budget", async () => {
+    const loadCatalog = vi.fn(async () => null);
+    const full = makeDeps({ loadCatalog, limiter: { hit: async () => ({ allowed: false, remaining: 0, retryAfterSeconds: 30 }) } });
+    expect(await codeOf(askPublicAssistant(body("hi", "no-such-business"), ctx, full.deps))).toBe("limit_reached");
+    expect(loadCatalog).not.toHaveBeenCalled();
+
+    const hit = vi.fn(async (...args: [unknown, string]) => ({ allowed: args.length > 0, remaining: 1, retryAfterSeconds: 0 }));
+    const unknown = makeDeps({ loadCatalog, limiter: { hit } as unknown as RateLimiter });
+    expect(await codeOf(askPublicAssistant(body("hi", "no-such-business"), ctx, unknown.deps))).toBe("unavailable");
+    expect(hit.mock.calls.map((c) => c[1])).toEqual(["1.2.3.4", "1.2.3.4"]);
+  });
+
   it("stops at ITS OWN budget share, or at the total budget; an unreadable total fails closed", async () => {
     const usage = (publicTokens: number, allTokens: number) => ({
       record: async () => {},
@@ -125,8 +137,10 @@ describe("public limits, budget, prompt", () => {
     expect(AI_PUBLIC_RULES.ipDay).toMatchObject({ limit: 40 });
     expect(AI_PUBLIC_RULES.workspaceDay).toMatchObject({ limit: 150 });
     expect(AI_PUBLIC_RULES.globalDay).toMatchObject({ limit: 1000 });
-    const hit = vi.fn(async (rule: { scope: string }) => ({ allowed: rule.scope !== "ai_public_ip_day", remaining: 0, retryAfterSeconds: 5 }));
-    expect(await checkPublicAiLimits({ hit } as unknown as RateLimiter, { ip: "i", workspaceId: "w" })).toEqual({ allowed: false, retryAfterSeconds: 5 });
+    const hit = vi.fn(async (rule: { scope: string }) => ({ allowed: rule.scope !== "ai_public_ip" && rule.scope !== "ai_public_workspace_day", remaining: 0, retryAfterSeconds: 5 }));
+    expect(await checkPublicAiIpLimits({ hit } as unknown as RateLimiter, "i")).toEqual({ allowed: false, retryAfterSeconds: 5 });
+    expect(hit).toHaveBeenCalledTimes(1);
+    expect(await checkPublicAiSharedLimits({ hit } as unknown as RateLimiter, "w")).toEqual({ allowed: false, retryAfterSeconds: 5 });
     expect(hit).toHaveBeenCalledTimes(2);
   });
 

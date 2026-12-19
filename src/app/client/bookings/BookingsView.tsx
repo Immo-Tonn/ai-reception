@@ -24,11 +24,12 @@ import {
 import { clientAuthHref } from "@/features/clientAccount/redirect";
 import { customerStaffLabel } from "@/features/staff/customerLabel";
 import { ClientNav } from "@/components/layout/ClientNav/ClientNav";
-import { browserTimeZone, buildDateStrip, zoneCityLabel } from "@/lib/time/dateStrip";
+import { browserTimeZone, buildDateStrip, dateStripPage, zoneCityLabel } from "@/lib/time/dateStrip";
 import type { Locale, Messages } from "@/lib/i18n";
 import { formatCurrency, formatDate } from "@/lib/i18n/format";
 import styles from "./BookingsView.module.css";
 import { useClientValue } from "@/lib/hooks/useClientValue";
+import { DatePager } from "@/components/calendar/DatePager";
 import { AddToCalendar } from "@/components/calendar/AddToCalendar";
 
 export type BookingsViewState = "signed_out" | "ready";
@@ -457,7 +458,11 @@ function ReschedulePanel({
   onExpired: () => void;
 }) {
   // Days are counted from the BUSINESS "today", never the browser's.
-  const dateStrip = useMemo(() => buildDateStrip(new Date(), booking.timezone), [booking.timezone]);
+  // The business's booking horizon arrives with the first answer; two weeks until then.
+  const [horizonDays, setHorizonDays] = useState(13);
+  const [datePage, setDatePage] = useState(0);
+  const allDates = useMemo(() => buildDateStrip(new Date(), booking.timezone, { maxDaysAhead: horizonDays }), [booking.timezone, horizonDays]);
+  const { days: dateStrip, pageCount } = dateStripPage(allDates, datePage);
   const [selectedDate, setSelectedDate] = useState(dateStrip[0]);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   // The answer is stored WITH the day it belongs to: "loading" is derived, and a late answer
@@ -473,7 +478,8 @@ function ReschedulePanel({
       .then((result) => {
         if (cancelled) return;
         if (result.ok) {
-          setAnswer({ date: selectedDate, slots: uniqueSlotTimes(result.data), error: null });
+          setHorizonDays(result.data.maxHorizonDays);
+          setAnswer({ date: selectedDate, slots: uniqueSlotTimes(result.data.slots), error: null });
         } else if (result.code === "unauthenticated") {
           onExpired();
         } else {
@@ -493,6 +499,7 @@ function ReschedulePanel({
   return (
     <div ref={panelRef} tabIndex={-1} className={styles.reschedulePanel} role="group" aria-label={client.rescheduleTitle}>
       <span className={styles.panelTitle}>{client.rescheduleTitle}</span>
+      <DatePager days={dateStrip} page={datePage} pageCount={pageCount} locale={locale} messages={client} onPage={setDatePage} />
       <div className={styles.dateStrip} role="group" aria-label={client.pickDay}>
         {dateStrip.map((iso) => {
           const date = new Date(iso + "T00:00:00");

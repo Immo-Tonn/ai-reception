@@ -2,8 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import type { ClientActionErrorCode, ClientActionResult, MyBooking } from "@/features/clientAccount/types";
-import type { AvailableSlot } from "@/features/appointments/availability";
+import type { ClientActionErrorCode, ClientActionResult, MyBooking, RescheduleSlots } from "@/features/clientAccount/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { AuthErrorCode } from "@/server/auth/businessAuth";
 import { getBusinessAuth } from "@/server/auth/supabaseBusinessAuth";
@@ -154,7 +153,7 @@ export async function cancelMyBookingAction(appointmentId: string): Promise<Clie
   });
 }
 
-export async function getMyRescheduleSlotsAction(appointmentId: string, date: string): Promise<ClientActionResult<AvailableSlot[]>> {
+export async function getMyRescheduleSlotsAction(appointmentId: string, date: string): Promise<ClientActionResult<RescheduleSlots>> {
   return withUser((userId) => getRescheduleSlots(getPublicBookingDeps(), userId, appointmentId, date));
 }
 

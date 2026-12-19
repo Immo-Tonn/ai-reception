@@ -15,6 +15,7 @@ import type {
 import { SELECTABLE_STATUSES, canTransition, checkInitialStatus, isHistoryCorrection, wallNow, type DeleteBlocker } from "@/features/appointments/statusRules";
 import { financialBucketChoices, visibilityChoices } from "@/features/appointments/simpleOptions";
 import { findConflicts, findNextAvailableSlot } from "@/features/appointments/conflicts";
+import { planSeries, SeriesPartialSaveError } from "@/features/appointments/series";
 import { expandRecurrenceDates } from "@/features/appointments/recurrence";
 import { checkAvailability } from "@/features/workingHours/logic";
 import type { ServiceDefinition } from "@/features/services/types";
@@ -28,12 +29,13 @@ import type { WorkingHoursProfile } from "@/features/workingHours/types";
 import type { Locale, Messages } from "@/lib/i18n";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { HealthDataHint } from "@/components/privacy/HealthDataHint";
+import { formatDateList } from "@/lib/i18n/format";
 import { describeSaveError } from "@/lib/repository/describeSaveError";
 import styles from "./AppointmentSheet.module.css";
 import { newLocalId } from "@/lib/browser";
 
 export type AppointmentSaveResult =
-  | { mode: "create"; appointments: Appointment[] }
+  | { mode: "create"; appointments: Appointment[]; /** Series dates left out because they are taken. */ skippedDates?: string[] }
   | { mode: "updateOne"; id: string; patch: Partial<Appointment> }
   | { mode: "updateSeries"; seriesId: string; fromDate: string; patch: Partial<Appointment> };
 
@@ -257,26 +259,9 @@ export function AppointmentSheet({
 
     if (!isEditing && recurrenceFreq !== "none") {
       const seriesId = `series-${newLocalId()}`;
-      const dates = recurrencePreviewDates;
-      const created: Appointment[] = [];
-      for (const occurrenceDate of dates) {
-        const occurrenceConflict = findConflicts(
-          {
-            id: "new",
-            staff,
-            staffId: selectedStaffId,
-            resourceId,
-            date: occurrenceDate,
-            time,
-            durationMinutes: duration,
-            service: serviceName,
-            serviceId: selectedService?.id,
-          },
-          [...allAppointments, ...created],
-          services,
-        );
-        if (occurrenceConflict.hasConflict) continue;
-        created.push({
+      const plan = planSeries(
+        recurrencePreviewDates,
+        (occurrenceDate) => ({
           id: newLocalId(occurrenceDate),
           date: occurrenceDate,
           time,
@@ -288,9 +273,15 @@ export function AppointmentSheet({
             count: recurrenceCount,
           },
           ...buildBaseFields(),
-        });
+        }),
+        allAppointments,
+        services,
+      );
+      if (plan.appointments.length === 0) {
+        setSaveError(messages.seriesAllTaken);
+        return;
       }
-      result = { mode: "create", appointments: created };
+      result = { mode: "create", ...plan };
     } else if (isEditing && initialValue) {
       const patch: Partial<Appointment> = {
         ...buildBaseFields(),
@@ -332,7 +323,14 @@ export function AppointmentSheet({
     } catch (error) {
        
       console.error("Failed to save appointment", error);
-      setSaveError(describeSaveError(error, allMessages.repositoryErrors));
+      setSaveError(
+        error instanceof SeriesPartialSaveError
+          ? messages.seriesPartlySaved
+              .replace("{saved}", formatDateList(error.savedDates, locale))
+              .replace("{unsaved}", formatDateList(error.unsavedDates, locale))
+              .replace("{reason}", describeSaveError(error.cause, allMessages.repositoryErrors))
+          : describeSaveError(error, allMessages.repositoryErrors),
+      );
     } finally {
       setSaving(false);
     }
