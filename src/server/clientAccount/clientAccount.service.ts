@@ -1,8 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import type { AvailableSlot } from "@/features/appointments/availability";
 import { pickSlot } from "@/features/appointments/availability";
-import type { ClientActionErrorCode, MyBooking, MyBookingStatus } from "@/features/clientAccount/types";
+import type { ClientActionErrorCode, MyBooking, MyBookingStatus, RescheduleSlots } from "@/features/clientAccount/types";
 import { isDemoWorkspaceSlug } from "@/features/workspace/registry";
 import { instantToWall, isValidTimeZone, wallToInstant } from "@/lib/time/zonedTime";
 import {
@@ -190,19 +189,20 @@ async function rescheduleContext(deps: ClientAccountDeps, userId: string, appoin
   };
 }
 
-/** Bookable slots for moving the booking on `date`, using the SAME engine as guest booking. */
+/** Bookable slots for moving the booking on `date` (SAME engine as guest booking) and the business's booking horizon. */
 export async function getRescheduleSlots(
   deps: ClientAccountDeps,
   userId: string,
   appointmentId: string,
   date: string,
-): Promise<AvailableSlot[]> {
+): Promise<RescheduleSlots> {
   return guarded(async () => {
     requireUser(userId);
     if (!dateSchema.safeParse(date).success) throw new ClientAccountError("invalid_input");
     await enforce(deps, [{ scope: "client_slots_user", limit: 120, windowSeconds: 60, subject: userId }]);
     const ctx = await rescheduleContext(deps, userId, appointmentId);
-    return computeSlots(deps, ctx.catalog, ctx.own.serviceId!, null, date, ctx.ignore);
+    const slots = await computeSlots(deps, ctx.catalog, ctx.own.serviceId!, null, date, ctx.ignore);
+    return { slots, maxHorizonDays: ctx.catalog.rules.maxHorizonDays };
   });
 }
 

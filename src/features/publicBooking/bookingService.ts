@@ -21,7 +21,8 @@ export { BookingUnavailableError, BookingRateLimitedError } from "./bookingRules
 export interface PublicBookingService {
   /**
    * Bookable slots, one per eligible specialist per time (callers collapse
-   * with `uniqueSlotTimes`). Already excludes times in the past.
+   * with `uniqueSlotTimes`). Already excludes times in the past. Throws when
+   * the times could not be loaded (an empty list always means "no times").
    */
   getAvailableSlots(
     workspaceSlug: string,
@@ -44,7 +45,8 @@ export interface PublicBookingService {
 
   /**
    * Re-validates availability at write time and creates the booking.
-   * Throws `BookingUnavailableError` if the time is gone.
+   * Throws `BookingUnavailableError` if the time is gone; any other error means
+   * the booking failed for a different reason and may be retried.
    */
   createBooking(workspaceSlug: string, request: PublicBookingRequest): Promise<PublicBookingResult>;
 }

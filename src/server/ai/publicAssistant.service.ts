@@ -6,7 +6,7 @@ import { publicAiChatSchema, AI_MAX_HISTORY_MESSAGES } from "@/server/validation
 import { AiError, MAX_OUTPUT_TOKENS, MAX_TOOL_STEPS } from "./assistant.service";
 import { costUsd, isPublicBudgetExhausted } from "./budget";
 import type { AiConfig } from "./config";
-import { checkPublicAiLimits } from "./limits";
+import { checkPublicAiIpLimits, checkPublicAiSharedLimits } from "./limits";
 import type { AiProvider, AiTool } from "./provider";
 import { buildPublicSystemPrompt } from "./systemPrompt";
 import type { BookingProposal } from "./tools/publicTools";
@@ -30,8 +30,8 @@ export interface PublicAssistantDeps {
 /**
  * One turn of the customer-facing assistant. The caller is ANONYMOUS: nothing in the request
  * is trusted except the shape; the business is named by its public slug and its public catalog
- * is all the model can read. Gates, in order: availability (flag, key, demo) -> input -> per-IP /
- * per-business / global limits -> business exists -> own monthly budget -> model.
+ * is all the model can read. Gates, in order: availability (flag, key, demo) -> input -> per-IP
+ * limits -> business exists -> per-business / global limits -> own monthly budget -> model.
  */
 export async function askPublicAssistant(
   rawInput: unknown,
@@ -49,10 +49,12 @@ export async function askPublicAssistant(
   while (messages.length > 0 && messages[0].role !== "user") messages.shift();
   if (messages.length === 0) throw new AiError("invalid_input");
 
-  // Limits first: an unknown slug must not be a free way to hit the database.
+  // Per-IP limits first: an unknown slug must not be a free way to hit the database.
+  const ipLimit = await checkPublicAiIpLimits(deps.limiter, ctx.ip);
+  if (!ipLimit.allowed) throw new AiError("limit_reached", ipLimit.retryAfterSeconds);
   const catalog = await deps.loadCatalog(slug);
   if (!catalog) throw new AiError("unavailable");
-  const limit = await checkPublicAiLimits(deps.limiter, { ip: ctx.ip, workspaceId: catalog.workspace.id });
+  const limit = await checkPublicAiSharedLimits(deps.limiter, catalog.workspace.id);
   if (!limit.allowed) throw new AiError("limit_reached", limit.retryAfterSeconds);
 
   // Fail closed: an unreadable total means no model call.

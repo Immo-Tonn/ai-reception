@@ -148,3 +148,36 @@ describe("client / booking screens: no hard-coded English UI text", () => {
     expect(en.common.you).toBe("You");
   });
 });
+
+describe("calendar quick actions: a refused change is shown, not logged", () => {
+  const src = read("src/app/(app)/[workspaceSlug]/calendar/CalendarView.tsx");
+  it.each(["handleSetStatus", "handleTogglePaid", "handleMoveConfirm"])("%s", (name) => {
+    const start = src.indexOf(`async function ${name}(`);
+    const body = src.slice(start, src.indexOf("\n  }\n", start));
+    expect(body).toMatch(/try \{\s+await update\([\s\S]*catch \(error\) \{[\s\S]*setActionError\(describeSaveError\(error, repositoryErrors\)\);\s+return;\s+\}\s+log\(/);
+  });
+});
+
+describe("booking wizard: a failure is not a taken slot and not \"no times\"", () => {
+  const src = read("src/app/book/[workspaceSlug]/BookingWizard.tsx");
+  it("says \"taken\" only for a real conflict and offers a retry when times did not load", () => {
+    expect(src.match(/booking\.slotTakenError/g)).toHaveLength(1);
+    expect(src).toMatch(/if \(err instanceof BookingUnavailableError\) \{\s+setError\(booking\.slotTakenError\);/);
+    expect(src).toMatch(/slots === null \? \([\s\S]{0,120}\{booking\.retry\}/);
+  });
+});
+
+describe("date strips follow the booking horizon of the business", () => {
+  it("wizard and reschedule panel", () => {
+    expect(read("src/app/book/[workspaceSlug]/BookingWizard.tsx")).toContain("maxDaysAhead: maxHorizonDays");
+    expect(read("src/app/client/bookings/BookingsView.tsx")).toContain("setHorizonDays(result.data.maxHorizonDays)");
+    for (const p of ["page.tsx", "embed/page.tsx"]) expect(read(`src/app/book/[workspaceSlug]/${p}`)).toContain("maxHorizonDays={maxHorizonDays}");
+  });
+});
+
+describe("recurring series", () => {
+  it("an all-taken series shows a message instead of closing; skipped dates are shown after saving", () => {
+    expect(read("src/components/calendar/AppointmentSheet.tsx")).toMatch(/plan\.appointments\.length === 0\) \{\s+setSaveError\(messages\.seriesAllTaken\);\s+return;/);
+    expect(read("src/app/(app)/[workspaceSlug]/calendar/CalendarView.tsx")).toMatch(/result\.skippedDates\?\.length[\s\S]{0,60}setActionError\(appointment\.seriesSkipped/);
+  });
+});

@@ -9,6 +9,7 @@ import {
   RECOVERY_FLAG_COOKIE,
 } from "@/lib/auth/recoveryFlag";
 import { parseRecoveryAudience, recoveryLoginPath, withAudience } from "@/lib/auth/recoveryAudience";
+import { authAttemptAllowed } from "@/server/auth/authRateLimit";
 import type { AuthErrorCode } from "@/server/auth/businessAuth";
 import {
   completePasswordReset,
@@ -34,6 +35,8 @@ export async function requestPasswordResetAction(_prev: ResetState, formData: Fo
   const parsed = resetEmailSchema.safeParse({ email: typed });
   if (!parsed.success) return { error: "invalid_input", email: typed };
 
+  if (!(await authAttemptAllowed({ kind: "reset_request", email: parsed.data.email }))) return { error: "rate_limited", email: typed };
+
   const audience = parseRecoveryAudience(formData.get("audience"));
   const result = await requestPasswordResetCode(parsed.data.email);
   if (!result.ok) return { error: result.code, email: typed };
@@ -48,6 +51,8 @@ export async function verifyResetCodeAction(_prev: ResetState, formData: FormDat
     code: String(formData.get("code") ?? "").replace(/\s+/g, ""),
   });
   if (!parsed.success) return { error: "invalid_code", email: typed };
+
+  if (!(await authAttemptAllowed({ kind: "reset_verify", email: parsed.data.email }))) return { error: "rate_limited", email: typed };
 
   const result = await verifyPasswordResetCode(parsed.data.email, parsed.data.code);
   if (!result.ok) return { error: result.code, email: typed };

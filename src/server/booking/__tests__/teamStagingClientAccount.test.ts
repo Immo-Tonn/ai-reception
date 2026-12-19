@@ -140,7 +140,7 @@ describe("cancel and reschedule act in the booking's own business", () => {
   });
 
   it("rescheduling the Tokyo booking offers only Tokyo's staff and hours and keeps it in Tokyo's zone", async () => {
-    const slots = await getRescheduleSlots(deps(), C1, ids.tokyoTue, D.wed);
+    const slots = (await getRescheduleSlots(deps(), C1, ids.tokyoTue, D.wed)).slots;
     expect(slots.length).toBeGreaterThan(0);
     expect(new Set(slots.map((s) => s.staffId))).toEqual(new Set([staff.tokyo]));
     expect(slots[0].time).toBe("09:00");

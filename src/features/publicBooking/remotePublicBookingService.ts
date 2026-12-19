@@ -14,7 +14,7 @@ export const remotePublicBookingService: PublicBookingService = {
     const result = await getPublicSlotsAction(workspaceSlug, serviceId, staffId, date);
     if (result.ok) return result.data;
     if (result.code === "rate_limited") throw new BookingRateLimitedError();
-    return [];
+    throw new Error(`Loading times failed: ${result.code}`); // not the same as "no times"
   },
 
   async getAvailableDates(workspaceSlug, serviceId, staffId, fromDate, days): Promise<string[] | null> {
@@ -34,7 +34,7 @@ export const remotePublicBookingService: PublicBookingService = {
     });
     if (result.ok) return result.data;
     if (result.code === "rate_limited") throw new BookingRateLimitedError();
-    // Unknown workspace, invalid input, a taken slot: from the visitor's side all mean "choose another time".
-    throw new BookingUnavailableError();
+    if (result.code === "slot_unavailable") throw new BookingUnavailableError();
+    throw new Error(`Booking failed: ${result.code}`); // the time may still be free: the visitor can try again
   },
 };

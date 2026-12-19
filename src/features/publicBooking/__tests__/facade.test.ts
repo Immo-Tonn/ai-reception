@@ -24,6 +24,9 @@ describe("which backend a booking page talks to", () => {
   it("the shared adapter returns slots from the server and maps refusals to the errors the wizard already handles", async () => {
     expect(await remotePublicBookingService.getAvailableSlots("x-salon", "s", null, "2026-10-05")).toHaveLength(1);
     slotsResult = { ok: false, code: "not_found" };
+    // A failed load is an error, never "no times".
+    await expect(remotePublicBookingService.getAvailableSlots("x-salon", "s", null, "2026-10-05")).rejects.toThrow("not_found");
+    slotsResult = { ok: true, data: [] };
     expect(await remotePublicBookingService.getAvailableSlots("x-salon", "s", null, "2026-10-05")).toEqual([]);
     slotsResult = { ok: false, code: "rate_limited", retryAfterSeconds: 30 };
     await expect(remotePublicBookingService.getAvailableSlots("x-salon", "s", null, "2026-10-05")).rejects.toBeInstanceOf(BookingRateLimitedError);
@@ -31,8 +34,13 @@ describe("which backend a booking page talks to", () => {
     await expect(remotePublicBookingService.createBooking("x-salon", request)).rejects.toBeInstanceOf(BookingUnavailableError);
     bookResult = { ok: false, code: "rate_limited" };
     await expect(remotePublicBookingService.createBooking("x-salon", request)).rejects.toBeInstanceOf(BookingRateLimitedError);
-    bookResult = { ok: false, code: "unknown" };
-    await expect(remotePublicBookingService.createBooking("x-salon", request)).rejects.toBeInstanceOf(BookingUnavailableError);
+    // Only a real conflict may say "that time was just taken".
+    for (const code of ["unknown", "invalid_input", "not_found", "unavailable"]) {
+      bookResult = { ok: false, code };
+      const error = await remotePublicBookingService.createBooking("x-salon", request).catch((e) => e);
+      expect(error).toBeInstanceOf(Error);
+      expect(error).not.toBeInstanceOf(BookingUnavailableError);
+    }
     bookResult = { ok: true, data: { appointmentId: "1", serviceId: "s", serviceName: "Cut", staffId: "s", staffName: "You", date: "2026-10-05", time: "09:00", status: "pending" } };
     expect((await remotePublicBookingService.createBooking("x-salon", request)).status).toBe("pending");
   });
