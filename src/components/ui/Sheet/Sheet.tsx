@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../Icon/Icon";
 import { closeLabelFor } from "@/lib/i18n/uiLabels";
+import { tabTarget } from "./focusTrap";
 import styles from "./Sheet.module.css";
 import { useIsClient } from "@/lib/hooks/useClientValue";
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Open sheets, bottom to top: only the top one reacts to Tab and Escape. */
+const openSheets: HTMLElement[] = [];
 
 /**
  * Mobile-first bottom sheet: full-width sheet sliding from the bottom on
@@ -33,11 +40,45 @@ export function Sheet({
   children: ReactNode;
 }) {
   const mounted = useIsClient();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  // Focus goes to the dialog itself, not to its first field: that would open the keyboard on
+  // phones. A field that already took focus (autofocus) keeps it.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !mounted || !dialog) return;
+    const previous = document.activeElement;
+    openSheets.push(dialog);
+    if (!dialog.contains(previous)) dialog.focus({ preventScroll: true });
+
+    function handleTab(event: KeyboardEvent) {
+      if (event.key !== "Tab" || !dialog || openSheets.at(-1) !== dialog) return;
+      const items = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((item) => item.getClientRects().length > 0);
+      const active = document.activeElement;
+      const target = tabTarget(items.indexOf(active as HTMLElement), items.length, event.shiftKey, active !== dialog && dialog.contains(active));
+      if (target === null) return;
+      event.preventDefault();
+      (items[target] ?? dialog).focus();
+    }
+    document.addEventListener("keydown", handleTab);
+
+    return () => {
+      document.removeEventListener("keydown", handleTab);
+      openSheets.splice(openSheets.indexOf(dialog), 1);
+      const active = document.activeElement;
+      // Never take focus from something that received it in the meantime.
+      const focusIsFree = !active || active === document.body || dialog.contains(active);
+      if (focusIsFree && previous instanceof HTMLElement && previous.isConnected && !dialog.contains(previous)) {
+        previous.focus({ preventScroll: true });
+      }
+    };
+  }, [open, mounted]);
 
   useEffect(() => {
     if (!open) return;
     function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && openSheets.at(-1) === dialogRef.current) onClose();
     }
     document.addEventListener("keydown", handleKey);
     return () => document.removeEventListener("keydown", handleKey);
@@ -53,10 +94,10 @@ export function Sheet({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={dialogRef} tabIndex={-1} className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <div className={styles.grabber} />
         <div className={styles.header}>
-          <span className={styles.title}>{title}</span>
+          <h2 id={titleId} className={styles.title}>{title}</h2>
           <button
             type="button"
             className={styles.closeButton}

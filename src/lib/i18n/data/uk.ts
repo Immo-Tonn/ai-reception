@@ -14,7 +14,7 @@ export const uk: Messages = {
   },
   home: {
     eyebrow: "LiveTermin",
-    title: "Усе для послуг і записів в одному місці.",
+    title: "Усе для послуг і записів в одному місці",
     subtitle: "LiveTermin з'єднує бізнес і людей, які записуються на послуги.",
     rowBusiness: "Керувати бізнесом",
     rowClient: "Записатися на послугу",
@@ -1517,7 +1517,7 @@ export const uk: Messages = {
     leadConversionValue: "{won} із {total} запитів стали роботою",
     noData: "Поки що немає даних за цей період",
     loading: "Завантаження аналітики...",
-    errorTitle: "Не вдалося завантажити аналітику.",
+    errorTitle: "Не вдалося завантажити аналітику",
     errorRetry: "Спробувати ще раз",
     forbidden: "У вас немає доступу до аналітики.",
     pendingLabel: "Очікує",

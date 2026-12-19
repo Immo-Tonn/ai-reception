@@ -12,9 +12,10 @@ import { sanitizeClientRedirect } from "@/features/clientAccount/redirect";
 import { SignupForm } from "./SignupForm";
 import styles from "../client.module.css";
 
-export const metadata: Metadata = {
-  title: "Create account — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: `${client.createAccountCta} — LiveTermin` };
+}
 
 export default async function ClientSignupPage({
   searchParams,

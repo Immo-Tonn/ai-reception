@@ -15,9 +15,10 @@ import { getPublicBookingDeps } from "@/server/booking/deps";
 import { listMyBookings } from "@/server/clientAccount/clientAccount.service";
 import styles from "../client.module.css";
 
-export const metadata: Metadata = {
-  title: "Book an appointment — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: `${client.bookAppointmentCta} — LiveTermin` };
+}
 
 /**
  * Generic demo/discovery entry — NOT how a real client normally arrives

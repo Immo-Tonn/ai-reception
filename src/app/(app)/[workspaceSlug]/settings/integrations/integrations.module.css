@@ -26,19 +26,19 @@
 }
 
 .ok {
-  color: var(--panel-status-positive-text, #1f7a52);
+  color: var(--status-text-confirmed);
   border-color: currentColor;
 }
 
 .bad {
-  color: var(--panel-status-negative-text, #b42318);
+  color: var(--status-text-negative);
   border-color: currentColor;
 }
 
 .warn {
   margin: var(--space-1) 0 0;
   font-size: var(--font-size-small);
-  color: var(--panel-status-negative-text, #b42318);
+  color: var(--status-text-negative);
   overflow-wrap: break-word;
 }
 

@@ -9,7 +9,10 @@ import { findOwnerHomeSlug } from "@/server/auth/ownerHome";
 import { GoogleSignupForm } from "./GoogleSignupForm";
 import styles from "../../login/page.module.css";
 
-export const metadata: Metadata = { title: "Create your workspace — LiveTermin", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { signup } = getMessages(await getRequestLocale());
+  return { title: `${signup.title} — LiveTermin`, robots: { index: false } };
+}
 export const dynamic = "force-dynamic";
 
 /** Second step of "Sign up with Google": the account exists, the workspace is still to be named. */

@@ -12,9 +12,10 @@ import { sanitizeClientRedirect } from "@/features/clientAccount/redirect";
 import { LoginForm } from "./LoginForm";
 import styles from "../client.module.css";
 
-export const metadata: Metadata = {
-  title: "Sign in — LiveTermin",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: `${client.loginLink} — LiveTermin` };
+}
 
 export default async function ClientLoginPage({
   searchParams,

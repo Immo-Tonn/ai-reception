@@ -44,11 +44,11 @@
   --panel-avatar-masked-bg: #f6f5f2;
   --panel-avatar-masked-text: #6e6e6e;
   --panel-status-positive-bg: #e6f8f0;
-  --panel-status-positive-text: #2f9e60;
+  --panel-status-positive-text: #217a49;
   --panel-status-warning-bg: #fef6e2;
-  --panel-status-warning-text: #d9a441;
+  --panel-status-warning-text: #8a5f0e;
   --panel-status-negative-bg: #fef1e6;
-  --panel-status-negative-text: #d64545;
+  --panel-status-negative-text: #b93434;
   --panel-status-neutral-bg: #f6f5f2;
   --panel-status-neutral-text: #6e6e6e;
 
@@ -77,6 +77,12 @@
   --color-status-no-show: #d64545;
   --color-status-completed: var(--color-ink);
   --color-status-private: #7a6cff;
+
+  /* Status colors for TEXT: the fills above are too light to read on the
+     light tints. Each reaches 4.5:1 on white, paper and every --tint-*. */
+  --status-text-confirmed: #217a49;
+  --status-text-pending: #8a5f0e;
+  --status-text-negative: #b93434;
 
   /* Typography (§45) */
   --font-sans: var(--font-inter), "Inter", "Manrope", "Onest", system-ui, -apple-system,
@@ -193,6 +199,9 @@
     --color-status-cancelled: #8a8983;
     --color-status-no-show: #ea7a7a;
     --color-status-private: #ab9df5;
+    --status-text-confirmed: var(--color-status-confirmed);
+    --status-text-pending: var(--color-status-pending);
+    --status-text-negative: var(--color-status-no-show);
   }
 }
 
@@ -235,4 +244,7 @@
   --color-status-cancelled: #8a8983;
   --color-status-no-show: #ea7a7a;
   --color-status-private: #ab9df5;
+  --status-text-confirmed: var(--color-status-confirmed);
+  --status-text-pending: var(--color-status-pending);
+  --status-text-negative: var(--color-status-no-show);
 }

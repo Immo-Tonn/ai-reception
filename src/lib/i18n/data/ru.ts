@@ -14,7 +14,7 @@ export const ru: Messages = {
   },
   home: {
     eyebrow: "LiveTermin",
-    title: "Всё для услуг и записей в одном месте.",
+    title: "Всё для услуг и записей в одном месте",
     subtitle: "LiveTermin соединяет бизнес и людей, которые записываются на услуги.",
     rowBusiness: "Управлять бизнесом",
     rowClient: "Записаться на услугу",
@@ -1517,7 +1517,7 @@ export const ru: Messages = {
     leadConversionValue: "{won} из {total} запросов стали работой",
     noData: "Пока нет данных за этот период",
     loading: "Загрузка аналитики...",
-    errorTitle: "Не удалось загрузить аналитику.",
+    errorTitle: "Не удалось загрузить аналитику",
     errorRetry: "Повторить",
     forbidden: "У вас нет доступа к аналитике.",
     pendingLabel: "Ожидает",
