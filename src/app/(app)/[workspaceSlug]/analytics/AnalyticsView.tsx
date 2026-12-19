@@ -10,7 +10,7 @@ import type { FinancialBucket } from "@/features/appointments/types";
 import { getWorkspaceConfig } from "@/features/workspace/registry";
 import { useWorkspaceToday } from "@/features/workspace/WorkspaceCatalog";
 import type { Locale, Messages } from "@/lib/i18n";
-import { formatCurrency } from "@/lib/i18n/format";
+import { formatCurrency, formatMinutes } from "@/lib/i18n/format";
 import styles from "./page.module.css";
 
 export function AnalyticsView({
@@ -195,7 +195,7 @@ export function AnalyticsView({
               <div key={item.staff} className={styles.barRow}>
                 <div className={styles.barLabelRow}>
                   <span>{item.staff}</span>
-                  <span>{item.minutes} min</span>
+                  <span>{formatMinutes(item.minutes, locale)}</span>
                 </div>
                 <div className={styles.barTrack}>
                   <div

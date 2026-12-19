@@ -11,7 +11,7 @@ import { isOpenInvoice } from "@/features/finance/status";
 import { useWorkspaceConfig, useWorkspaceToday } from "@/features/workspace/WorkspaceCatalog";
 import { resolveServiceLabel } from "@/features/services/label";
 import type { Locale, Messages } from "@/lib/i18n";
-import { formatCurrency, formatDate } from "@/lib/i18n/format";
+import { formatCurrency, formatDate, formatMinutes } from "@/lib/i18n/format";
 import styles from "./page.module.css";
 
 function initials(name: string) {
@@ -192,7 +192,7 @@ export function TodayView({
                     )}
                   </div>
                   <div className={styles.scheduleMeta}>
-                    <span className={styles.scheduleDuration}>{item.durationMinutes} min</span>
+                    <span className={styles.scheduleDuration}>{formatMinutes(item.durationMinutes, locale)}</span>
                     {isPrivate ? (
                       <span className={`${styles.badge} ${styles.badgePrivate}`}>
                         <Icon name="lock" size={11} />

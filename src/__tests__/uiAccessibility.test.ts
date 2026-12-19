@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { formatMinutes } from "@/lib/i18n/format";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { tabTarget } from "@/components/ui/Sheet/focusTrap";
@@ -71,5 +72,11 @@ describe("headings", () => {
   it.each(locales)("%s: never end with a period", (locale) => {
     const { home, analytics } = getMessages(locale);
     expect([home.title, analytics.errorTitle].filter((title) => title.endsWith("."))).toEqual([]);
+  });
+});
+
+describe("minutes label", () => {
+  it("is written in the user's language", () => {
+    expect((["en", "de", "ru", "uk"] as const).map((l) => formatMinutes(45, l).replace(/\s/g, " "))).toEqual(["45 min", "45 Min.", "45 мин", "45 хв"]);
   });
 });

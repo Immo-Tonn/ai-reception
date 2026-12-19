@@ -25,6 +25,7 @@ import { useClients } from "@/features/clients/useClients";
 import { resolveServiceLabel } from "@/features/services/label";
 import { getStaffLabel } from "@/features/staff/label";
 import type { Locale, Messages } from "@/lib/i18n";
+import { formatMinutes } from "@/lib/i18n/format";
 import styles from "./page.module.css";
 
 // "Show cancelled" is remembered per browser; read through useSyncExternalStore (server render = hidden).
@@ -470,7 +471,7 @@ export function CalendarView({
           )}
         </span>
         <span className={styles.rowMeta}>
-          <span className={styles.rowDuration}>{item.durationMinutes} min</span>
+          <span className={styles.rowDuration}>{formatMinutes(item.durationMinutes, locale)}</span>
           {isMasked ? (
             <span className={styles.rowDuration}>
               <Icon name="lock" size={11} /> {dashboard.private}
