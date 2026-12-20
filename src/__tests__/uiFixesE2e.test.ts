@@ -181,3 +181,25 @@ describe("recurring series", () => {
     expect(read("src/app/(app)/[workspaceSlug]/calendar/CalendarView.tsx")).toMatch(/result\.skippedDates\?\.length[\s\S]{0,60}setActionError\(appointment\.seriesSkipped/);
   });
 });
+
+describe("rescheduling across date pages", () => {
+  it("uses the first visible day and clears the previous time before confirmation", () => {
+    const panel = read("src/app/client/bookings/BookingsView.tsx").split("function ReschedulePanel(")[1];
+    expect(panel).toContain("onPage={changePage}");
+    expect(panel).toMatch(/function changePage\([^{]+\{[^}]*dateStripPage\(allDates, page\).days\[0\][^}]*selectDay\(firstDay\)/);
+    expect(panel).toMatch(/function selectDay\([^{]+\{[^}]*setSelectedDate\(iso\);\s*setSelectedTime\(null\)/);
+    expect(panel).toContain("disabled={!selectedSlot || busy}");
+  });
+});
+
+describe("payment belongs to each occurrence", () => {
+  it("only sets paid on creation, never in the shared edit patch", () => {
+    const sheet = read("src/components/calendar/AppointmentSheet.tsx");
+    const fields = sheet.slice(sheet.indexOf("function buildBaseFields"), sheet.indexOf("async function handleSave"));
+    const edit = sheet.split("} else if (isEditing && initialValue) {")[1].split("} else {")[0];
+    expect(fields).toContain("return {");
+    expect(edit).toContain('mode: "updateSeries"');
+    expect(fields + edit).not.toMatch(/\bpaid\b/);
+    expect(sheet.match(/paid: false,/g)).toHaveLength(2);
+  });
+});

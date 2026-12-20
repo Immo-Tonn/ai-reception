@@ -223,6 +223,7 @@ export function AppointmentSheet({
     setTime(suggestion.time);
   }
 
+  // Payment is per occurrence and is edited separately in the calendar.
   function buildBaseFields() {
     // Prefer the id of the client the user actually picked; fall back to a
     // name match only to link a typed name to an existing record.
@@ -243,7 +244,6 @@ export function AppointmentSheet({
       visibility,
       financialBucket,
       status,
-      paid: initialValue?.paid ?? false,
     };
   }
 
@@ -272,6 +272,7 @@ export function AppointmentSheet({
             intervalDays: recurrenceFreq === "custom" ? recurrenceIntervalDays : undefined,
             count: recurrenceCount,
           },
+          paid: false,
           ...buildBaseFields(),
         }),
         allAppointments,
@@ -310,6 +311,7 @@ export function AppointmentSheet({
             durationMinutes: duration,
             seriesId: null,
             recurrence: null,
+            paid: false,
             ...buildBaseFields(),
           },
         ],

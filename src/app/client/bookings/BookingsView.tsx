@@ -494,12 +494,25 @@ function ReschedulePanel({
     };
   }, [booking.id, selectedDate, client, onExpired]);
 
+  function selectDay(iso: string) {
+    if (iso === selectedDate) return;
+    setSelectedDate(iso);
+    setSelectedTime(null);
+  }
+
+  function changePage(page: number) {
+    const firstDay = dateStripPage(allDates, page).days[0];
+    if (!firstDay) return;
+    setDatePage(page);
+    selectDay(firstDay);
+  }
+
   const selectedSlot = slots.find((slot) => slot.time === selectedTime) ?? null;
 
   return (
     <div ref={panelRef} tabIndex={-1} className={styles.reschedulePanel} role="group" aria-label={client.rescheduleTitle}>
       <span className={styles.panelTitle}>{client.rescheduleTitle}</span>
-      <DatePager days={dateStrip} page={datePage} pageCount={pageCount} locale={locale} messages={client} onPage={setDatePage} />
+      <DatePager days={dateStrip} page={datePage} pageCount={pageCount} locale={locale} messages={client} onPage={changePage} />
       <div className={styles.dateStrip} role="group" aria-label={client.pickDay}>
         {dateStrip.map((iso) => {
           const date = new Date(iso + "T00:00:00");
@@ -509,11 +522,7 @@ function ReschedulePanel({
               type="button"
               aria-pressed={selectedDate === iso}
               className={`${styles.dateChip} ${selectedDate === iso ? styles.dateChipActive : ""}`}
-              onClick={() => {
-                if (iso === selectedDate) return;
-                setSelectedDate(iso);
-                setSelectedTime(null);
-              }}
+              onClick={() => selectDay(iso)}
             >
               <span>{date.toLocaleDateString(locale, { weekday: "short" })}</span>
               <strong>{date.getDate()}</strong>
