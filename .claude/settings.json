@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "ClaudeInChromeDomain(dns.google)",
+      "ClaudeInChromeDomain(vercel.com)",
+      "ClaudeInChromeDomain(crt.sh)",
+      "ClaudeInChromeDomain(api.certspotter.com)",
+      "ClaudeInChromeDomain(www.checkdomain.de)"
+    ]
+  }
+}
