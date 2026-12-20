@@ -10,7 +10,7 @@
 export const datenschutzApproved = true;
 
 /** ISO date (YYYY-MM-DD) of the text. */
-export const datenschutzLastUpdated: string | null = "2026-12-20";
+export const datenschutzLastUpdated: string | null = "2026-12-21";
 
 export interface DatenschutzBlock {
   heading?: string;
@@ -102,7 +102,7 @@ export const datenschutzSections: DatenschutzSection[] = [
       {
         heading: "E-Mails",
         paragraphs: [
-          "Wir versenden E-Mails, die für das Konto nötig sind, zum Beispiel zur Bestätigung Ihrer E-Mail-Adresse oder mit einem Code für ein neues Passwort. Dafür werden Ihre E-Mail-Adresse, die Sprache und der Inhalt der Nachricht durch unsere technischen Dienstleister verarbeitet. Werbung versenden wir nicht. Benachrichtigungen zu Terminen per E-Mail versenden wir derzeit nicht.",
+          "Wir versenden E-Mails, die für das Konto nötig sind, zum Beispiel zur Bestätigung Ihrer E-Mail-Adresse oder mit einem Code für ein neues Passwort. Dafür werden Ihre E-Mail-Adresse, die Sprache und der Inhalt der Nachricht durch unseren E-Mail-Dienstleister Resend verarbeitet (siehe „Empfänger und Auftragsverarbeiter“). Werbung versenden wir nicht. Benachrichtigungen zu Terminen per E-Mail versenden wir derzeit nicht.",
           "Wenn Sie uns schreiben oder anrufen, verarbeiten wir Ihre Angaben, um Ihr Anliegen zu bearbeiten. Unser E-Mail-Postfach wird bei WEB.DE geführt.",
         ],
       },
@@ -143,6 +143,7 @@ export const datenschutzSections: DatenschutzSection[] = [
           "Google Ireland Limited / Google LLC: Anmeldung mit Google und, soweit verbunden, Google Kalender.",
           "OpenAI (OpenAI Ireland Ltd. / OpenAI, L.L.C.): KI-Assistent, soweit aktiviert.",
           "Stripe Payments Europe, Ltd., Irland: Zahlungen, soweit kostenpflichtige Tarife genutzt werden.",
+          "Resend, Inc., USA: Versand der E-Mails zum Konto (Bestätigung der E-Mail-Adresse, Code für ein neues Passwort). Der Versand läuft über Server in Irland (EU).",
           "1&1 Mail & Media GmbH (WEB.DE): E-Mail-Postfach für Ihre Anfragen.",
           "Telegram Messenger Inc. / Telegram FZ-LLC: technische Fehlermeldungen an unser Team, ohne persönliche Angaben.",
         ],
