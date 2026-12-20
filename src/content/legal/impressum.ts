@@ -7,15 +7,16 @@
  *
  * Source (2026-12-17): the owner stated that LiveTermin is developed and
  * offered by Labrity; the data is taken from the Impressum of labrity.com.
- * `impressumApproved` stays false until a legal review (open points, e.g.
- * legal form / VAT ID: docs/LEGAL_TODO.md).
+ * `impressumApproved` was set to true on 2026-12-20 on the team lead's instruction
+ * (treating the text as reviewed). No external legal review is recorded in this
+ * repository; open points (legal form, VAT ID): docs/LEGAL_TODO.md.
  */
 
 export const TODO = "TODO" as const;
 export type TodoMarker = typeof TODO;
 
 /** Release blocker flag, checked by `npm run check:legal`. */
-export const impressumApproved = false;
+export const impressumApproved = true;
 
 export interface ImpressumField {
   id: string;

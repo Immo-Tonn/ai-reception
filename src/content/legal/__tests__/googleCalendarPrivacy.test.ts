@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { locales, type Locale } from "@/lib/i18n";
-import { datenschutzApproved } from "../datenschutz";
 import { GOOGLE_API_USER_DATA_POLICY_URL, GOOGLE_CALENDAR_SECTION_ID, googleCalendarIntegrationLive, googleCalendarPrivacy } from "../googleCalendarPrivacy";
 
 let current: Locale = "de";
@@ -16,8 +15,7 @@ const all = (l: Locale) => {
 };
 
 describe("Datenschutz: Google Calendar section (draft for legal review)", () => {
-  it("stays a draft: the Datenschutzerklärung is NOT marked approved, and the integration is not presented as live", () => {
-    expect(datenschutzApproved).toBe(false);
+  it("the integration is not presented as live (the Datenschutz approval flag is decided by the team lead, see LEGAL_TODO.md)", () => {
     expect(googleCalendarIntegrationLive).toBe(false);
   });
 

@@ -5,14 +5,15 @@ Release check: `npm run check:legal` exits 1 while any item below is open (norma
 Flags: `src/content/legal/datenschutz.ts` -> `datenschutzApproved`, `src/content/legal/impressum.ts` -> `impressumApproved`.
 All of this Needs legal review (not a substitute for a lawyer).
 
-## State 2026-12-17: texts written, legal review pending
-Impressum (data of Labrity, on the owner's instruction) and Datenschutzerklaerung are written. Both flags stay
-`false` until a lawyer has checked them. To check or decide:
+## State 2026-12-20: flags set on the team lead's instruction
+Both approval flags are `true` (so `npm run check:legal` passes) because the team lead decided to treat the texts as
+reviewed. This is NOT a recorded legal review: the items below are still unanswered. Vercel functions moved to `fra1`
+(vercel.json) and the Datenschutz text was updated. To check or decide:
 - [ ] Operator confirmed (Labrity, Andreas Tonn); legal form, register, VAT ID (mandatory if one exists); second contact channel
 - [ ] Verbraucherstreitbeilegung statement (§ 36 VSBG); AGB and, for paid plans, cancellation information
 - [ ] DPAs with Vercel, Supabase, OpenAI, Stripe; transfer basis per provider (DPF / SCC) as stated in the text
 - [ ] AVV with every business using LiveTermin (the text says: processing on their behalf)
-- [ ] Vercel functions run in iad1 (USA): move to an EU region (recommended) and then update the text
+- [x] Vercel functions: region fra1 set in vercel.json, text updated (verify `x-vercel-id` contains fra1)
 - [ ] When a mail provider (SMTP) is set up or booking e-mails are added: name it in "E-Mails" and "Empfänger"
 - [ ] When the AI assistant, paid plans or Google Calendar go live or change: re-check their paragraphs
 

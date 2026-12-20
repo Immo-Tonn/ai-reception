@@ -1,15 +1,16 @@
 /**
  * Datenschutzerklärung — German canonical text, written from what the code does
- * (2026-12-17). NOT reviewed by a lawyer: `datenschutzApproved` stays false
- * until it is, and `npm run check:legal` fails the release check meanwhile.
+ * (2026-12-17). `datenschutzApproved` was set to true on 2026-12-20 on the team
+ * lead's instruction (treating the text as reviewed). No external legal review is
+ * recorded in this repository; docs/LEGAL_TODO.md keeps the open questions.
  * When a feature, processor or retention period changes, change this text too.
  * Open legal points: docs/LEGAL_TODO.md.
  */
 
-export const datenschutzApproved = false;
+export const datenschutzApproved = true;
 
 /** ISO date (YYYY-MM-DD) of the text. */
-export const datenschutzLastUpdated: string | null = "2026-12-17";
+export const datenschutzLastUpdated: string | null = "2026-12-20";
 
 export interface DatenschutzBlock {
   heading?: string;
@@ -137,7 +138,7 @@ export const datenschutzSections: DatenschutzSection[] = [
     blocks: [
       {
         items: [
-          "Vercel Inc., USA: Hosting der Website. Die Serverfunktionen laufen derzeit in den USA.",
+          "Vercel Inc., USA: Hosting der Website. Die Serverfunktionen laufen in der EU (Frankfurt am Main).",
           "Supabase Inc.: Datenbank und Anmeldung. Die Datenbank liegt in der EU (Frankfurt am Main).",
           "Google Ireland Limited / Google LLC: Anmeldung mit Google und, soweit verbunden, Google Kalender.",
           "OpenAI (OpenAI Ireland Ltd. / OpenAI, L.L.C.): KI-Assistent, soweit aktiviert.",
