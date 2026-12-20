@@ -5,6 +5,7 @@
    simply grow and the document scrolls. `100vh` is only the fallback for
    browsers without dvh (declared first, dvh overrides it). */
 .page {
+  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -19,6 +20,23 @@
   display: flex;
   flex-direction: column;
   background: var(--color-paper);
+}
+
+/* On the full page the gradient shows through; the embed keeps plain paper. */
+.page > .screen {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .page {
+    background: #12141c;
+  }
+}
+
+:root[data-theme="dark"] .page {
+  background: #12141c;
 }
 
 /* Embedded (iframe): no .page wrapper and no viewport-based height at all —
@@ -239,6 +257,7 @@
   opacity: 0.4;
   cursor: not-allowed;
   background: transparent;
+  color: var(--color-ink);
 }
 
 .dateChipWeekday {
@@ -424,7 +443,7 @@
 
 .errorText {
   font-size: var(--font-size-small);
-  color: var(--color-status-no-show);
+  color: var(--status-text-negative);
   margin-bottom: var(--space-3);
 }
 

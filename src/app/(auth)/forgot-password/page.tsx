@@ -7,9 +7,10 @@ import { AuthShell } from "../_components/AuthShell";
 import styles from "../login/page.module.css";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 
-export const metadata: Metadata = {
-  title: "Forgot password — ServiceOS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { passwordReset } = getMessages(await getRequestLocale());
+  return { title: `${passwordReset.forgotTitle} — LiveTermin` };
+}
 
 export default async function ForgotPasswordPage({
   searchParams,

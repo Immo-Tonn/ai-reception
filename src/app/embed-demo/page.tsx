@@ -5,9 +5,10 @@ import { getRequestLocale } from "@/lib/i18n/next";
 import { ResizingIframe } from "./ResizingIframe";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "Embed preview — ServiceOS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { embed } = getMessages(await getRequestLocale());
+  return { title: `${embed.demoTitle} — LiveTermin` };
+}
 
 // Must be a real workspace slug — unknown slugs 404.
 const DEMO_WORKSPACE = "demo-salon";

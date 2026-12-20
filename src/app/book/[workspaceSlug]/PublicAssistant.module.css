@@ -19,6 +19,19 @@
   cursor: pointer;
 }
 
+/* The details step has its own sticky "Confirm" bar (BookingWizard). Where the two would
+   meet, the launcher leaves the corner and sits in the page, below the form. */
+@media (max-width: 1023px) {
+  body:has([data-booking-actions]) .launcher {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    align-self: center;
+    flex-shrink: 0;
+    margin: var(--space-3) 0;
+  }
+}
+
 .panel {
   position: fixed;
   right: var(--space-4);

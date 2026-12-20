@@ -1,4 +1,5 @@
 .screen {
+  position: relative;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -7,7 +8,20 @@
   color: var(--color-ink);
 }
 
+/* Same midnight blue as the first screen. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .screen {
+    background: #12141c;
+  }
+}
+
+:root[data-theme="dark"] .screen {
+  background: #12141c;
+}
+
 .topBar {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -17,6 +31,8 @@
 }
 
 .body {
+  position: relative;
+  z-index: 1;
   flex: 1;
   width: 100%;
   max-width: 720px;
@@ -39,47 +55,43 @@
   margin-bottom: var(--space-6);
 }
 
-/* Unmissable draft / TODO banner: bordered, tinted, bold label. */
-.banner {
-  border: 2px dashed #b3261e;
-  border-radius: var(--radius-md, 12px);
-  background: rgba(179, 38, 30, 0.08);
+/* Draft notice: the same frosted glass as the first screen's rows. */
+.banner,
+.toc {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 45%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   padding: var(--space-4);
+}
+
+.banner {
   margin-bottom: var(--space-8);
 }
 
 .bannerTitle {
-  font-size: var(--font-size-body-l);
+  font-size: var(--font-size-small);
   font-weight: var(--font-weight-semibold);
-  color: #b3261e;
   letter-spacing: 0.02em;
+  text-transform: uppercase;
   margin-bottom: var(--space-2);
 }
 
 .bannerBody {
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-small);
+  color: var(--color-muted);
   line-height: 1.5;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .bannerTitle,
   :root:not([data-theme="light"]) .todo {
     color: #ff9b94;
   }
-  :root:not([data-theme="light"]) .banner {
-    border-color: #ff9b94;
-    background: rgba(255, 155, 148, 0.1);
-  }
 }
 
-:root[data-theme="dark"] .bannerTitle,
 :root[data-theme="dark"] .todo {
   color: #ff9b94;
-}
-
-:root[data-theme="dark"] .banner {
-  border-color: #ff9b94;
-  background: rgba(255, 155, 148, 0.1);
 }
 
 .toc {
@@ -103,7 +115,12 @@
   display: inline-block;
   min-height: 32px;
   text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 3px;
+}
+
+.tocLink:hover {
+  text-decoration-color: currentColor;
 }
 
 .tocLink:focus-visible {
@@ -178,13 +195,6 @@
   display: grid;
   gap: var(--space-2);
   line-height: var(--line-height-relaxed);
-}
-
-.review {
-  margin-top: var(--space-5);
-  padding: var(--space-4);
-  border: 1.5px dashed #b3261e;
-  border-radius: var(--radius-md);
 }
 
 .link {

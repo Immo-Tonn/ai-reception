@@ -1,4 +1,5 @@
 import { ZodError } from "zod";
+import { notify, serverAlert } from "@/server/monitoring/alerts";
 import { PermissionDeniedError } from "@/server/permissions/roles";
 import { BusinessRuleError } from "@/server/services/businessRuleError";
 import {
@@ -52,6 +53,7 @@ export async function runAction<T>(fn: () => Promise<T>): Promise<ActionResult<T
     if (code === "unknown") {
       // Server log only; no payload, no PII.
       console.error("[action] unexpected failure:", error instanceof Error ? error.name : "unknown");
+      await notify(serverAlert(error, "server action"));
     }
     return { ok: false, code };
   }

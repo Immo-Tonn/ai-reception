@@ -9,7 +9,7 @@
 .context { display: inline-flex; gap: var(--space-2); margin-bottom: var(--space-4); padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); border: 1px solid var(--color-border); font-size: var(--font-size-small); }
 .context strong { font-weight: var(--font-weight-semibold); }
 .notice { margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-surface); border: 1px solid var(--color-border); font-size: var(--font-size-small); }
-.confirm { margin: 0 0 var(--space-4); padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--panel-status-negative-text, #b42318); display: flex; flex-direction: column; gap: var(--space-3); }
+.confirm { margin: 0 0 var(--space-4); padding: var(--space-4); border-radius: var(--radius-md); border: 1px solid var(--status-text-negative); display: flex; flex-direction: column; gap: var(--space-3); }
 .confirm p { margin: 0; }
 .confirmTitle { font-weight: var(--font-weight-semibold); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
@@ -25,7 +25,7 @@
 .badge { padding: 2px var(--space-2); border-radius: var(--radius-pill); border: 1px solid var(--color-border); font-size: 0.75rem; color: var(--color-muted); font-weight: 400; }
 .textButton { min-height: 44px; min-width: 44px; padding: 0 var(--space-3); font: inherit; font-size: var(--font-size-small); background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-ink); cursor: pointer; }
 .textButton:disabled { opacity: 0.5; cursor: not-allowed; }
-.dangerButton { color: var(--panel-status-negative-text, #b42318); }
+.dangerButton { color: var(--status-text-negative); }
 .form { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg, 12px); margin-bottom: var(--space-6); min-width: 0; }
 .formTitle { font-size: var(--font-size-body-l); font-weight: var(--font-weight-semibold); margin: 0; }
 .fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }

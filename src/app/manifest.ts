@@ -8,16 +8,16 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ServiceOS — business assistant for service businesses",
-    short_name: "ServiceOS",
+    name: "LiveTermin – Online-Terminbuchung",
+    short_name: "LiveTermin",
     description:
-      "Scheduling, clients, jobs, finance and an AI assistant for service businesses.",
+      "Termine, Kunden und Kalender für Dienstleister.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
     background_color: "#f6f5f2",
-    theme_color: "#111111",
+    theme_color: "#232838",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

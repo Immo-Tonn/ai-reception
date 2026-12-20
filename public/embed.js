@@ -57,11 +57,11 @@
   try {
     frameOrigin = new URL(origin).origin;
   } catch {
-    console.error("[ServiceOS embed] invalid data-origin.");
+    console.error("[LiveTermin embed] invalid data-origin.");
     return;
   }
   if (!workspace) {
-    console.error("[ServiceOS embed] missing data-workspace attribute on the script tag.");
+    console.error("[LiveTermin embed] missing data-workspace attribute on the script tag.");
     return;
   }
 
@@ -76,7 +76,7 @@
     "padding:14px 22px",
     "border-radius:999px",
     "border:none",
-    "background:#111111",
+    "background:#232838",
     "color:#f6f5f2",
     "font-size:15px",
     "font-family:system-ui,-apple-system,sans-serif",

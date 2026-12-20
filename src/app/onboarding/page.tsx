@@ -3,9 +3,10 @@ import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
 import { OnboardingWizard } from "./OnboardingWizard";
 
-export const metadata: Metadata = {
-  title: "Set up your workspace — ServiceOS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { signup } = getMessages(await getRequestLocale());
+  return { title: `${signup.title} — LiveTermin` };
+}
 
 export default async function OnboardingPage() {
   const locale = await getRequestLocale();

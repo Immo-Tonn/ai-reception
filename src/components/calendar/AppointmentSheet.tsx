@@ -26,6 +26,7 @@ import type { ResourceDefinition } from "@/features/resources/types";
 import { getResourceLabel } from "@/features/resources/label";
 import type { WorkingHoursProfile } from "@/features/workingHours/types";
 import type { Locale, Messages } from "@/lib/i18n";
+import { formatMinutes } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { HealthDataHint } from "@/components/privacy/HealthDataHint";
 import { describeSaveError } from "@/lib/repository/describeSaveError";
@@ -522,7 +523,7 @@ export function AppointmentSheet({
             >
               {[15, 30, 45, 60, 90, 120].map((value) => (
                 <option key={value} value={value}>
-                  {value} min
+                  {formatMinutes(value, locale)}
                 </option>
               ))}
             </select>

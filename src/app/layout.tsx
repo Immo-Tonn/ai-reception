@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { getRequestLocale } from "@/lib/i18n/next";
-import { localeMeta } from "@/lib/i18n";
+import { getMessages, localeMeta } from "@/lib/i18n";
+import { ErrorReporter } from "@/components/layout/ErrorReporter/ErrorReporter";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { getRequestTheme } from "@/lib/theme/next";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
@@ -21,15 +22,18 @@ const inter = Inter({
 export async function generateMetadata(): Promise<Metadata> {
   const host = (await headers()).get("host");
   const { baseUrl } = getPublicBaseUrl(host);
+  const locale = await getRequestLocale();
+  const { meta } = getMessages(locale);
   return {
-    title: "ServiceOS",
-    description:
-      "AI-powered business assistant for service businesses — scheduling, clients, jobs, finance and communication in one calm workspace.",
+    title: meta.title,
+    description: meta.description,
+    openGraph: { type: "website", siteName: "LiveTermin", title: meta.title, description: meta.description, locale },
+    twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
     manifest: "/manifest.webmanifest",
     appleWebApp: {
       capable: true,
       statusBarStyle: "default",
-      title: "ServiceOS",
+      title: "LiveTermin",
     },
     icons: {
       icon: [{ url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" }],
@@ -43,18 +47,28 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = {
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await getRequestTheme();
+  const light = "#f6f5f2";
+  const dark = "#12141c";
+  return {
   width: "device-width",
   initialScale: 1,
   // Lets the app draw under the iOS notch/home-indicator so our own
   // env(safe-area-inset-*) padding (already used throughout the app
   // shell) can reserve the right space in standalone mode (§4).
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f5f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#12141c" },
-  ],
-};
+  themeColor:
+    theme === "system"
+      ? [
+          { media: "(prefers-color-scheme: light)", color: light },
+          { media: "(prefers-color-scheme: dark)", color: dark },
+        ]
+      : theme === "dark"
+        ? dark
+        : light,
+  };
+}
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getRequestLocale();
@@ -72,6 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale} dir={dir} data-theme={dataTheme} className={inter.variable} suppressHydrationWarning>
       <body>
         <I18nProvider locale={locale}>{children}</I18nProvider>
+        <ErrorReporter />
         <ServiceWorkerRegistration />
         <EnvironmentBadge />
         <DevHostWarning />

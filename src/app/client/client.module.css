@@ -7,8 +7,30 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  position: relative;
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+/* Content sits above the gradient; `:where` keeps fixed/sticky children as they are. */
+:where(.screen) > :where(:not([aria-hidden="true"])) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The open language menu must not be painted under the body. */
+.screen > .topBar {
+  z-index: 3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .screen {
+    background: #12141c;
+  }
+}
+
+:root[data-theme="dark"] .screen {
+  background: #12141c;
 }
 
 /* Intro screens only (`/business`, `/client`) — the same living mesh
@@ -419,12 +441,19 @@
 }
 
 .promptLink {
-  color: var(--color-accent-blue);
+  color: var(--color-ink);
   font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.promptLink:hover {
+  text-decoration-color: currentColor;
 }
 
 .errorText {
-  color: var(--color-status-no-show, #d64545);
+  color: var(--status-text-negative);
   font-size: var(--font-size-small);
 }
 

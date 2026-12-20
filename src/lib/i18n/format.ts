@@ -10,6 +10,11 @@ function bcp47(locale: Locale): string {
   return localeMeta[locale].bcp47;
 }
 
+/** "45 min", "45 Min.", "45 мин", "45 хв" */
+export function formatMinutes(minutes: number, locale: Locale): string {
+  return new Intl.NumberFormat(bcp47(locale), { style: "unit", unit: "minute", unitDisplay: "short" }).format(minutes);
+}
+
 export function formatDate(
   date: Date | number,
   locale: Locale,

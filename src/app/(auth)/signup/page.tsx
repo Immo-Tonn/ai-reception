@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import Link from "next/link";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
@@ -10,9 +11,10 @@ import { getRequestLocale } from "@/lib/i18n/next";
 import { SignupForm } from "./SignupForm";
 import styles from "../login/page.module.css";
 
-export const metadata: Metadata = {
-  title: "Create a workspace — ServiceOS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { signup } = getMessages(await getRequestLocale());
+  return { title: `${signup.title} — LiveTermin` };
+}
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ google?: string | string[] }> }) {
   const locale = await getRequestLocale();
@@ -21,6 +23,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
 
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <div className={styles.topBar}>
         <BackLink href="/business" label={common.backToBusiness} />
         <Preferences />
@@ -28,7 +31,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
 
       <div className={styles.body}>
         <section className={`${styles.brandPanel} ${styles.brandPanelCompact}`}>
-          <span className={styles.logo}>ServiceOS</span>
+          <span className={styles.logo}>LiveTermin</span>
           <div className={styles.brandContent}>
             <h1 className={styles.brandTitle}>{signup.brandTitle}</h1>
             <p className={styles.brandSubtitle}>{signup.brandSubtitle}</p>

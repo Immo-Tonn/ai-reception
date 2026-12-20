@@ -7,9 +7,10 @@ import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { BackLink } from "@/components/ui";
 import styles from "../client/client.module.css";
 
-export const metadata: Metadata = {
-  title: "ServiceOS for business",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { common } = getMessages(await getRequestLocale());
+  return { title: common.backToBusiness };
+}
 
 /**
  * Business intro — reached from the neutral root's "Manage a business"

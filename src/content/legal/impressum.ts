@@ -5,13 +5,10 @@
  * may be invented: every value is either a verified fact or the TODO marker,
  * which the page renders as a visible, unmistakable placeholder.
  *
- * Source status: the only Impressum found read-only on this machine
- * (Desktop/Labrity, "Diensteanbieter / Kontaktmöglichkeiten / Inhaltlich
- * verantwortlich") belongs to another site and cannot be proven to be the
- * operator of ServiceOS, so NONE of its personal data was taken over. Only
- * the section structure (incl. the "§ 18 Abs. 2 MStV" heading) was reused.
- * See docs/LEGAL_TODO.md. Set `impressumApproved` to true only after every
- * TODO is replaced AND the text had a legal review.
+ * Source (2026-12-17): the owner stated that LiveTermin is developed and
+ * offered by Labrity; the data is taken from the Impressum of labrity.com.
+ * `impressumApproved` stays false until a legal review (open points, e.g.
+ * legal form / VAT ID: docs/LEGAL_TODO.md).
  */
 
 export const TODO = "TODO" as const;
@@ -35,45 +32,54 @@ export interface ImpressumSection {
   fields: ImpressumField[];
 }
 
-/** Values that were verified in a reference source. Empty on purpose. */
-export const verifiedImpressumFacts: readonly string[] = [];
+const PROVIDER = "Labrity";
+const OWNER = "Andreas Tonn";
+const STREET = "Sessendrupweg 54";
+const CITY = "48161 Münster";
+const COUNTRY = "Deutschland";
+const EMAIL = "labrity@web.de";
+const PHONE = "+49 174 345 44 19";
+const PRODUCT = "LiveTermin (livetermin.de) ist ein Angebot von Labrity.";
+
+/** Values taken from the reference Impressum (labrity.com). */
+export const verifiedImpressumFacts: readonly string[] = [
+  PROVIDER,
+  OWNER,
+  STREET,
+  CITY,
+  COUNTRY,
+  EMAIL,
+  PHONE,
+  PRODUCT,
+  `${OWNER}, ${STREET}, ${CITY}`,
+];
 
 export const impressumSections: ImpressumSection[] = [
   {
     id: "diensteanbieter",
-    title: "Diensteanbieter",
+    title: "Angaben gemäß § 5 DDG",
     fields: [
-      { id: "providerName", label: "Name / Firma", value: TODO },
-      { id: "owner", label: "Inhaber / Vertretungsberechtigte(r)", value: TODO },
-      { id: "street", label: "Straße und Hausnummer", value: TODO },
-      { id: "postalCity", label: "PLZ und Ort", value: TODO },
-      { id: "country", label: "Land", value: TODO },
+      { id: "providerName", label: "Anbieter", value: PROVIDER },
+      { id: "owner", label: "Inhaber", value: OWNER },
+      { id: "street", label: "Straße und Hausnummer", value: STREET },
+      { id: "postalCity", label: "PLZ und Ort", value: CITY },
+      { id: "country", label: "Land", value: COUNTRY },
+      { id: "product", label: "Dienst", value: PRODUCT },
     ],
   },
   {
     id: "kontakt",
     title: "Kontaktmöglichkeiten",
     fields: [
-      { id: "email", label: "E-Mail-Adresse", value: TODO },
-      { id: "phone", label: "Telefon", value: TODO },
+      { id: "email", label: "E-Mail-Adresse", value: EMAIL },
+      { id: "phone", label: "Telefon", value: PHONE },
     ],
   },
   {
     id: "verantwortlich",
     title: "Inhaltlich verantwortlich",
     fields: [
-      { id: "responsibleName", label: "Verantwortlich für Inhalte gemäß § 18 Abs. 2 MStV", value: TODO },
-      { id: "responsibleAddress", label: "Anschrift der verantwortlichen Person", value: TODO },
-    ],
-  },
-  {
-    id: "register",
-    title: "Register und Steuer (falls zutreffend)",
-    fields: [
-      { id: "legalForm", label: "Rechtsform", value: TODO, conditional: true },
-      { id: "commercialRegister", label: "Handelsregister und Registernummer", value: TODO, conditional: true },
-      { id: "vatId", label: "Umsatzsteuer-Identifikationsnummer", value: TODO, conditional: true },
-      { id: "supervisoryAuthority", label: "Zuständige Aufsichtsbehörde", value: TODO, conditional: true },
+      { id: "responsibleName", label: "Verantwortlich für Inhalte gemäß § 18 Abs. 2 MStV", value: `${OWNER}, ${STREET}, ${CITY}` },
     ],
   },
 ];

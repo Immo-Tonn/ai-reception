@@ -64,7 +64,7 @@ describe("Datenschutz: Google Calendar section (draft for legal review)", () => 
     const t = googleCalendarPrivacy[l];
     expect(html).toContain(`id="${GOOGLE_CALENDAR_SECTION_ID}"`);
     expect(html).toContain(`href="#${GOOGLE_CALENDAR_SECTION_ID}"`);
-    expect(html).toContain(t.reviewTitle);
+    expect(html).not.toContain(t.reviewTitle); // open legal questions stay internal
     expect(html).toContain(GOOGLE_API_USER_DATA_POLICY_URL);
     expect(html).toContain(t.notLiveNote);
   });

@@ -5,6 +5,12 @@
   color: var(--color-ink);
 }
 
+/* Content sits above the gradient; `:where` keeps fixed/sticky children as they are. */
+:where(.screen) > :where(:not([aria-hidden="true"])) {
+  position: relative;
+  z-index: 1;
+}
+
 .topBar {
   display: flex;
   align-items: center;
@@ -138,7 +144,7 @@
 }
 
 .textButtonDestructive {
-  color: var(--color-status-no-show, #d64545);
+  color: var(--status-text-negative);
 }
 
 .confirmPanel {
@@ -266,7 +272,7 @@
 }
 
 .inlineError {
-  color: var(--color-status-no-show, #d64545);
+  color: var(--status-text-negative);
   font-size: var(--font-size-small);
 }
 

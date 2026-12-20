@@ -8,11 +8,11 @@
   color-scheme: light;
 
   /* Color — base interface (§46) */
-  --color-ink: #111111;
+  --color-ink: #232838;
   --color-paper: #f6f5f2;
   --color-surface: #ffffff;
   --color-muted: #6e6e6e;
-  --color-border: rgba(17, 17, 17, 0.14);
+  --color-border: rgba(35, 40, 56, 0.14);
 
   /* Semantic text/surface tokens — every component should reach for
      these (never a raw --color-* or a literal) so text color always
@@ -22,7 +22,7 @@
      override (e.g. a deliberately light card in dark mode) only needs
      to change here, not hunt every component. */
   --text-primary: var(--color-ink);
-  --text-secondary: #3d3d3d;
+  --text-secondary: #474d5e;
   --text-muted: var(--color-muted);
   --surface-primary: var(--color-surface);
   --surface-secondary: var(--color-paper);
@@ -36,19 +36,19 @@
      Anything drawn on this surface (rows, avatars, status pills) reads
      these instead of the theme-following text/surface tokens above. */
   --panel-surface: #ffffff;
-  --panel-border: rgba(17, 17, 17, 0.12);
-  --panel-text-primary: #111111;
+  --panel-border: rgba(35, 40, 56, 0.12);
+  --panel-text-primary: #232838;
   --panel-text-secondary: #6e6e6e;
   --panel-avatar-bg: #eaf1ff;
   --panel-avatar-text: #3a66e0;
   --panel-avatar-masked-bg: #f6f5f2;
   --panel-avatar-masked-text: #6e6e6e;
   --panel-status-positive-bg: #e6f8f0;
-  --panel-status-positive-text: #2f9e60;
+  --panel-status-positive-text: #217a49;
   --panel-status-warning-bg: #fef6e2;
-  --panel-status-warning-text: #d9a441;
+  --panel-status-warning-text: #8a5f0e;
   --panel-status-negative-bg: #fef1e6;
-  --panel-status-negative-text: #d64545;
+  --panel-status-negative-text: #b93434;
   --panel-status-neutral-bg: #f6f5f2;
   --panel-status-neutral-text: #6e6e6e;
 
@@ -77,6 +77,12 @@
   --color-status-no-show: #d64545;
   --color-status-completed: var(--color-ink);
   --color-status-private: #7a6cff;
+
+  /* Status colors for TEXT: the fills above are too light to read on the
+     light tints. Each reaches 4.5:1 on white, paper and every --tint-*. */
+  --status-text-confirmed: #217a49;
+  --status-text-pending: #8a5f0e;
+  --status-text-negative: #b93434;
 
   /* Typography (§45) */
   --font-sans: var(--font-inter), "Inter", "Manrope", "Onest", system-ui, -apple-system,
@@ -119,7 +125,7 @@
 
   /* Shadows — extremely soft, prefer border over shadow (§47) */
   --shadow-none: none;
-  --shadow-soft: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px rgba(17, 17, 17, 0.04);
+  --shadow-soft: 0 1px 2px rgba(35, 40, 56, 0.04), 0 8px 24px rgba(35, 40, 56, 0.04);
 
   /* Motion (§56) */
   --motion-fast: 120ms;
@@ -193,6 +199,9 @@
     --color-status-cancelled: #8a8983;
     --color-status-no-show: #ea7a7a;
     --color-status-private: #ab9df5;
+    --status-text-confirmed: var(--color-status-confirmed);
+    --status-text-pending: var(--color-status-pending);
+    --status-text-negative: var(--color-status-no-show);
   }
 }
 
@@ -235,4 +244,7 @@
   --color-status-cancelled: #8a8983;
   --color-status-no-show: #ea7a7a;
   --color-status-private: #ab9df5;
+  --status-text-confirmed: var(--color-status-confirmed);
+  --status-text-pending: var(--color-status-pending);
+  --status-text-negative: var(--color-status-no-show);
 }

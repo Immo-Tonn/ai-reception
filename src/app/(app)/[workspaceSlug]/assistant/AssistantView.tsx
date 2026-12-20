@@ -245,6 +245,7 @@ export function AssistantView({
           type="text"
           className={styles.composerInput}
           placeholder={messages.composerPlaceholder}
+          aria-label={messages.composerPlaceholder}
           value={draft}
           maxLength={1000}
           onChange={(event) => setDraft(event.target.value)}

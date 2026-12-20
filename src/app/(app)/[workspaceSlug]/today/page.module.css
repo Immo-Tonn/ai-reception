@@ -449,12 +449,12 @@ a.attentionItem:focus-visible .attentionAction {
 
 .badgeConfirmed {
   background: var(--tint-mint);
-  color: var(--color-status-confirmed);
+  color: var(--status-text-confirmed);
 }
 
 .badgePending {
   background: var(--tint-yellow);
-  color: var(--color-status-pending);
+  color: var(--status-text-pending);
 }
 
 .badgePrivate {

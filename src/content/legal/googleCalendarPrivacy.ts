@@ -55,8 +55,8 @@ const de: GoogleCalendarPrivacyText = {
     {
       heading: "Freiwillige Verbindung durch die Mitarbeiterin bzw. den Mitarbeiter",
       paragraphs: [
-        "Unternehmen, die ServiceOS nutzen, können die Online-Terminbuchung mit Google Kalender abgleichen. Die Verbindung stellt die jeweilige Mitarbeiterin bzw. der jeweilige Mitarbeiter selbst her: Das Unternehmen erstellt einen persönlichen Verbindungslink (einmal verwendbar, 72 Stunden gültig). Die Person öffnet ihn, meldet sich direkt bei Google mit dem eigenen Google-Konto an und erteilt dort die Berechtigung. ServiceOS erhält weder das Google-Passwort noch Zugriff auf das Google-Konto als Ganzes.",
-        "Vor der Weiterleitung zu Google zeigt ServiceOS an, welche Berechtigungen angefragt werden, welche Daten gespeichert werden, wofür sie verwendet werden und wie die Verbindung beendet werden kann.",
+        "Unternehmen, die LiveTermin nutzen, können die Online-Terminbuchung mit Google Kalender abgleichen. Die Verbindung stellt die jeweilige Mitarbeiterin bzw. der jeweilige Mitarbeiter selbst her: Das Unternehmen erstellt einen persönlichen Verbindungslink (einmal verwendbar, 72 Stunden gültig). Die Person öffnet ihn, meldet sich direkt bei Google mit dem eigenen Google-Konto an und erteilt dort die Berechtigung. LiveTermin erhält weder das Google-Passwort noch Zugriff auf das Google-Konto als Ganzes.",
+        "Vor der Weiterleitung zu Google zeigt LiveTermin an, welche Berechtigungen angefragt werden, welche Daten gespeichert werden, wofür sie verwendet werden und wie die Verbindung beendet werden kann.",
       ],
     },
     {
@@ -64,16 +64,16 @@ const de: GoogleCalendarPrivacyText = {
       items: [
         "Frei/Belegt-Informationen der ausgewählten Kalender (Google-Berechtigung „calendar.freebusy“): nur Beginn und Ende belegter Zeiträume.",
         "Liste der eigenen Kalender (Google-Berechtigung „calendar.calendarlist.readonly“): Kennung, Name und Kennzeichnung des Hauptkalenders, damit die Person auswählen kann, welche Kalender berücksichtigt werden.",
-        "OpenID Connect (Google-Berechtigung „openid“): Google bestätigt mit einem signierten Identitätsnachweis (ID-Token), welches Google-Konto verbunden wurde. ServiceOS wertet daraus ausschließlich die dauerhafte Kontokennung („sub“) aus und prüft Signatur, Aussteller, Empfänger, Gültigkeit und einen Einmalwert (Nonce).",
+        "OpenID Connect (Google-Berechtigung „openid“): Google bestätigt mit einem signierten Identitätsnachweis (ID-Token), welches Google-Konto verbunden wurde. LiveTermin wertet daraus ausschließlich die dauerhafte Kontokennung („sub“) aus und prüft Signatur, Aussteller, Empfänger, Gültigkeit und einen Einmalwert (Nonce).",
       ],
       after: [
-        "ServiceOS fragt keinen Zugriff auf Inhalte von Terminen an: keine Titel, Beschreibungen, Teilnehmenden, Orte, Anhänge oder Videokonferenz-Links. ServiceOS kann im Google Kalender nichts erstellen, ändern oder löschen und fragt weder die E-Mail-Adresse („email“) noch das Profil („profile“) des Google-Kontos an.",
-        "Für die Verwaltungsseite (siehe „Trennen der Verbindung“) meldet sich die Person nur mit der Berechtigung „openid“ an; dabei erhält ServiceOS keinen Kalenderzugriff und kein dauerhaftes Token.",
+        "LiveTermin fragt keinen Zugriff auf Inhalte von Terminen an: keine Titel, Beschreibungen, Teilnehmenden, Orte, Anhänge oder Videokonferenz-Links. LiveTermin kann im Google Kalender nichts erstellen, ändern oder löschen und fragt weder die E-Mail-Adresse („email“) noch das Profil („profile“) des Google-Kontos an.",
+        "Für die Verwaltungsseite (siehe „Trennen der Verbindung“) meldet sich die Person nur mit der Berechtigung „openid“ an; dabei erhält LiveTermin keinen Kalenderzugriff und kein dauerhaftes Token.",
       ],
     },
     {
-      heading: "Welche Daten ServiceOS speichert",
-      paragraphs: ["In der Datenbank von ServiceOS (Supabase, PostgreSQL) werden je verbundener Person gespeichert:"],
+      heading: "Welche Daten LiveTermin speichert",
+      paragraphs: ["In der Datenbank von LiveTermin (Supabase, PostgreSQL) werden je verbundener Person gespeichert:"],
       items: [
         "die Zuordnung zum Unternehmen und zum Mitarbeiterprofil;",
         "die Kennungen der ausgewählten Kalender (höchstens 10). Die Kennung des Hauptkalenders entspricht bei Google in der Regel der E-Mail-Adresse des Google-Kontos;",
@@ -85,7 +85,7 @@ const de: GoogleCalendarPrivacyText = {
       ],
     },
     {
-      heading: "Was ServiceOS nicht speichert",
+      heading: "Was LiveTermin nicht speichert",
       items: [
         "Kalendernamen: Sie werden nur während der Auswahl live bei Google abgefragt und der verbindenden Person angezeigt.",
         "Inhalte von Terminen (Titel, Beschreibung, Teilnehmende, Ort).",
@@ -95,45 +95,45 @@ const de: GoogleCalendarPrivacyText = {
     {
       heading: "Technisch notwendige Cookies",
       paragraphs: [
-        "ServiceOS setzt im Browser der Person ausschließlich verschlüsselte, nur für den Server lesbare Cookies (httpOnly): während der Anmeldung bei Google eines mit Sicherheitswert („state“), PKCE-Prüfwert und Einmalwert (Nonce), höchstens 10 Minuten gültig; danach eines für die Kalenderauswahl (höchstens 30 Minuten) bzw. für die Verwaltungsseite (höchstens 15 Minuten).",
+        "LiveTermin setzt im Browser der Person ausschließlich verschlüsselte, nur für den Server lesbare Cookies (httpOnly): während der Anmeldung bei Google eines mit Sicherheitswert („state“), PKCE-Prüfwert und Einmalwert (Nonce), höchstens 10 Minuten gültig; danach eines für die Kalenderauswahl (höchstens 30 Minuten) bzw. für die Verwaltungsseite (höchstens 15 Minuten).",
       ],
     },
     {
       heading: "Zweck der Verarbeitung",
       paragraphs: [
         "Die Daten werden ausschließlich verwendet, um Doppelbuchungen zu vermeiden: Zeiten, zu denen die Person laut Google Kalender belegt ist, werden in der Online-Buchung und im Terminkalender des Unternehmens für diese Person nicht als frei angeboten. Andere Mitarbeitende sind davon nicht betroffen.",
-        "Kundinnen und Kunden sehen nur, dass eine Zeit nicht verfügbar ist. Inhaber und Administratoren des Unternehmens sehen den Verbindungsstatus, die Anzahl der berücksichtigten Kalender, den Zeitpunkt der letzten Prüfung sowie eine Liste von ServiceOS-Terminen, die sich mit belegten Zeiten überschneiden. Sie sehen keine Kalenderinhalte, Kalendernamen, Kalenderkennungen, Kontokennungen oder Token.",
+        "Kundinnen und Kunden sehen nur, dass eine Zeit nicht verfügbar ist. Inhaber und Administratoren des Unternehmens sehen den Verbindungsstatus, die Anzahl der berücksichtigten Kalender, den Zeitpunkt der letzten Prüfung sowie eine Liste von LiveTermin-Terminen, die sich mit belegten Zeiten überschneiden. Sie sehen keine Kalenderinhalte, Kalendernamen, Kalenderkennungen, Kontokennungen oder Token.",
       ],
     },
     {
       heading: "Aktualität des Zwischenspeichers und Verhalten bei Störungen",
       items: [
         "Belegte Zeiten werden bei Bedarf, frühestens nach fünf Minuten, neu bei Google abgefragt; vor dem Speichern eines Termins werden höchstens 60 Sekunden alte Daten verwendet.",
-        "Kann Google nicht erreicht werden, verwendet ServiceOS den Zwischenspeicher höchstens 15 Minuten weiter. Danach wird die betroffene Person bis zur nächsten erfolgreichen Prüfung nicht für Buchungen angeboten. Eine fehlende Antwort von Google wird nie als „frei“ gewertet.",
+        "Kann Google nicht erreicht werden, verwendet LiveTermin den Zwischenspeicher höchstens 15 Minuten weiter. Danach wird die betroffene Person bis zur nächsten erfolgreichen Prüfung nicht für Buchungen angeboten. Eine fehlende Antwort von Google wird nie als „frei“ gewertet.",
         "Ein Zwischenspeicher, der 24 Stunden lang nicht aktualisiert wurde, wird automatisch geleert (tägliche Bereinigung; die Löschung kann daher bis zu einem Tag später erfolgen).",
-        "Termine in ServiceOS werden aufgrund von Google-Daten nie automatisch geändert oder storniert.",
+        "Termine in LiveTermin werden aufgrund von Google-Daten nie automatisch geändert oder storniert.",
       ],
     },
     {
       heading: "Trennen der Verbindung",
       items: [
         "Durch das Unternehmen: Inhaber oder Administratoren (bzw. die Person selbst, wenn ihr Benutzerkonto mit dem Mitarbeiterprofil verknüpft ist) können die Verbindung unter Einstellungen → Google Kalender trennen.",
-        "Durch die Person selbst, jederzeit: auf der Seite /connect-calendar/manage nach Anmeldung mit Google. Dort werden alle ServiceOS-Verbindungen dieses Google-Kontos angezeigt, auch bei verschiedenen Unternehmen; jede kann einzeln oder alle gemeinsam getrennt werden. Direkt nach der Kalenderauswahl ist das Trennen auch auf derselben Seite möglich.",
+        "Durch die Person selbst, jederzeit: auf der Seite /connect-calendar/manage nach Anmeldung mit Google. Dort werden alle LiveTermin-Verbindungen dieses Google-Kontos angezeigt, auch bei verschiedenen Unternehmen; jede kann einzeln oder alle gemeinsam getrennt werden. Direkt nach der Kalenderauswahl ist das Trennen auch auf derselben Seite möglich.",
         "Beim Trennen wird der Verbindungsdatensatz (verschlüsseltes Token, Kalenderkennungen, pseudonymisierte Kontokennung, Status und Zwischenspeicher) sofort aus der Datenbank gelöscht. Danach plant das Unternehmen für diese Person wieder nur mit den hinterlegten Arbeitszeiten.",
-        "Google widerruft den Zugriff technisch immer für alle Verbindungen eines Google-Kontos mit ServiceOS gleichzeitig. ServiceOS fordert den Widerruf bei Google deshalb erst an, wenn die letzte ServiceOS-Verbindung dieses Kontos getrennt wird. Solange das Konto noch bei einem anderen Unternehmen verbunden ist, bleibt der Google-Zugriff für diese Verbindung bestehen.",
+        "Google widerruft den Zugriff technisch immer für alle Verbindungen eines Google-Kontos mit LiveTermin gleichzeitig. LiveTermin fordert den Widerruf bei Google deshalb erst an, wenn die letzte LiveTermin-Verbindung dieses Kontos getrennt wird. Solange das Konto noch bei einem anderen Unternehmen verbunden ist, bleibt der Google-Zugriff für diese Verbindung bestehen.",
       ],
     },
     {
       heading: "Widerruf direkt bei Google",
       paragraphs: [
-        "Die Person kann den Zugriff jederzeit in ihrem Google-Konto widerrufen (Sicherheit → Verbindungen zu Drittanbieter-Apps und -Diensten). Das betrifft alle ServiceOS-Verbindungen dieses Kontos. ServiceOS erkennt den Widerruf bei der nächsten Abfrage und löscht dann Token, Kalenderkennungen und Zwischenspeicher.",
+        "Die Person kann den Zugriff jederzeit in ihrem Google-Konto widerrufen (Sicherheit → Verbindungen zu Drittanbieter-Apps und -Diensten). Das betrifft alle LiveTermin-Verbindungen dieses Kontos. LiveTermin erkennt den Widerruf bei der nächsten Abfrage und löscht dann Token, Kalenderkennungen und Zwischenspeicher.",
         "Gespeichert bleibt nur ein minimaler technischer Status: Zuordnung zu Unternehmen und Mitarbeiterprofil, Status „Zugriff entzogen“, Zeitpunkt und Fehlercode sowie die pseudonymisierte Kontokennung. Solange dieser Status besteht, wird die Person nicht für Buchungen angeboten, weil ihre belegten Zeiten nicht mehr bekannt sind. Der Status wird nicht automatisch gelöscht; er endet, wenn das Unternehmen oder die Person selbst (Verwaltungsseite) die Verbindung trennt oder die Person neu verbindet.",
       ],
     },
     {
       heading: "Deaktivierung und Löschung von Mitarbeiterprofilen",
       items: [
-        "Wird ein Mitarbeiterprofil deaktiviert, entfernt ServiceOS die Google Kalender-Verbindung sofort (wie beim Trennen). Gelingt dies nicht sofort, holt die tägliche Bereinigung es nach.",
+        "Wird ein Mitarbeiterprofil deaktiviert, entfernt LiveTermin die Google Kalender-Verbindung sofort (wie beim Trennen). Gelingt dies nicht sofort, holt die tägliche Bereinigung es nach.",
         "Wird ein Mitarbeiterprofil oder das Unternehmen gelöscht, wird die Verbindung automatisch mitgelöscht.",
       ],
     },
@@ -146,20 +146,20 @@ const de: GoogleCalendarPrivacyText = {
     {
       heading: "Datensicherungen",
       paragraphs: [
-        "Im aktuellen Tarif des Datenbankanbieters werden keine automatischen Datensicherungen erstellt. Der Betreiber erstellt bei Bedarf manuelle, verschlüsselte Sicherungen. Daten, die in ServiceOS gelöscht wurden, können in solchen Sicherungen bis zu deren Löschung enthalten bleiben; eine sofortige Löschung aus allen Sicherungen ist nicht möglich. Die Aufbewahrungsdauer von Sicherungen ist noch nicht festgelegt (Needs legal review). Werden künftig automatische Sicherungen des Anbieters genutzt, bleiben gelöschte Daten bis zum Ablauf der jeweiligen Sicherungsfrist darin enthalten.",
+        "Im aktuellen Tarif des Datenbankanbieters werden keine automatischen Datensicherungen erstellt. Der Betreiber erstellt bei Bedarf manuelle, verschlüsselte Sicherungen. Daten, die in LiveTermin gelöscht wurden, können in solchen Sicherungen bis zu deren Löschung enthalten bleiben; eine sofortige Löschung aus allen Sicherungen ist nicht möglich. Die Aufbewahrungsdauer von Sicherungen ist noch nicht festgelegt (Needs legal review). Werden künftig automatische Sicherungen des Anbieters genutzt, bleiben gelöschte Daten bis zum Ablauf der jeweiligen Sicherungsfrist darin enthalten.",
       ],
     },
     {
       heading: "Google API Services User Data Policy",
       paragraphs: [
-        "Die Nutzung und Übertragung von Informationen, die ServiceOS über Google-APIs erhält, erfolgt gemäß der Google API Services User Data Policy, einschließlich der Anforderungen zur eingeschränkten Nutzung (Limited Use). Die Daten werden nur für die oben beschriebene Verfügbarkeitsprüfung verwendet, nicht für Werbung, nicht verkauft und nicht zum Training von KI-Modellen genutzt. (Zusage des Betreibers — Needs legal review.)",
+        "Die Nutzung und Übertragung von Informationen, die LiveTermin über Google-APIs erhält, erfolgt gemäß der Google API Services User Data Policy, einschließlich der Anforderungen zur eingeschränkten Nutzung (Limited Use). Die Daten werden nur für die oben beschriebene Verfügbarkeitsprüfung verwendet, nicht für Werbung, nicht verkauft und nicht zum Training von KI-Modellen genutzt. (Zusage des Betreibers — Needs legal review.)",
       ],
     },
   ],
   reviewTitle: "Offene Punkte für die rechtliche Prüfung (Needs legal review)",
   reviewNotes: [
     "Rechtsgrundlage der Verarbeitung (z. B. Einwilligung, Beschäftigtendatenschutz nach § 26 BDSG, berechtigtes Interesse) und Freiwilligkeit im Beschäftigungsverhältnis.",
-    "Rollen: Verantwortlicher (Unternehmen als Arbeitgeber und/oder Betreiber von ServiceOS), gemeinsame Verantwortlichkeit oder Auftragsverarbeitung; erforderliche Verträge (Art. 26/28 DSGVO).",
+    "Rollen: Verantwortlicher (Unternehmen als Arbeitgeber und/oder Betreiber von LiveTermin), gemeinsame Verantwortlichkeit oder Auftragsverarbeitung; erforderliche Verträge (Art. 26/28 DSGVO).",
     "Auftragsverarbeitungsverträge und Standorte: Supabase (Datenbank, derzeit Region eu-central-1, Frankfurt) und Vercel (Hosting). Nach technischer Kennung laufen Serverfunktionen derzeit in der Vercel-Region iad1 (USA) — Drittlandübermittlung prüfen bzw. Region ändern.",
     "Datenaustausch mit Google (Google Ireland Limited / Google LLC) bei OAuth- und API-Abfragen, Rolle von Google, mögliche Drittlandübermittlung.",
     "Endgültige Speicherfristen: Zwischenspeicher 24 Stunden, Verbindungslinks 30 Tage, Status „Zugriff entzogen“ ohne automatische Löschung.",
@@ -180,8 +180,8 @@ const en: GoogleCalendarPrivacyText = {
     {
       heading: "Voluntary connection by the staff member",
       paragraphs: [
-        "Businesses using ServiceOS can match online booking against Google Calendar. Each staff member makes the connection personally: the business creates a personal connect link (single use, valid for 72 hours). The person opens it, signs in directly at Google with their own Google account and grants the permission there. ServiceOS never receives the Google password or access to the Google account as a whole.",
-        "Before redirecting to Google, ServiceOS shows which permissions are requested, which data is stored, what it is used for and how the connection can be ended.",
+        "Businesses using LiveTermin can match online booking against Google Calendar. Each staff member makes the connection personally: the business creates a personal connect link (single use, valid for 72 hours). The person opens it, signs in directly at Google with their own Google account and grants the permission there. LiveTermin never receives the Google password or access to the Google account as a whole.",
+        "Before redirecting to Google, LiveTermin shows which permissions are requested, which data is stored, what it is used for and how the connection can be ended.",
       ],
     },
     {
@@ -189,16 +189,16 @@ const en: GoogleCalendarPrivacyText = {
       items: [
         "Free/busy information of the selected calendars (Google scope “calendar.freebusy”): only the start and end of busy periods.",
         "List of the person's calendars (Google scope “calendar.calendarlist.readonly”): ID, name and the main-calendar flag, so the person can choose which calendars count.",
-        "OpenID Connect (Google scope “openid”): Google confirms with a signed identity token (ID token) which Google account was connected. ServiceOS reads only the permanent account identifier (“sub”) and checks signature, issuer, audience, validity and a one-time value (nonce).",
+        "OpenID Connect (Google scope “openid”): Google confirms with a signed identity token (ID token) which Google account was connected. LiveTermin reads only the permanent account identifier (“sub”) and checks signature, issuer, audience, validity and a one-time value (nonce).",
       ],
       after: [
-        "ServiceOS does not request access to the content of events: no titles, descriptions, participants, locations, attachments or video-call links. ServiceOS cannot create, change or delete anything in Google Calendar and requests neither the e-mail address (“email”) nor the profile (“profile”) of the Google account.",
-        "For the management page (see “Disconnecting”), the person signs in with the “openid” permission only; ServiceOS then receives no calendar access and no long-lived token.",
+        "LiveTermin does not request access to the content of events: no titles, descriptions, participants, locations, attachments or video-call links. LiveTermin cannot create, change or delete anything in Google Calendar and requests neither the e-mail address (“email”) nor the profile (“profile”) of the Google account.",
+        "For the management page (see “Disconnecting”), the person signs in with the “openid” permission only; LiveTermin then receives no calendar access and no long-lived token.",
       ],
     },
     {
-      heading: "Data stored by ServiceOS",
-      paragraphs: ["The ServiceOS database (Supabase, PostgreSQL) stores for each connected person:"],
+      heading: "Data stored by LiveTermin",
+      paragraphs: ["The LiveTermin database (Supabase, PostgreSQL) stores for each connected person:"],
       items: [
         "the link to the business and to the staff profile;",
         "the IDs of the selected calendars (at most 10). At Google, the ID of the main calendar is usually the e-mail address of the Google account;",
@@ -210,7 +210,7 @@ const en: GoogleCalendarPrivacyText = {
       ],
     },
     {
-      heading: "Data ServiceOS does not store",
+      heading: "Data LiveTermin does not store",
       items: [
         "Calendar names: they are read live from Google only during the selection and shown to the connecting person.",
         "Event content (title, description, participants, location).",
@@ -220,45 +220,45 @@ const en: GoogleCalendarPrivacyText = {
     {
       heading: "Technically necessary cookies",
       paragraphs: [
-        "ServiceOS only sets encrypted cookies that only the server can read (httpOnly): while signing in at Google one with a security value (“state”), PKCE check value and one-time value (nonce), valid for at most 10 minutes; afterwards one for the calendar selection (at most 30 minutes) or for the management page (at most 15 minutes).",
+        "LiveTermin only sets encrypted cookies that only the server can read (httpOnly): while signing in at Google one with a security value (“state”), PKCE check value and one-time value (nonce), valid for at most 10 minutes; afterwards one for the calendar selection (at most 30 minutes) or for the management page (at most 15 minutes).",
       ],
     },
     {
       heading: "Purpose",
       paragraphs: [
         "The data is used solely to prevent double bookings: times at which the person is busy according to Google Calendar are not offered as free for this person in online booking and in the business's calendar. Other staff members are not affected.",
-        "Clients only see that a time is not available. Owners and administrators of the business see the connection status, the number of calendars counted, the time of the last check and a list of ServiceOS appointments that overlap busy times. They see no calendar content, calendar names, calendar IDs, account identifiers or tokens.",
+        "Clients only see that a time is not available. Owners and administrators of the business see the connection status, the number of calendars counted, the time of the last check and a list of LiveTermin appointments that overlap busy times. They see no calendar content, calendar names, calendar IDs, account identifiers or tokens.",
       ],
     },
     {
       heading: "Freshness of the cache and behaviour on failures",
       items: [
         "Busy times are requested again from Google when needed, at most every five minutes; before an appointment is saved, data at most 60 seconds old is used.",
-        "If Google cannot be reached, ServiceOS keeps using the cache for at most 15 minutes. After that the person is not offered for bookings until the next successful check. A missing answer from Google is never treated as “free”.",
+        "If Google cannot be reached, LiveTermin keeps using the cache for at most 15 minutes. After that the person is not offered for bookings until the next successful check. A missing answer from Google is never treated as “free”.",
         "A cache not refreshed for 24 hours is cleared automatically (daily cleanup; deletion can therefore happen up to one day later).",
-        "ServiceOS never changes or cancels appointments automatically because of Google data.",
+        "LiveTermin never changes or cancels appointments automatically because of Google data.",
       ],
     },
     {
       heading: "Disconnecting",
       items: [
         "By the business: owners or administrators (or the person themselves, if their user account is linked to the staff profile) can disconnect under Settings → Google Calendar.",
-        "By the person, at any time: on the page /connect-calendar/manage after signing in with Google. It shows every ServiceOS connection of this Google account, also with different businesses; each can be disconnected individually or all together. Right after choosing calendars, disconnecting is also possible on that page.",
+        "By the person, at any time: on the page /connect-calendar/manage after signing in with Google. It shows every LiveTermin connection of this Google account, also with different businesses; each can be disconnected individually or all together. Right after choosing calendars, disconnecting is also possible on that page.",
         "Disconnecting immediately deletes the connection record (encrypted token, calendar IDs, pseudonymised account identifier, status and cache) from the database. Afterwards the business plans this person with the stored working hours only.",
-        "Technically, Google always withdraws access for all ServiceOS connections of one Google account at once. ServiceOS therefore asks Google to revoke only when the last ServiceOS connection of that account is disconnected. While the account is still connected with another business, Google access remains for that connection.",
+        "Technically, Google always withdraws access for all LiveTermin connections of one Google account at once. LiveTermin therefore asks Google to revoke only when the last LiveTermin connection of that account is disconnected. While the account is still connected with another business, Google access remains for that connection.",
       ],
     },
     {
       heading: "Revoking directly at Google",
       paragraphs: [
-        "The person can withdraw access at any time in their Google account (Security → Third-party apps and services). This affects all ServiceOS connections of the account. ServiceOS notices the revocation at the next request and then deletes the token, the calendar IDs and the cache.",
+        "The person can withdraw access at any time in their Google account (Security → Third-party apps and services). This affects all LiveTermin connections of the account. LiveTermin notices the revocation at the next request and then deletes the token, the calendar IDs and the cache.",
         "Only a minimal technical status remains: the link to the business and staff profile, the status “access withdrawn”, its time and error code, and the pseudonymised account identifier. While this status exists the person is not offered for bookings, because their busy times are no longer known. It is not deleted automatically; it ends when the business or the person (management page) disconnects or the person reconnects.",
       ],
     },
     {
       heading: "Deactivating and deleting staff profiles",
       items: [
-        "When a staff profile is deactivated, ServiceOS removes the Google Calendar connection immediately (as when disconnecting). If that does not succeed right away, the daily cleanup catches up.",
+        "When a staff profile is deactivated, LiveTermin removes the Google Calendar connection immediately (as when disconnecting). If that does not succeed right away, the daily cleanup catches up.",
         "When a staff profile or the business is deleted, the connection is deleted with it.",
       ],
     },
@@ -271,20 +271,20 @@ const en: GoogleCalendarPrivacyText = {
     {
       heading: "Backups",
       paragraphs: [
-        "The database provider's current plan creates no automatic backups. The operator creates manual, encrypted backups when needed. Data deleted in ServiceOS can remain in such backups until they are deleted; immediate deletion from all backups is not possible. The retention period of backups is not defined yet (Needs legal review). If automatic provider backups are used in future, deleted data remains in them until the respective backup period ends.",
+        "The database provider's current plan creates no automatic backups. The operator creates manual, encrypted backups when needed. Data deleted in LiveTermin can remain in such backups until they are deleted; immediate deletion from all backups is not possible. The retention period of backups is not defined yet (Needs legal review). If automatic provider backups are used in future, deleted data remains in them until the respective backup period ends.",
       ],
     },
     {
       heading: "Google API Services User Data Policy",
       paragraphs: [
-        "ServiceOS's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. The data is used only for the availability check described above, not for advertising, not sold and not used to train AI models. (Operator commitment — Needs legal review.)",
+        "LiveTermin's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. The data is used only for the availability check described above, not for advertising, not sold and not used to train AI models. (Operator commitment — Needs legal review.)",
       ],
     },
   ],
   reviewTitle: "Open points for legal review (Needs legal review)",
   reviewNotes: [
     "Legal basis of the processing (e.g. consent, employee data protection under § 26 BDSG, legitimate interest) and voluntariness in the employment relationship.",
-    "Roles: controller (business as employer and/or the operator of ServiceOS), joint controllership or processing on behalf; required agreements (Art. 26/28 GDPR).",
+    "Roles: controller (business as employer and/or the operator of LiveTermin), joint controllership or processing on behalf; required agreements (Art. 26/28 GDPR).",
     "Data processing agreements and locations: Supabase (database, currently region eu-central-1, Frankfurt) and Vercel (hosting). According to technical identifiers, server functions currently run in Vercel region iad1 (USA) — check third-country transfer or change the region.",
     "Data exchange with Google (Google Ireland Limited / Google LLC) during OAuth and API requests, Google's role, possible third-country transfer.",
     "Final retention periods: cache 24 hours, connect links 30 days, “access withdrawn” status without automatic deletion.",
@@ -305,8 +305,8 @@ const uk: GoogleCalendarPrivacyText = {
     {
       heading: "Добровільне підключення співробітником",
       paragraphs: [
-        "Бізнеси, що користуються ServiceOS, можуть звіряти онлайн-запис із Google Календарем. Підключення виконує кожен співробітник особисто: бізнес створює персональне посилання (одноразове, дійсне 72 години). Людина відкриває його, входить безпосередньо в Google зі своїм обліковим записом і надає дозвіл там. ServiceOS не отримує ні пароля Google, ні доступу до облікового запису Google загалом.",
-        "Перед переходом до Google ServiceOS показує, які дозволи запитуються, які дані зберігаються, для чого вони використовуються та як завершити підключення.",
+        "Бізнеси, що користуються LiveTermin, можуть звіряти онлайн-запис із Google Календарем. Підключення виконує кожен співробітник особисто: бізнес створює персональне посилання (одноразове, дійсне 72 години). Людина відкриває його, входить безпосередньо в Google зі своїм обліковим записом і надає дозвіл там. LiveTermin не отримує ні пароля Google, ні доступу до облікового запису Google загалом.",
+        "Перед переходом до Google LiveTermin показує, які дозволи запитуються, які дані зберігаються, для чого вони використовуються та як завершити підключення.",
       ],
     },
     {
@@ -314,16 +314,16 @@ const uk: GoogleCalendarPrivacyText = {
       items: [
         "Інформація «вільний/зайнятий» вибраних календарів (дозвіл Google «calendar.freebusy»): лише початок і кінець зайнятих проміжків.",
         "Список власних календарів (дозвіл Google «calendar.calendarlist.readonly»): ідентифікатор, назва й позначка основного календаря, щоб людина могла вибрати, які календарі враховувати.",
-        "OpenID Connect (дозвіл Google «openid»): Google підписаним підтвердженням особи (ID-токеном) засвідчує, який обліковий запис Google підключено. ServiceOS використовує з нього лише постійний ідентифікатор облікового запису («sub») і перевіряє підпис, видавця, отримувача, строк дії та одноразове значення (nonce).",
+        "OpenID Connect (дозвіл Google «openid»): Google підписаним підтвердженням особи (ID-токеном) засвідчує, який обліковий запис Google підключено. LiveTermin використовує з нього лише постійний ідентифікатор облікового запису («sub») і перевіряє підпис, видавця, отримувача, строк дії та одноразове значення (nonce).",
       ],
       after: [
-        "ServiceOS не запитує доступу до змісту подій: жодних назв, описів, учасників, місць, вкладень чи посилань на відеозустрічі. ServiceOS не може нічого створювати, змінювати чи видаляти в Google Календарі й не запитує ні адреси електронної пошти («email»), ні профілю («profile») облікового запису Google.",
-        "Для сторінки керування (див. «Відключення») людина входить лише з дозволом «openid»; ServiceOS при цьому не отримує доступу до календаря й довготривалого токена.",
+        "LiveTermin не запитує доступу до змісту подій: жодних назв, описів, учасників, місць, вкладень чи посилань на відеозустрічі. LiveTermin не може нічого створювати, змінювати чи видаляти в Google Календарі й не запитує ні адреси електронної пошти («email»), ні профілю («profile») облікового запису Google.",
+        "Для сторінки керування (див. «Відключення») людина входить лише з дозволом «openid»; LiveTermin при цьому не отримує доступу до календаря й довготривалого токена.",
       ],
     },
     {
-      heading: "Які дані зберігає ServiceOS",
-      paragraphs: ["У базі даних ServiceOS (Supabase, PostgreSQL) для кожної підключеної людини зберігаються:"],
+      heading: "Які дані зберігає LiveTermin",
+      paragraphs: ["У базі даних LiveTermin (Supabase, PostgreSQL) для кожної підключеної людини зберігаються:"],
       items: [
         "прив’язка до бізнесу та профілю співробітника;",
         "ідентифікатори вибраних календарів (не більше 10). Ідентифікатор основного календаря в Google зазвичай збігається з адресою електронної пошти облікового запису Google;",
@@ -335,7 +335,7 @@ const uk: GoogleCalendarPrivacyText = {
       ],
     },
     {
-      heading: "Що ServiceOS не зберігає",
+      heading: "Що LiveTermin не зберігає",
       items: [
         "Назви календарів: їх запитують у Google лише під час вибору й показують людині, яка підключається.",
         "Зміст подій (назва, опис, учасники, місце).",
@@ -345,45 +345,45 @@ const uk: GoogleCalendarPrivacyText = {
     {
       heading: "Технічно необхідні cookie",
       paragraphs: [
-        "ServiceOS встановлює лише зашифровані cookie, які може прочитати тільки сервер (httpOnly): під час входу в Google — один із захисним значенням («state»), контрольним значенням PKCE та одноразовим значенням (nonce), дійсний не довше 10 хвилин; потім — один для вибору календарів (не довше 30 хвилин) або для сторінки керування (не довше 15 хвилин).",
+        "LiveTermin встановлює лише зашифровані cookie, які може прочитати тільки сервер (httpOnly): під час входу в Google — один із захисним значенням («state»), контрольним значенням PKCE та одноразовим значенням (nonce), дійсний не довше 10 хвилин; потім — один для вибору календарів (не довше 30 хвилин) або для сторінки керування (не довше 15 хвилин).",
       ],
     },
     {
       heading: "Мета обробки",
       paragraphs: [
         "Дані використовуються виключно для запобігання подвійним записам: час, коли людина за Google Календарем зайнята, не пропонується для неї як вільний в онлайн-записі та в календарі бізнесу. Інших співробітників це не стосується.",
-        "Клієнти бачать лише, що час недоступний. Власники й адміністратори бізнесу бачать статус підключення, кількість врахованих календарів, час останньої перевірки та список записів ServiceOS, які перетинаються із зайнятим часом. Вони не бачать змісту календарів, назв, ідентифікаторів календарів, ідентифікаторів облікових записів чи токенів.",
+        "Клієнти бачать лише, що час недоступний. Власники й адміністратори бізнесу бачать статус підключення, кількість врахованих календарів, час останньої перевірки та список записів LiveTermin, які перетинаються із зайнятим часом. Вони не бачать змісту календарів, назв, ідентифікаторів календарів, ідентифікаторів облікових записів чи токенів.",
       ],
     },
     {
       heading: "Актуальність кешу та поведінка під час збоїв",
       items: [
         "Зайнятий час за потреби повторно запитується в Google не частіше ніж раз на п’ять хвилин; перед збереженням запису використовуються дані не старші за 60 секунд.",
-        "Якщо Google недоступний, ServiceOS використовує кеш не довше 15 хвилин. Після цього людина не пропонується для записів до наступної успішної перевірки. Відсутність відповіді Google ніколи не вважається «вільним» часом.",
+        "Якщо Google недоступний, LiveTermin використовує кеш не довше 15 хвилин. Після цього людина не пропонується для записів до наступної успішної перевірки. Відсутність відповіді Google ніколи не вважається «вільним» часом.",
         "Кеш, який не оновлювався 24 години, автоматично очищується (щоденне очищення; тому видалення може відбутися до одного дня пізніше).",
-        "ServiceOS ніколи автоматично не змінює й не скасовує записи через дані Google.",
+        "LiveTermin ніколи автоматично не змінює й не скасовує записи через дані Google.",
       ],
     },
     {
       heading: "Відключення",
       items: [
         "Бізнесом: власники чи адміністратори (або сама людина, якщо її обліковий запис пов’язаний із профілем співробітника) можуть відключити інтеграцію в розділі Налаштування → Google Календар.",
-        "Самою людиною, будь-коли: на сторінці /connect-calendar/manage після входу через Google. Там показано всі підключення ServiceOS цього облікового запису Google, зокрема в різних бізнесах; кожне можна відключити окремо або всі разом. Одразу після вибору календарів відключити можна й на тій самій сторінці.",
+        "Самою людиною, будь-коли: на сторінці /connect-calendar/manage після входу через Google. Там показано всі підключення LiveTermin цього облікового запису Google, зокрема в різних бізнесах; кожне можна відключити окремо або всі разом. Одразу після вибору календарів відключити можна й на тій самій сторінці.",
         "Під час відключення запис підключення (зашифрований токен, ідентифікатори календарів, псевдонімізований ідентифікатор облікового запису, статус і кеш) одразу видаляється з бази даних. Після цього бізнес планує цю людину лише за збереженим робочим часом.",
-        "Технічно Google завжди відкликає доступ для всіх підключень ServiceOS одного облікового запису Google одночасно. Тому ServiceOS просить Google відкликати доступ лише тоді, коли відключається останнє підключення ServiceOS цього облікового запису. Поки обліковий запис підключено до іншого бізнесу, доступ Google для того підключення зберігається.",
+        "Технічно Google завжди відкликає доступ для всіх підключень LiveTermin одного облікового запису Google одночасно. Тому LiveTermin просить Google відкликати доступ лише тоді, коли відключається останнє підключення LiveTermin цього облікового запису. Поки обліковий запис підключено до іншого бізнесу, доступ Google для того підключення зберігається.",
       ],
     },
     {
       heading: "Відкликання безпосередньо в Google",
       paragraphs: [
-        "Людина будь-коли може відкликати доступ у своєму обліковому записі Google (Безпека → Сторонні застосунки та сервіси). Це стосується всіх підключень ServiceOS цього облікового запису. ServiceOS помічає відкликання під час наступного запиту й видаляє токен, ідентифікатори календарів і кеш.",
+        "Людина будь-коли може відкликати доступ у своєму обліковому записі Google (Безпека → Сторонні застосунки та сервіси). Це стосується всіх підключень LiveTermin цього облікового запису. LiveTermin помічає відкликання під час наступного запиту й видаляє токен, ідентифікатори календарів і кеш.",
         "Зберігається лише мінімальний технічний статус: прив’язка до бізнесу й профілю співробітника, статус «доступ відкликано», час і код помилки та псевдонімізований ідентифікатор облікового запису. Поки цей статус існує, людина не пропонується для записів, бо її зайнятий час більше невідомий. Він не видаляється автоматично; він завершується, коли бізнес або сама людина (сторінка керування) відключає інтеграцію чи людина підключається знову.",
       ],
     },
     {
       heading: "Деактивація та видалення профілів співробітників",
       items: [
-        "Під час деактивації профілю співробітника ServiceOS одразу видаляє підключення Google Календаря (як під час відключення). Якщо це не вдається одразу, щоденне очищення завершує його пізніше.",
+        "Під час деактивації профілю співробітника LiveTermin одразу видаляє підключення Google Календаря (як під час відключення). Якщо це не вдається одразу, щоденне очищення завершує його пізніше.",
         "Під час видалення профілю співробітника або бізнесу підключення видаляється разом із ним.",
       ],
     },
@@ -396,20 +396,20 @@ const uk: GoogleCalendarPrivacyText = {
     {
       heading: "Резервні копії",
       paragraphs: [
-        "Поточний тариф постачальника бази даних не створює автоматичних резервних копій. Оператор за потреби створює ручні зашифровані копії. Дані, видалені в ServiceOS, можуть залишатися в таких копіях до їх видалення; миттєве видалення з усіх копій неможливе. Строк зберігання резервних копій ще не визначено (Needs legal review). Якщо в майбутньому використовуватимуться автоматичні копії постачальника, видалені дані залишатимуться в них до закінчення відповідного строку зберігання.",
+        "Поточний тариф постачальника бази даних не створює автоматичних резервних копій. Оператор за потреби створює ручні зашифровані копії. Дані, видалені в LiveTermin, можуть залишатися в таких копіях до їх видалення; миттєве видалення з усіх копій неможливе. Строк зберігання резервних копій ще не визначено (Needs legal review). Якщо в майбутньому використовуватимуться автоматичні копії постачальника, видалені дані залишатимуться в них до закінчення відповідного строку зберігання.",
       ],
     },
     {
       heading: "Google API Services User Data Policy",
       paragraphs: [
-        "Використання та передача інформації, отриманої ServiceOS через Google API, відповідають Google API Services User Data Policy, зокрема вимогам щодо обмеженого використання (Limited Use). Дані використовуються лише для описаної вище перевірки доступності, не для реклами, не продаються й не використовуються для навчання моделей ШІ. (Зобов’язання оператора — Needs legal review.)",
+        "Використання та передача інформації, отриманої LiveTermin через Google API, відповідають Google API Services User Data Policy, зокрема вимогам щодо обмеженого використання (Limited Use). Дані використовуються лише для описаної вище перевірки доступності, не для реклами, не продаються й не використовуються для навчання моделей ШІ. (Зобов’язання оператора — Needs legal review.)",
       ],
     },
   ],
   reviewTitle: "Відкриті питання для юридичної перевірки (Needs legal review)",
   reviewNotes: [
     "Правова підстава обробки (наприклад, згода, захист даних працівників за § 26 BDSG, законний інтерес) і добровільність у трудових відносинах.",
-    "Ролі: контролер (бізнес як роботодавець і/або оператор ServiceOS), спільна відповідальність чи обробка за дорученням; потрібні договори (ст. 26/28 GDPR).",
+    "Ролі: контролер (бізнес як роботодавець і/або оператор LiveTermin), спільна відповідальність чи обробка за дорученням; потрібні договори (ст. 26/28 GDPR).",
     "Договори про обробку даних і місця розташування: Supabase (база даних, зараз регіон eu-central-1, Франкфурт) і Vercel (хостинг). За технічними ідентифікаторами серверні функції зараз працюють у регіоні Vercel iad1 (США) — перевірити передачу до третьої країни або змінити регіон.",
     "Обмін даними з Google (Google Ireland Limited / Google LLC) під час OAuth- і API-запитів, роль Google, можлива передача до третіх країн.",
     "Остаточні строки зберігання: кеш 24 години, посилання 30 днів, статус «доступ відкликано» без автоматичного видалення.",
@@ -430,8 +430,8 @@ const ru: GoogleCalendarPrivacyText = {
     {
       heading: "Добровольное подключение сотрудником",
       paragraphs: [
-        "Бизнесы, использующие ServiceOS, могут сверять онлайн-запись с Google Календарём. Подключение выполняет каждый сотрудник лично: бизнес создаёт персональную ссылку (одноразовую, действующую 72 часа). Человек открывает её, входит непосредственно в Google со своим аккаунтом и выдаёт разрешение там. ServiceOS не получает ни пароля Google, ни доступа к аккаунту Google в целом.",
-        "Перед переходом в Google ServiceOS показывает, какие разрешения запрашиваются, какие данные сохраняются, для чего они используются и как завершить подключение.",
+        "Бизнесы, использующие LiveTermin, могут сверять онлайн-запись с Google Календарём. Подключение выполняет каждый сотрудник лично: бизнес создаёт персональную ссылку (одноразовую, действующую 72 часа). Человек открывает её, входит непосредственно в Google со своим аккаунтом и выдаёт разрешение там. LiveTermin не получает ни пароля Google, ни доступа к аккаунту Google в целом.",
+        "Перед переходом в Google LiveTermin показывает, какие разрешения запрашиваются, какие данные сохраняются, для чего они используются и как завершить подключение.",
       ],
     },
     {
@@ -439,16 +439,16 @@ const ru: GoogleCalendarPrivacyText = {
       items: [
         "Информация «свободен/занят» по выбранным календарям (разрешение Google «calendar.freebusy»): только начало и конец занятых промежутков.",
         "Список собственных календарей (разрешение Google «calendar.calendarlist.readonly»): идентификатор, название и отметка основного календаря, чтобы человек мог выбрать, какие календари учитывать.",
-        "OpenID Connect (разрешение Google «openid»): Google подписанным подтверждением личности (ID-токеном) удостоверяет, какой аккаунт Google подключён. ServiceOS использует из него только постоянный идентификатор аккаунта («sub») и проверяет подпись, издателя, получателя, срок действия и одноразовое значение (nonce).",
+        "OpenID Connect (разрешение Google «openid»): Google подписанным подтверждением личности (ID-токеном) удостоверяет, какой аккаунт Google подключён. LiveTermin использует из него только постоянный идентификатор аккаунта («sub») и проверяет подпись, издателя, получателя, срок действия и одноразовое значение (nonce).",
       ],
       after: [
-        "ServiceOS не запрашивает доступ к содержанию событий: никаких названий, описаний, участников, мест, вложений или ссылок на видеовстречи. ServiceOS не может ничего создавать, изменять или удалять в Google Календаре и не запрашивает ни адрес электронной почты («email»), ни профиль («profile») аккаунта Google.",
-        "Для страницы управления (см. «Отключение») человек входит только с разрешением «openid»; ServiceOS при этом не получает доступа к календарю и долгоживущего токена.",
+        "LiveTermin не запрашивает доступ к содержанию событий: никаких названий, описаний, участников, мест, вложений или ссылок на видеовстречи. LiveTermin не может ничего создавать, изменять или удалять в Google Календаре и не запрашивает ни адрес электронной почты («email»), ни профиль («profile») аккаунта Google.",
+        "Для страницы управления (см. «Отключение») человек входит только с разрешением «openid»; LiveTermin при этом не получает доступа к календарю и долгоживущего токена.",
       ],
     },
     {
-      heading: "Какие данные хранит ServiceOS",
-      paragraphs: ["В базе данных ServiceOS (Supabase, PostgreSQL) для каждого подключённого человека хранятся:"],
+      heading: "Какие данные хранит LiveTermin",
+      paragraphs: ["В базе данных LiveTermin (Supabase, PostgreSQL) для каждого подключённого человека хранятся:"],
       items: [
         "привязка к бизнесу и профилю сотрудника;",
         "идентификаторы выбранных календарей (не более 10). Идентификатор основного календаря в Google обычно совпадает с адресом электронной почты аккаунта Google;",
@@ -460,7 +460,7 @@ const ru: GoogleCalendarPrivacyText = {
       ],
     },
     {
-      heading: "Что ServiceOS не хранит",
+      heading: "Что LiveTermin не хранит",
       items: [
         "Названия календарей: их запрашивают у Google только во время выбора и показывают подключающемуся человеку.",
         "Содержание событий (название, описание, участники, место).",
@@ -470,45 +470,45 @@ const ru: GoogleCalendarPrivacyText = {
     {
       heading: "Технически необходимые cookie",
       paragraphs: [
-        "ServiceOS устанавливает только зашифрованные cookie, которые может прочитать лишь сервер (httpOnly): во время входа в Google — один с защитным значением («state»), контрольным значением PKCE и одноразовым значением (nonce), действует не дольше 10 минут; затем — один для выбора календарей (не дольше 30 минут) или для страницы управления (не дольше 15 минут).",
+        "LiveTermin устанавливает только зашифрованные cookie, которые может прочитать лишь сервер (httpOnly): во время входа в Google — один с защитным значением («state»), контрольным значением PKCE и одноразовым значением (nonce), действует не дольше 10 минут; затем — один для выбора календарей (не дольше 30 минут) или для страницы управления (не дольше 15 минут).",
       ],
     },
     {
       heading: "Цель обработки",
       paragraphs: [
         "Данные используются исключительно для предотвращения двойных записей: время, когда человек по Google Календарю занят, не предлагается для него как свободное в онлайн-записи и в календаре бизнеса. Других сотрудников это не затрагивает.",
-        "Клиенты видят только, что время недоступно. Владельцы и администраторы бизнеса видят статус подключения, количество учитываемых календарей, время последней проверки и список записей ServiceOS, пересекающихся с занятым временем. Они не видят содержания календарей, названий, идентификаторов календарей, идентификаторов аккаунтов или токенов.",
+        "Клиенты видят только, что время недоступно. Владельцы и администраторы бизнеса видят статус подключения, количество учитываемых календарей, время последней проверки и список записей LiveTermin, пересекающихся с занятым временем. Они не видят содержания календарей, названий, идентификаторов календарей, идентификаторов аккаунтов или токенов.",
       ],
     },
     {
       heading: "Актуальность кеша и поведение при сбоях",
       items: [
         "Занятое время при необходимости повторно запрашивается у Google не чаще чем раз в пять минут; перед сохранением записи используются данные не старше 60 секунд.",
-        "Если Google недоступен, ServiceOS использует кеш не дольше 15 минут. После этого человек не предлагается для записей до следующей успешной проверки. Отсутствие ответа Google никогда не считается «свободным» временем.",
+        "Если Google недоступен, LiveTermin использует кеш не дольше 15 минут. После этого человек не предлагается для записей до следующей успешной проверки. Отсутствие ответа Google никогда не считается «свободным» временем.",
         "Кеш, который не обновлялся 24 часа, автоматически очищается (ежедневная очистка; поэтому удаление может произойти до одного дня позже).",
-        "ServiceOS никогда автоматически не изменяет и не отменяет записи из-за данных Google.",
+        "LiveTermin никогда автоматически не изменяет и не отменяет записи из-за данных Google.",
       ],
     },
     {
       heading: "Отключение",
       items: [
         "Бизнесом: владельцы или администраторы (или сам человек, если его аккаунт связан с профилем сотрудника) могут отключить интеграцию в разделе Настройки → Google Календарь.",
-        "Самим человеком, в любой момент: на странице /connect-calendar/manage после входа через Google. Там показаны все подключения ServiceOS этого аккаунта Google, в том числе в разных бизнесах; каждое можно отключить отдельно или все вместе. Сразу после выбора календарей отключить можно и на той же странице.",
+        "Самим человеком, в любой момент: на странице /connect-calendar/manage после входа через Google. Там показаны все подключения LiveTermin этого аккаунта Google, в том числе в разных бизнесах; каждое можно отключить отдельно или все вместе. Сразу после выбора календарей отключить можно и на той же странице.",
         "При отключении запись подключения (зашифрованный токен, идентификаторы календарей, псевдонимизированный идентификатор аккаунта, статус и кеш) сразу удаляется из базы данных. После этого бизнес планирует этого человека только по сохранённому рабочему времени.",
-        "Технически Google всегда отзывает доступ для всех подключений ServiceOS одного аккаунта Google одновременно. Поэтому ServiceOS просит Google отозвать доступ только тогда, когда отключается последнее подключение ServiceOS этого аккаунта. Пока аккаунт подключён к другому бизнесу, доступ Google для того подключения сохраняется.",
+        "Технически Google всегда отзывает доступ для всех подключений LiveTermin одного аккаунта Google одновременно. Поэтому LiveTermin просит Google отозвать доступ только тогда, когда отключается последнее подключение LiveTermin этого аккаунта. Пока аккаунт подключён к другому бизнесу, доступ Google для того подключения сохраняется.",
       ],
     },
     {
       heading: "Отзыв непосредственно в Google",
       paragraphs: [
-        "Человек в любой момент может отозвать доступ в своём аккаунте Google (Безопасность → Сторонние приложения и сервисы). Это касается всех подключений ServiceOS этого аккаунта. ServiceOS замечает отзыв при следующем запросе и удаляет токен, идентификаторы календарей и кеш.",
+        "Человек в любой момент может отозвать доступ в своём аккаунте Google (Безопасность → Сторонние приложения и сервисы). Это касается всех подключений LiveTermin этого аккаунта. LiveTermin замечает отзыв при следующем запросе и удаляет токен, идентификаторы календарей и кеш.",
         "Сохраняется только минимальный технический статус: привязка к бизнесу и профилю сотрудника, статус «доступ отозван», время и код ошибки, а также псевдонимизированный идентификатор аккаунта. Пока этот статус существует, человек не предлагается для записей, так как его занятое время больше неизвестно. Он не удаляется автоматически; он заканчивается, когда бизнес или сам человек (страница управления) отключает интеграцию или человек подключается заново.",
       ],
     },
     {
       heading: "Деактивация и удаление профилей сотрудников",
       items: [
-        "При деактивации профиля сотрудника ServiceOS сразу удаляет подключение Google Календаря (как при отключении). Если это не удаётся сразу, ежедневная очистка завершает его позже.",
+        "При деактивации профиля сотрудника LiveTermin сразу удаляет подключение Google Календаря (как при отключении). Если это не удаётся сразу, ежедневная очистка завершает его позже.",
         "При удалении профиля сотрудника или бизнеса подключение удаляется вместе с ним.",
       ],
     },
@@ -521,20 +521,20 @@ const ru: GoogleCalendarPrivacyText = {
     {
       heading: "Резервные копии",
       paragraphs: [
-        "Текущий тариф поставщика базы данных не создаёт автоматических резервных копий. Оператор при необходимости создаёт ручные зашифрованные копии. Данные, удалённые в ServiceOS, могут оставаться в таких копиях до их удаления; мгновенное удаление из всех копий невозможно. Срок хранения резервных копий ещё не определён (Needs legal review). Если в будущем будут использоваться автоматические копии поставщика, удалённые данные останутся в них до истечения соответствующего срока хранения.",
+        "Текущий тариф поставщика базы данных не создаёт автоматических резервных копий. Оператор при необходимости создаёт ручные зашифрованные копии. Данные, удалённые в LiveTermin, могут оставаться в таких копиях до их удаления; мгновенное удаление из всех копий невозможно. Срок хранения резервных копий ещё не определён (Needs legal review). Если в будущем будут использоваться автоматические копии поставщика, удалённые данные останутся в них до истечения соответствующего срока хранения.",
       ],
     },
     {
       heading: "Google API Services User Data Policy",
       paragraphs: [
-        "Использование и передача информации, полученной ServiceOS через Google API, соответствуют Google API Services User Data Policy, включая требования об ограниченном использовании (Limited Use). Данные используются только для описанной выше проверки доступности, не для рекламы, не продаются и не используются для обучения моделей ИИ. (Обязательство оператора — Needs legal review.)",
+        "Использование и передача информации, полученной LiveTermin через Google API, соответствуют Google API Services User Data Policy, включая требования об ограниченном использовании (Limited Use). Данные используются только для описанной выше проверки доступности, не для рекламы, не продаются и не используются для обучения моделей ИИ. (Обязательство оператора — Needs legal review.)",
       ],
     },
   ],
   reviewTitle: "Открытые вопросы для юридической проверки (Needs legal review)",
   reviewNotes: [
     "Правовое основание обработки (например, согласие, защита данных работников по § 26 BDSG, законный интерес) и добровольность в трудовых отношениях.",
-    "Роли: ответственный (бизнес как работодатель и/или оператор ServiceOS), совместная ответственность или обработка по поручению; необходимые договоры (ст. 26/28 GDPR).",
+    "Роли: ответственный (бизнес как работодатель и/или оператор LiveTermin), совместная ответственность или обработка по поручению; необходимые договоры (ст. 26/28 GDPR).",
     "Договоры об обработке данных и места размещения: Supabase (база данных, сейчас регион eu-central-1, Франкфурт) и Vercel (хостинг). По техническим идентификаторам серверные функции сейчас работают в регионе Vercel iad1 (США) — проверить передачу в третью страну или сменить регион.",
     "Обмен данными с Google (Google Ireland Limited / Google LLC) при OAuth- и API-запросах, роль Google, возможная передача в третьи страны.",
     "Окончательные сроки хранения: кеш 24 часа, ссылки 30 дней, статус «доступ отозван» без автоматического удаления.",

@@ -6,7 +6,7 @@ import type { ActionResult } from "@/server/actions/result";
 import { periodRange, revenueTotalsByCurrency, type AnalyticsOverview } from "@/features/analytics/overview";
 import { useWorkspaceToday } from "@/features/workspace/WorkspaceCatalog";
 import type { Locale, Messages } from "@/lib/i18n";
-import { formatCurrency } from "@/lib/i18n/format";
+import { formatCurrency, formatMinutes } from "@/lib/i18n/format";
 import { fromMinor } from "@/lib/money";
 import styles from "./page.module.css";
 
@@ -92,19 +92,21 @@ export function RealAnalyticsView({
       )}
 
       {current !== null && current.ok && (
-        <Overview data={current.data} messages={messages} money={money} statusLabel={statusLabel} invoiceLabel={invoiceLabel} />
+        <Overview locale={locale} data={current.data} messages={messages} money={money} statusLabel={statusLabel} invoiceLabel={invoiceLabel} />
       )}
     </main>
   );
 }
 
 function Overview({
+  locale,
   data,
   messages,
   money,
   statusLabel,
   invoiceLabel,
 }: {
+  locale: Locale;
   data: AnalyticsOverview;
   messages: Messages["analytics"];
   money: (minor: number, currency: string) => string;
@@ -211,7 +213,7 @@ function Overview({
                         {item.name ?? messages.unassigned}
                         {item.active === false && <span className={styles.muted}> ({messages.inactiveStaff})</span>}
                       </span>
-                      <span>{item.minutes} min</span>
+                      <span>{formatMinutes(item.minutes, locale)}</span>
                     </div>
                     <div className={styles.barTrack}>
                       <div className={styles.barFill} style={{ width: `${maxMinutes ? (item.minutes / maxMinutes) * 100 : 0}%` }} />

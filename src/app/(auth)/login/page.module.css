@@ -12,6 +12,17 @@
   flex-direction: column;
 }
 
+/* Same midnight blue as the first screen. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .screen {
+    background: #12141c;
+  }
+}
+
+:root[data-theme="dark"] .screen {
+  background: #12141c;
+}
+
 .topBar {
   position: relative;
   z-index: 2;
@@ -35,6 +46,8 @@
 }
 
 .body {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -47,8 +60,7 @@
   }
 }
 
-/* Brand panel — light, softly colored (mint/blue), never a solid dark
-   block: same restraint as the Landing hero, not a dark SaaS aside. */
+/* Brand panel: the page gradient (MeshBackground) shows through. */
 .brandPanel {
   position: relative;
   display: flex;
@@ -56,8 +68,6 @@
   justify-content: flex-end;
   gap: var(--space-3);
   padding: var(--space-6) var(--space-5);
-  overflow: hidden;
-  background: var(--color-paper);
 }
 
 @media (min-width: 900px) {
@@ -65,36 +75,6 @@
     justify-content: space-between;
     padding: var(--space-12);
   }
-}
-
-.brandPanel::before {
-  content: "";
-  position: absolute;
-  inset: -20%;
-  z-index: 0;
-  background-image:
-    radial-gradient(ellipse 60% 55% at 20% 15%, rgba(58, 102, 224, 0.22), transparent 68%),
-    radial-gradient(ellipse 55% 50% at 85% 80%, rgba(31, 158, 115, 0.2), transparent 68%);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .brandPanel {
-    background: #12141c;
-  }
-  :root:not([data-theme="light"]) .brandPanel::before {
-    background-image:
-      radial-gradient(ellipse 60% 55% at 20% 15%, rgba(126, 166, 255, 0.18), transparent 68%),
-      radial-gradient(ellipse 55% 50% at 85% 80%, rgba(95, 214, 168, 0.14), transparent 68%);
-  }
-}
-
-:root[data-theme="dark"] .brandPanel {
-  background: #12141c;
-}
-:root[data-theme="dark"] .brandPanel::before {
-  background-image:
-    radial-gradient(ellipse 60% 55% at 20% 15%, rgba(126, 166, 255, 0.18), transparent 68%),
-    radial-gradient(ellipse 55% 50% at 85% 80%, rgba(95, 214, 168, 0.14), transparent 68%);
 }
 
 .logo {
@@ -176,7 +156,6 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-6) var(--space-5) var(--space-10);
-  background: var(--color-paper);
 }
 
 @media (min-width: 900px) {

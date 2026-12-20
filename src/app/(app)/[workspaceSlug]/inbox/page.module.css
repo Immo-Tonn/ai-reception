@@ -195,7 +195,7 @@
 
 .statusPending {
   background: var(--tint-yellow);
-  color: var(--color-status-pending);
+  color: var(--status-text-pending);
 }
 
 .statusResolved {

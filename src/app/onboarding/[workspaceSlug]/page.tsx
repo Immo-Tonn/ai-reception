@@ -6,9 +6,10 @@ import { isDemoWorkspaceSlug } from "@/features/workspace/registry";
 import { getSession, UnauthenticatedError, WorkspaceAccessError } from "@/server/auth/session";
 import { OnboardingWizard } from "../OnboardingWizard";
 
-export const metadata: Metadata = {
-  title: "Set up your workspace — ServiceOS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { signup } = getMessages(await getRequestLocale());
+  return { title: `${signup.title} — LiveTermin` };
+}
 
 /** Onboarding for a just-created REAL workspace; only its signed-in member may open it. */
 export default async function WorkspaceOnboardingPage({

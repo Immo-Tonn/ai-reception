@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
@@ -9,9 +10,10 @@ import { ClientNav } from "@/components/layout/ClientNav/ClientNav";
 import { ProfileView } from "./ProfileView";
 import styles from "../bookings/BookingsView.module.css";
 
-export const metadata: Metadata = {
-  title: "Profile — ServiceOS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: `${client.profileTitle} — LiveTermin` };
+}
 
 export default async function ClientProfilePage() {
   const locale = await getRequestLocale();
@@ -21,6 +23,7 @@ export default async function ClientProfilePage() {
   if (!user) {
     return (
       <main className={styles.screen}>
+        <MeshBackground fixed />
         <ClientNav client={client} active="profile" showSignOut={false} />
         <div className={styles.body}>
           <h1 className={styles.title}>{client.profileTitle}</h1>
@@ -42,6 +45,7 @@ export default async function ClientProfilePage() {
 
   return (
     <main className={styles.screen}>
+      <MeshBackground fixed />
       <ClientNav client={client} active="profile" />
       <ProfileView locale={locale} client={client} />
     </main>

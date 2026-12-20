@@ -7,9 +7,10 @@ import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { BackLink } from "@/components/ui";
 import styles from "./client.module.css";
 
-export const metadata: Metadata = {
-  title: "Book an appointment — ServiceOS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: `${client.bookAppointmentCta} — LiveTermin` };
+}
 
 /**
  * Client intro — reached from the neutral root's "Book a service" action.

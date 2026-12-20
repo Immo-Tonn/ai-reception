@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { Icon } from "@/components/ui";
@@ -20,7 +21,7 @@ export default async function Home() {
 
   return (
     <main className={styles.hero}>
-      <div className={styles.meshLayerC} aria-hidden="true" />
+      <MeshBackground />
       <div className={styles.topBar}>
         <Preferences />
       </div>

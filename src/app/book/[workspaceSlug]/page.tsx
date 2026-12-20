@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
 import { loadPublicPageData } from "@/server/booking/pageData";
@@ -16,9 +17,10 @@ import { BookingWizard } from "./BookingWizard";
 import { PublicAssistant } from "./PublicAssistant";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = {
-  title: "Book an appointment — ServiceOS",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { client } = getMessages(await getRequestLocale());
+  return { title: `${client.bookAppointmentCta} — LiveTermin` };
+}
 
 export default async function PublicBookingPage({
   params,
@@ -49,6 +51,7 @@ export default async function PublicBookingPage({
 
   return (
     <div className={styles.page}>
+      <MeshBackground fixed />
       <BookingWizard
         key={prefill ? `${prefill.serviceId}|${prefill.staffId}|${prefill.date}|${prefill.time}` : "form"}
         prefill={prefill ?? undefined}

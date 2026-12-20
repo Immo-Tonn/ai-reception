@@ -15,6 +15,7 @@ import { HistorySheet } from "@/components/calendar/HistorySheet";
 import { StatusBadge } from "@/components/calendar/StatusBadge";
 import { TimeGrid, type TimeGridColumn } from "@/components/calendar/TimeGrid";
 import { MonthGrid } from "@/components/calendar/MonthGrid";
+import { formatMinutes } from "@/lib/i18n/format";
 import { useAppointments } from "@/features/appointments/useAppointments";
 import { useAuditLog } from "@/features/auditLog/useAuditLog";
 import { useWaitingList } from "@/features/waitingList/useWaitingList";
@@ -470,7 +471,7 @@ export function CalendarView({
           )}
         </span>
         <span className={styles.rowMeta}>
-          <span className={styles.rowDuration}>{item.durationMinutes} min</span>
+          <span className={styles.rowDuration}>{formatMinutes(item.durationMinutes, locale)}</span>
           {isMasked ? (
             <span className={styles.rowDuration}>
               <Icon name="lock" size={11} /> {dashboard.private}
