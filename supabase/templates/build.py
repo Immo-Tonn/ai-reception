@@ -16,33 +16,33 @@ FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 SHARED = {
     "de": dict(
         tagline="Online-Terminbuchung",
-        help="Brauchen Sie Hilfe?", write="Schreiben Sie uns:",
+        help="Brauchen Sie Hilfe?", write="Kontakt:",
         regards="Mit freundlichen Grüßen", team="Ihr LiveTermin-Team",
-        by='entwickelt von <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a>', owner="Inhaber", country="Deutschland",
+        by='entwickelt von <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a>',
         privacy="Datenschutz", security="Sicherheit.",
         auto="Dies ist eine automatische E-Mail. Sie wurde versendet, weil Ihre Adresse bei LiveTermin angegeben wurde.",
     ),
     "en": dict(
         tagline="Online appointment booking",
-        help="Need help?", write="Write to us:",
+        help="Need help?", write="Contact:",
         regards="Kind regards", team="The LiveTermin team",
-        by='developed by <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a>', owner="Owner", country="Germany",
+        by='developed by <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a>',
         privacy="Privacy policy", security="Security.",
         auto="This is an automated email. It was sent because your address was entered on LiveTermin.",
     ),
     "ru": dict(
         tagline="Онлайн-запись",
-        help="Нужна помощь?", write="Напишите нам:",
+        help="Нужна помощь?", write="Контакты:",
         regards="С уважением", team="команда LiveTermin",
-        by='разработка <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a>', owner="Владелец", country="Германия",
+        by='разработка <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a>',
         privacy="Конфиденциальность", security="Безопасность.",
         auto="Это автоматическое письмо: оно отправлено, потому что ваш адрес указали в LiveTermin.",
     ),
     "uk": dict(
         tagline="Онлайн-запис",
-        help="Потрібна допомога?", write="Напишіть нам:",
+        help="Потрібна допомога?", write="Контакти:",
         regards="З повагою", team="команда LiveTermin",
-        by='розробка <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a>', owner="Власник", country="Німеччина",
+        by='розробка <a href="https://www.labrity.com" style="color:#3a66e0;text-decoration:underline">Labrity</a>',
         privacy="Конфіденційність", security="Безпека.",
         auto="Це автоматичний лист: його надіслано, тому що вашу адресу вказали в LiveTermin.",
     ),
@@ -217,13 +217,11 @@ def body(kind: str, lang: str) -> str:
 {steps_html(m["steps"])}</td></tr>
 <tr><td class="pad" style="padding:6px 32px 30px">
 <div style="background:#f6f5f2;border-radius:12px;padding:18px 20px;font-size:14px;line-height:1.6;color:#474d5e"><b style="color:#232838">{s["security"]}</b> {m["safe"]}</div>
-<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#474d5e"><b style="color:#232838">{s["help"]}</b><br>{s["write"]} <a href="mailto:labrity@web.de" style="color:#3a66e0">labrity@web.de</a></p>
+<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#474d5e"><b style="color:#232838">{s["help"]}</b><br>{s["write"]} <a href="https://www.labrity.com" style="color:#3a66e0">labrity.com</a></p>
 <p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#474d5e">{s["regards"]},<br><b style="color:#232838">{s["team"]}</b></p></td></tr>
 <tr><td class="pad" style="padding:26px 32px 30px;background:#f6f5f2;border-top:1px solid #e4e2de;font-size:13px;line-height:1.8;color:#6e6e6e">
 <b style="color:#232838">LiveTermin</b> — {s["by"]}<br>
-<a href="https://www.labrity.com" style="color:#232838">Labrity</a> · {s["owner"]}: Andreas Tonn<br>
-Sessendrupweg 54 · 48161 Münster · {s["country"]}<br>
-labrity@web.de<br>
+<a href="https://www.labrity.com" style="color:#232838">labrity.com</a><br>
 <a href="{{{{ .SiteURL }}}}/impressum" style="color:#232838">Impressum</a> · <a href="{{{{ .SiteURL }}}}/datenschutz" style="color:#232838">{s["privacy"]}</a><br>
 <span style="display:inline-block;margin-top:10px">{s["auto"]}</span>
 </td></tr>
