@@ -11,9 +11,14 @@ export const createServiceSchema = z.object({
   description: z.string().trim().max(1000).default(""),
 });
 
+// No defaults here: zod 4 applies a default inside `.partial()` and would overwrite every field that was not sent.
 export const updateServiceSchema = createServiceSchema
   .extend({
     active: z.boolean(),
+    currency: z.string().min(1).max(8),
+    bufferBeforeMinutes: z.coerce.number().int().min(0).max(24 * 60),
+    bufferAfterMinutes: z.coerce.number().int().min(0).max(24 * 60),
+    description: z.string().trim().max(1000),
     // Empty = every staff member may perform the service.
     allowedStaffIds: z.array(z.string().uuid()).max(200),
   })

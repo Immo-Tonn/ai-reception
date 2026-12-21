@@ -148,3 +148,58 @@ describe("client / booking screens: no hard-coded English UI text", () => {
     expect(en.common.you).toBe("You");
   });
 });
+
+describe("calendar quick actions: a refused change is shown, not logged", () => {
+  const src = read("src/app/(app)/[workspaceSlug]/calendar/CalendarView.tsx");
+  it.each(["handleSetStatus", "handleTogglePaid", "handleMoveConfirm"])("%s", (name) => {
+    const start = src.indexOf(`async function ${name}(`);
+    const body = src.slice(start, src.indexOf("\n  }\n", start));
+    expect(body).toMatch(/try \{\s+await update\([\s\S]*catch \(error\) \{[\s\S]*setActionError\(describeSaveError\(error, repositoryErrors\)\);\s+return;\s+\}\s+log\(/);
+  });
+});
+
+describe("booking wizard: a failure is not a taken slot and not \"no times\"", () => {
+  const src = read("src/app/book/[workspaceSlug]/BookingWizard.tsx");
+  it("says \"taken\" only for a real conflict and offers a retry when times did not load", () => {
+    expect(src.match(/booking\.slotTakenError/g)).toHaveLength(1);
+    expect(src).toMatch(/if \(err instanceof BookingUnavailableError\) \{\s+setError\(booking\.slotTakenError\);/);
+    expect(src).toMatch(/slots === null \? \([\s\S]{0,120}\{booking\.retry\}/);
+  });
+});
+
+describe("date strips follow the booking horizon of the business", () => {
+  it("wizard and reschedule panel", () => {
+    expect(read("src/app/book/[workspaceSlug]/BookingWizard.tsx")).toContain("maxDaysAhead: maxHorizonDays");
+    expect(read("src/app/client/bookings/BookingsView.tsx")).toContain("setHorizonDays(result.data.maxHorizonDays)");
+    for (const p of ["page.tsx", "embed/page.tsx"]) expect(read(`src/app/book/[workspaceSlug]/${p}`)).toContain("maxHorizonDays={maxHorizonDays}");
+  });
+});
+
+describe("recurring series", () => {
+  it("an all-taken series shows a message instead of closing; skipped dates are shown after saving", () => {
+    expect(read("src/components/calendar/AppointmentSheet.tsx")).toMatch(/plan\.appointments\.length === 0\) \{\s+setSaveError\(messages\.seriesAllTaken\);\s+return;/);
+    expect(read("src/app/(app)/[workspaceSlug]/calendar/CalendarView.tsx")).toMatch(/result\.skippedDates\?\.length[\s\S]{0,60}setActionError\(appointment\.seriesSkipped/);
+  });
+});
+
+describe("rescheduling across date pages", () => {
+  it("uses the first visible day and clears the previous time before confirmation", () => {
+    const panel = read("src/app/client/bookings/BookingsView.tsx").split("function ReschedulePanel(")[1];
+    expect(panel).toContain("onPage={changePage}");
+    expect(panel).toMatch(/function changePage\([^{]+\{[^}]*dateStripPage\(allDates, page\).days\[0\][^}]*selectDay\(firstDay\)/);
+    expect(panel).toMatch(/function selectDay\([^{]+\{[^}]*setSelectedDate\(iso\);\s*setSelectedTime\(null\)/);
+    expect(panel).toContain("disabled={!selectedSlot || busy}");
+  });
+});
+
+describe("payment belongs to each occurrence", () => {
+  it("only sets paid on creation, never in the shared edit patch", () => {
+    const sheet = read("src/components/calendar/AppointmentSheet.tsx");
+    const fields = sheet.slice(sheet.indexOf("function buildBaseFields"), sheet.indexOf("async function handleSave"));
+    const edit = sheet.split("} else if (isEditing && initialValue) {")[1].split("} else {")[0];
+    expect(fields).toContain("return {");
+    expect(edit).toContain('mode: "updateSeries"');
+    expect(fields + edit).not.toMatch(/\bpaid\b/);
+    expect(sheet.match(/paid: false,/g)).toHaveLength(2);
+  });
+});

@@ -20,12 +20,14 @@ import { useAppointments } from "@/features/appointments/useAppointments";
 import { useAuditLog } from "@/features/auditLog/useAuditLog";
 import { useWaitingList } from "@/features/waitingList/useWaitingList";
 import { matchWaitingList } from "@/features/waitingList/matching";
+import { saveSeries } from "@/features/appointments/series";
 import type { Appointment, AppointmentStatus } from "@/features/appointments/types";
 import { useWorkspaceConfig, useWorkspaceTimeZone, useWorkspaceToday, useWorkspaceWorkingHours } from "@/features/workspace/WorkspaceCatalog";
 import { useClients } from "@/features/clients/useClients";
 import { resolveServiceLabel } from "@/features/services/label";
 import { getStaffLabel } from "@/features/staff/label";
 import type { Locale, Messages } from "@/lib/i18n";
+import { formatDateList } from "@/lib/i18n/format";
 import styles from "./page.module.css";
 
 // "Show cancelled" is remembered per browser; read through useSyncExternalStore (server render = hidden).
@@ -289,8 +291,9 @@ export function CalendarView({
   }
 
   async function handleSave(result: AppointmentSaveResult) {
+    setActionError(null);
     if (result.mode === "create") {
-      for (const appt of result.appointments) {
+      await saveSeries(result.appointments, async (appt) => {
         await create(appt);
         log({
           action: "created",
@@ -299,6 +302,9 @@ export function CalendarView({
           summary: `${appt.client} · ${appt.service} · ${appt.date} ${appt.time}`,
           source: "user",
         });
+      });
+      if (result.skippedDates?.length) {
+        setActionError(appointment.seriesSkipped.replace("{dates}", formatDateList(result.skippedDates, locale)));
       }
       // Land on the new appointment: jump the day view to its date (it
       // may be outside the current week/month view, or the view may
@@ -343,9 +349,7 @@ export function CalendarView({
       const targets = appointments.filter(
         (a) => a.seriesId === result.seriesId && a.date >= result.fromDate,
       );
-      for (const target of targets) {
-        await update(target.id, result.patch);
-      }
+      await saveSeries(targets, (target) => update(target.id, result.patch));
       log({
         action: "updated",
         entityType: "appointment",
@@ -419,7 +423,13 @@ export function CalendarView({
   }
 
   async function handleTogglePaid(appt: Appointment) {
-    await update(appt.id, { paid: !appt.paid });
+    setActionError(null);
+    try {
+      await update(appt.id, { paid: !appt.paid });
+    } catch (error) {
+      setActionError(describeSaveError(error, repositoryErrors));
+      return;
+    }
     log({
       action: "updated",
       entityType: "appointment",
@@ -436,7 +446,13 @@ export function CalendarView({
 
   async function handleMoveConfirm(appt: Appointment, date: string, time: string) {
     const fromTime = appt.time;
-    await update(appt.id, { date, time });
+    setActionError(null);
+    try {
+      await update(appt.id, { date, time });
+    } catch (error) {
+      setActionError(describeSaveError(error, repositoryErrors));
+      return;
+    }
     log({
       action: "moved",
       entityType: "appointment",

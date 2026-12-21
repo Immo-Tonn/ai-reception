@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { findWorkspaceConfig } from "@/features/workspace/registry";
 import { getWorkspaceBranding } from "@/features/branding/demoData";
 import type { WorkspaceBranding } from "@/features/branding/types";
+import { defaultBookingRules } from "@/features/scheduling/types";
 import type { ServiceDefinition } from "@/features/services/types";
 import type { StaffMember } from "@/features/staff/types";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -17,6 +18,8 @@ export interface PublicPageData {
   profile?: PublicProfile;
   /** IANA zone of the business; real workspaces only (demo presets: browser-local). */
   timezone?: string;
+  /** How many days ahead this business takes online bookings (the server enforces it). */
+  maxHorizonDays: number;
 }
 
 const DEFAULT_COLOR = "#6a4fd6";
@@ -30,7 +33,7 @@ const DEFAULT_COLOR = "#6a4fd6";
  */
 export async function loadPublicPageData(slug: string): Promise<PublicPageData> {
   const demo = findWorkspaceConfig(slug);
-  if (demo) return { branding: getWorkspaceBranding(slug), services: demo.services, staff: demo.staff };
+  if (demo) return { branding: getWorkspaceBranding(slug), services: demo.services, staff: demo.staff, maxHorizonDays: defaultBookingRules.maxHorizonDays };
 
   if (!isSupabaseConfigured()) notFound();
   const catalog = await loadPublicCatalog({ admin: createSupabaseAdminClient() }, slug).catch((err: unknown) => {
@@ -51,5 +54,6 @@ export async function loadPublicPageData(slug: string): Promise<PublicPageData> 
     staff: catalog.staff,
     profile: catalog.profile,
     timezone: catalog.workspace.timezone,
+    maxHorizonDays: catalog.rules.maxHorizonDays,
   };
 }

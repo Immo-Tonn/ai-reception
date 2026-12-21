@@ -512,9 +512,9 @@ describe("(4) cancel / reschedule rules through the client-account service", () 
     await w.timeOff(biz, anna, "2026-10-15", "2026-10-15", undefined, "Holiday");
     await w.timeOff(biz, null, "2026-10-16", "2026-10-16");
     await w.timeOff(biz, anna, "2026-10-19", "2026-10-19", ["10:00", "12:00"]);
-    expect(await getRescheduleSlots(cdeps(), c1, id, "2026-10-15")).toEqual([]);
-    expect(await getRescheduleSlots(cdeps(), c1, id, "2026-10-16")).toEqual([]);
-    expect((await getRescheduleSlots(cdeps(), c1, id, "2026-10-19")).map((s) => s.time)).not.toContain("10:30");
+    expect((await getRescheduleSlots(cdeps(), c1, id, "2026-10-15")).slots).toEqual([]);
+    expect((await getRescheduleSlots(cdeps(), c1, id, "2026-10-16")).slots).toEqual([]);
+    expect((await getRescheduleSlots(cdeps(), c1, id, "2026-10-19")).slots.map((s) => s.time)).not.toContain("10:30");
     for (const [d, t] of [["2026-10-15", "10:00"], ["2026-10-16", "10:00"], ["2026-10-19", "10:30"], ["2026-10-17", "10:00"], ["2026-10-14", "08:00"], ["2026-10-14", "17:45"], ["2026-10-14", "20:00"]] as const) {
       await expect(rescheduleMyBooking(cdeps(), c1, id, d, t, anna), `${d} ${t}`).rejects.toMatchObject({ code: "slot_unavailable" });
     }

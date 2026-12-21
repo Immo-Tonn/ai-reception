@@ -39,14 +39,25 @@ export async function checkAiLimits(limiter: RateLimiter, ids: { userId: string;
   return { allowed: true };
 }
 
-/** Same contract as `checkAiLimits`, for anonymous visitors of a public booking page. */
-export async function checkPublicAiLimits(limiter: RateLimiter, ids: { ip: string; workspaceId: string }): Promise<LimitCheck> {
-  const checks: [RateLimitRule, string][] = [
-    [AI_PUBLIC_RULES.ipMinute, ids.ip],
-    [AI_PUBLIC_RULES.ipDay, ids.ip],
-    [AI_PUBLIC_RULES.workspaceDay, ids.workspaceId],
+/**
+ * Same contract as `checkAiLimits`, for anonymous visitors of a public booking page. Two steps:
+ * per IP before anything is read from the database, the shared counters once the business is known.
+ */
+export async function checkPublicAiIpLimits(limiter: RateLimiter, ip: string): Promise<LimitCheck> {
+  return checkInOrder(limiter, [
+    [AI_PUBLIC_RULES.ipMinute, ip],
+    [AI_PUBLIC_RULES.ipDay, ip],
+  ]);
+}
+
+export async function checkPublicAiSharedLimits(limiter: RateLimiter, workspaceId: string): Promise<LimitCheck> {
+  return checkInOrder(limiter, [
+    [AI_PUBLIC_RULES.workspaceDay, workspaceId],
     [AI_PUBLIC_RULES.globalDay, "all"],
-  ];
+  ]);
+}
+
+async function checkInOrder(limiter: RateLimiter, checks: [RateLimitRule, string][]): Promise<LimitCheck> {
   for (const [rule, subject] of checks) {
     const decision = await limiter.hit(rule, subject);
     if (!decision.allowed) return { allowed: false, retryAfterSeconds: Math.max(1, decision.retryAfterSeconds) };

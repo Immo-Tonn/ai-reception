@@ -46,7 +46,14 @@ export const createAppointmentSchema = z.object({
   paid: z.boolean().default(false),
 });
 
-export const updateAppointmentSchema = createAppointmentSchema.partial();
+// No defaults here: zod 4 applies a default inside `.partial()` and would overwrite every field that was not sent.
+export const updateAppointmentSchema = createAppointmentSchema
+  .extend({
+    notes: z.string().max(2000),
+    status: appointmentStatusSchema,
+    paid: z.boolean(),
+  })
+  .partial();
 
 export const moveAppointmentSchema = z.object({
   id: z.string().min(1),

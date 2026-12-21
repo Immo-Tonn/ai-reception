@@ -1,3 +1,5 @@
+import type { AvailableSlot } from "@/features/appointments/availability";
+
 /**
  * Contract between the client-account server layer and the /client UI.
  * A MyBooking is the CUSTOMER-facing projection of an appointment (see migration 0018,
@@ -29,6 +31,12 @@ export interface MyBooking {
   isUpcoming: boolean;
   canCancel: boolean;
   canReschedule: boolean;
+}
+
+export interface RescheduleSlots {
+  slots: AvailableSlot[];
+  /** Last bookable day = the business's today + this. */
+  maxHorizonDays: number;
 }
 
 export type ClientActionErrorCode =

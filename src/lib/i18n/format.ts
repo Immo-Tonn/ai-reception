@@ -23,6 +23,11 @@ export function formatDate(
   return new Intl.DateTimeFormat(bcp47(locale), options).format(date);
 }
 
+/** Calendar days (YYYY-MM-DD) as a readable list: "5 Jan 2027; 12 Jan 2027". */
+export function formatDateList(dates: string[], locale: Locale): string {
+  return dates.map((iso) => formatDate(new Date(iso + "T00:00:00"), locale, { dateStyle: "medium" })).join("; ");
+}
+
 export function formatTime(
   date: Date | number,
   locale: Locale,

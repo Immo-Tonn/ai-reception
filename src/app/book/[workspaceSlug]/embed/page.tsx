@@ -23,7 +23,7 @@ export default async function EmbeddedBookingPage({
   const locale = await getRequestLocale();
   const { booking, client } = getMessages(locale);
   // Unknown slug = 404 inside (never another business's catalog).
-  const { branding, services, staff, profile, timezone } = await loadPublicPageData(workspaceSlug);
+  const { branding, services, staff, profile, timezone, maxHorizonDays } = await loadPublicPageData(workspaceSlug);
 
   return (
     <BookingWizard
@@ -34,6 +34,7 @@ export default async function EmbeddedBookingPage({
       branding={branding}
       profile={profile}
       timezone={timezone ?? null}
+      maxHorizonDays={maxHorizonDays}
       services={services}
       staffList={staff}
       chromeless

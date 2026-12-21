@@ -23,6 +23,17 @@ export function buildDateStrip(
   return Array.from({ length: count }, (_, i) => addDays(today, minDaysAhead + i));
 }
 
+/** Days shown (and checked for availability) at once; longer booking horizons are paged. */
+export const DATE_PAGE_DAYS = 28;
+
+/** One page of a strip that covers today … today + `maxHorizonDays` (inclusive, like the server's rule). */
+export function dateStripPage(strip: string[], page: number): { days: string[]; pageCount: number } {
+  return {
+    days: strip.slice(page * DATE_PAGE_DAYS, (page + 1) * DATE_PAGE_DAYS),
+    pageCount: Math.ceil(strip.length / DATE_PAGE_DAYS),
+  };
+}
+
 /** Short city label of an IANA zone ("Europe/Berlin" -> "Berlin"). */
 export function zoneCityLabel(timeZone: string): string {
   const last = timeZone.split("/").pop() ?? timeZone;

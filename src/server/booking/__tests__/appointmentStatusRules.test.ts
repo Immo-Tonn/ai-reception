@@ -175,3 +175,13 @@ describe("physical delete: only appointments created by mistake", () => {
     expect(await q("select 1 from appointments where id = any($1)", [[done, online]])).toHaveLength(2);
   });
 });
+
+describe("a partial update touches only the sent fields", () => {
+  it("paid, status and move keep the notes, the payment mark and the status", async () => {
+    const s = (await owner())!;
+    const a = await svc.createAppointment(s, input({ time: "15:00", notes: "Allergic to ammonia", status: "confirmed" }) as never);
+    expect(await svc.updateAppointment(s, a.id, { paid: true })).toMatchObject({ paid: true, status: "confirmed", notes: "Allergic to ammonia" });
+    expect(await svc.updateAppointment(s, a.id, { date: future, time: "16:00" })).toMatchObject({ time: "16:00", paid: true, status: "confirmed", notes: "Allergic to ammonia" });
+    expect(await svc.updateAppointment(s, a.id, { status: "cancelled" })).toMatchObject({ status: "cancelled", paid: true, notes: "Allergic to ammonia" });
+  });
+});
