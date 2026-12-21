@@ -5,6 +5,7 @@ import { aiChatSchema, AI_MAX_HISTORY_MESSAGES } from "@/server/validation/aiCha
 import { costUsd, isBudgetExhausted } from "./budget";
 import type { AiConfig } from "./config";
 import { checkAiLimits } from "./limits";
+import type { ActionCard } from "./actions/types";
 import type { AiProvider, AiTool } from "./provider";
 import { buildSystemPrompt } from "./systemPrompt";
 import type { AiUsageStore } from "./usage";
@@ -23,6 +24,8 @@ export class AiError extends Error {
 
 export const MAX_OUTPUT_TOKENS = 600;
 export const MAX_TOOL_STEPS = 3;
+/** Booking needs: slots list, slots for the service, (client), propose. */
+export const MAX_TOOL_STEPS_WITH_ACTIONS = 6;
 const TIMEOUT_MS = 30_000;
 
 export interface AssistantDeps {
@@ -33,7 +36,10 @@ export interface AssistantDeps {
   provider: () => AiProvider;
   limiter: RateLimiter;
   usage: AiUsageStore;
-  buildTools(session: Session): AiTool[];
+  /** `onCard`: called with each confirmation card a proposal tool made (only when `actionsEnabled`). */
+  buildTools(session: Session, onCard: (card: ActionCard) => void): AiTool[];
+  /** Flag "ai_actions": the assistant may propose bookings, moves and cancellations (the user still confirms). */
+  actionsEnabled?: boolean;
   context(session: Session): Promise<{ today: string; timeZone: string | null }>;
 }
 
@@ -43,7 +49,7 @@ export interface AssistantDeps {
  * Order of the gates: availability (flag, key, demo) -> role -> input -> limits
  * -> monthly budget -> model. Read-only: the tools cannot change data.
  */
-export async function askAssistant(session: Session, rawInput: unknown, deps: AssistantDeps): Promise<{ reply: string }> {
+export async function askAssistant(session: Session, rawInput: unknown, deps: AssistantDeps): Promise<{ reply: string; actions: ActionCard[] }> {
   const { config } = deps;
   if (!deps.featureEnabled || !config || isDemoWorkspaceSlug(session.workspaceId)) throw new AiError("unavailable");
   if (session.role === "accountant") throw new AiError("forbidden");
@@ -62,14 +68,16 @@ export async function askAssistant(session: Session, rawInput: unknown, deps: As
   if (isBudgetExhausted(spent, config)) throw new AiError("budget_exhausted");
 
   const ctx = await deps.context(session);
+  const actions: ActionCard[] = [];
+  const actionsEnabled = deps.actionsEnabled === true;
   let result;
   try {
     result = await deps.provider().generate({
-      instructions: buildSystemPrompt(ctx),
+      instructions: buildSystemPrompt({ ...ctx, actions: actionsEnabled }),
       messages,
-      tools: deps.buildTools(session),
+      tools: deps.buildTools(session, (card) => actions.push(card)),
       maxOutputTokens: MAX_OUTPUT_TOKENS,
-      maxSteps: MAX_TOOL_STEPS,
+      maxSteps: actionsEnabled ? MAX_TOOL_STEPS_WITH_ACTIONS : MAX_TOOL_STEPS,
       abortSignal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {
@@ -92,5 +100,5 @@ export async function askAssistant(session: Session, rawInput: unknown, deps: As
 
   const reply = result.text.trim();
   if (!reply) throw new AiError("failed");
-  return { reply };
+  return { reply, actions };
 }
