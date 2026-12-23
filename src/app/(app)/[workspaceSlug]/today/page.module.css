@@ -65,9 +65,9 @@
   padding: var(--space-4);
   margin-bottom: var(--space-6);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: transparent;
-  color: var(--color-ink);
+  border: none;
+  background: var(--color-ink);
+  color: var(--color-paper);
   text-align: left;
   cursor: pointer;
   transition: opacity var(--motion-fast) var(--motion-ease);
@@ -88,7 +88,7 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-pill);
-  background: var(--color-border);
+  background: color-mix(in srgb, var(--color-paper) 16%, transparent);
   flex-shrink: 0;
 }
 
@@ -161,8 +161,7 @@
 .metricCard {
   min-width: 0;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border: 1px solid transparent;
   color: var(--color-ink);
   padding: var(--space-3);
   display: flex;
@@ -201,8 +200,29 @@
   opacity: 0.72;
 }
 
-.metricValueAttention {
-  color: var(--color-accent-peach);
+/* One colour per card. The number carries the accent, mixed with ink so it stays readable. */
+.metricBlue {
+  --card-accent: var(--color-accent-blue);
+  background: var(--tint-blue);
+}
+
+.metricMint {
+  --card-accent: var(--color-accent-mint);
+  background: var(--tint-mint);
+}
+
+.metricPeach {
+  --card-accent: var(--color-accent-peach);
+  background: var(--tint-peach);
+}
+
+.metricLavender {
+  --card-accent: var(--color-accent-lavender);
+  background: var(--tint-lavender);
+}
+
+.metricCard .metricValue {
+  color: color-mix(in srgb, var(--card-accent) 70%, var(--color-ink));
 }
 
 /* Sections */

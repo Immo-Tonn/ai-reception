@@ -1,5 +1,7 @@
 "use client";
 
+import { getStaffLabel } from "@/features/staff/label";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import { getAnalyticsOverviewAction } from "@/server/actions/analytics.actions";
 import type { ActionResult } from "@/server/actions/result";
@@ -113,6 +115,7 @@ function Overview({
   statusLabel: (code: string) => string;
   invoiceLabel: (code: string) => string;
 }) {
+  const { messages: { common } } = useI18n();
   const { appointments, finance, work } = data;
   const totals = finance ? revenueTotalsByCurrency(finance.revenue) : [];
   const maxService = appointments?.services[0]?.count ?? 0;
@@ -210,7 +213,7 @@ function Overview({
                   <div key={item.staffId ?? "none"} className={styles.barRow}>
                     <div className={styles.barLabelRow}>
                       <span>
-                        {item.name ?? messages.unassigned}
+                        {item.name ? getStaffLabel(item.name, common.you) : messages.unassigned}
                         {item.active === false && <span className={styles.muted}> ({messages.inactiveStaff})</span>}
                       </span>
                       <span>{formatMinutes(item.minutes, locale)}</span>

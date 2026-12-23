@@ -1,4 +1,6 @@
 .field {
+  /* Date and e-mail fields are wide by default: without this they push past a narrow column. */
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -11,6 +13,8 @@
 }
 
 .input {
+  width: 100%;
+  min-width: 0;
   height: 48px;
   padding: 0 var(--space-4);
   border-radius: var(--radius-sm);

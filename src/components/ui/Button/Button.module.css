@@ -31,8 +31,9 @@
   color: var(--color-paper);
 }
 
+/* Lighter, but solid: floating buttons must not let the page show through. */
 .primary:hover:not(:disabled) {
-  opacity: 0.85;
+  background: color-mix(in srgb, var(--color-ink) 85%, var(--color-paper));
 }
 
 .secondary {
@@ -46,7 +47,8 @@
 }
 
 .destructive {
-  background: var(--color-status-no-show);
+  /* White on the plain red is 4.38:1 (light) and far less in dark mode. */
+  background: #c23a3a;
   color: white;
 }
 

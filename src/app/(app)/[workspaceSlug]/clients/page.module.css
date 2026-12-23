@@ -144,12 +144,12 @@
 
 .tagVip {
   background: var(--tint-yellow);
-  color: var(--color-accent-yellow);
+  color: var(--status-text-pending);
 }
 
 .tagNew {
   background: var(--tint-mint);
-  color: var(--color-accent-mint);
+  color: var(--status-text-confirmed);
 }
 
 .meta {
@@ -185,29 +185,6 @@
   font-size: var(--font-size-body);
   color: var(--color-muted);
   margin-bottom: var(--space-2);
-}
-
-.fab {
-  position: fixed;
-  right: var(--space-4);
-  bottom: calc(60px + env(safe-area-inset-bottom) + var(--space-4));
-  z-index: var(--z-sticky);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-pill);
-  background: var(--color-ink);
-  color: var(--color-paper);
-  border: none;
-  box-shadow: var(--shadow-soft);
-}
-
-@media (min-width: 900px) {
-  .fab {
-    display: none;
-  }
 }
 
 /* Active / Archive switch (owner / admin). */

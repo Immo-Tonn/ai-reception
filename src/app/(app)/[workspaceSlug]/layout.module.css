@@ -2,6 +2,18 @@
   display: flex;
   min-height: 100vh;
   background: var(--color-paper);
+  isolation: isolate;
+}
+
+/* The same night blue as the public pages, not plain black. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shell {
+    background: #12141c;
+  }
+}
+
+:root[data-theme="dark"] .shell {
+  background: #12141c;
 }
 
 .content {

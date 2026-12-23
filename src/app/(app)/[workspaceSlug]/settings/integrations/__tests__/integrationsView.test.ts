@@ -35,6 +35,7 @@ const render = (locale: (typeof locales)[number], over: Record<string, unknown> 
       workspaceSlug: "biz",
       businessName: "Biz",
       locale,
+      youLabel: getMessages(locale).common.you,
       demo: false,
       forbidden: false,
       data,

@@ -13,6 +13,9 @@ import { loadWorkspaceCatalog } from "@/server/services/workspaceCatalog.service
 import { listMyWorkspaces, type MyWorkspace } from "@/server/services/myWorkspaces.service";
 import { WorkspaceCatalogProvider, type WorkspaceCatalogData } from "@/features/workspace/WorkspaceCatalog";
 import { getFeatureFlags } from "@/lib/config/features";
+import { WorkBackground } from "@/components/layout/MeshBackground/MeshBackground";
+import { InboxUnreadProvider } from "@/features/inbox/InboxUnread";
+import { getInboxUnreadCount } from "@/server/services/inbox.service";
 import { FeatureFlagsProvider } from "@/features/workspace/FeatureFlags";
 import styles from "./layout.module.css";
 
@@ -31,13 +34,17 @@ export default async function WorkspaceLayout({
   // slug, or Supabase not configured -> 404 (never confirm it exists).
   let catalog: WorkspaceCatalogData | null = null;
   let myWorkspaces: MyWorkspace[] = [];
+  let unread = 0;
   if (!isDemo) {
     if (!isSupabaseConfigured()) notFound();
     let failure: "signin" | "missing" | null = null;
     try {
       const session = await getSession(workspaceSlug);
       catalog = await loadWorkspaceCatalog(session, workspaceSlug);
-      myWorkspaces = await listMyWorkspaces(); // the switcher: only workspaces this user is a member of
+      [myWorkspaces, unread] = await Promise.all([
+        listMyWorkspaces(), // the switcher: only workspaces this user is a member of
+        getInboxUnreadCount(session).catch(() => 0), // a missing number must not break the page
+      ]);
     } catch (error) {
       if (error instanceof UnauthenticatedError) failure = "signin";
       else if (error instanceof WorkspaceAccessError) failure = "missing";
@@ -52,7 +59,9 @@ export default async function WorkspaceLayout({
 
   const shell = (
     <FeatureFlagsProvider value={getFeatureFlags()}>
+    <InboxUnreadProvider key={workspaceSlug} workspaceSlug={workspaceSlug} initial={unread}>
     <div className={styles.shell}>
+      <WorkBackground />
       <BusyBar />
       <Sidebar workspaceSlug={workspaceSlug} locale={locale} messages={nav} appName={common.appName} />
       <div className={styles.content}>
@@ -67,6 +76,7 @@ export default async function WorkspaceLayout({
       </div>
       <BottomNav workspaceSlug={workspaceSlug} nav={nav} quickCreate={quickCreate} />
     </div>
+    </InboxUnreadProvider>
     </FeatureFlagsProvider>
   );
 

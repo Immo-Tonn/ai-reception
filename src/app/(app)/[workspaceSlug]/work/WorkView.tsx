@@ -1,5 +1,7 @@
 "use client";
 
+import { getStaffLabel } from "@/features/staff/label";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button, Icon, SaveStatus } from "@/components/ui";
@@ -49,6 +51,7 @@ export function WorkView({
   errorMessages: Messages["repositoryErrors"];
   appointmentMessages: Messages["appointment"];
 }) {
+  const { messages: { common } } = useI18n();
   const searchParams = useSearchParams();
   const real = !isDemoWorkspaceSlug(workspaceSlug);
   const workspace = getWorkspaceConfig(workspaceSlug);
@@ -345,7 +348,7 @@ export function WorkView({
 
   // ---- small view helpers ----------------------------------------------------------------------------------
   const projectTitle = useMemo(() => new Map(projects.map((p) => [p.id, p.title])), [projects]);
-  const staffName = useMemo(() => new Map(catalog.staff.map((s) => [s.id, s.name])), [catalog.staff]);
+  const staffName = useMemo(() => new Map(catalog.staff.map((s) => [s.id, getStaffLabel(s.name, common.you)])), [catalog.staff, common.you]);
 
   function confirmBar(text: string, onConfirm: () => void, kind: "convert" | "danger"): ReactNode {
     return (
@@ -661,7 +664,7 @@ export function WorkView({
         prefillClient={prefillClient}
         real={real}
         clients={realClients}
-        staff={catalog.staff.map((s) => ({ id: s.id, name: s.name }))}
+        staff={catalog.staff.map((s) => ({ id: s.id, name: getStaffLabel(s.name, common.you) }))}
         editing={editing}
         errorText={sheetError}
       />

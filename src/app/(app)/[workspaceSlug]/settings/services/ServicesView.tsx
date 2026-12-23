@@ -1,5 +1,8 @@
 "use client";
 
+import { formatCurrency } from "@/lib/i18n/format";
+import { getStaffLabel } from "@/features/staff/label";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useCallback, useState, useTransition } from "react";
 import Link from "next/link";
 import { Button, Icon, Input, SaveStatus } from "@/components/ui";
@@ -72,6 +75,7 @@ export function ServicesView({
   backLabel: string;
   statusLabels: { unsaved: string; saving: string; saved: string };
 }) {
+  const { locale, messages: { common } } = useI18n();
   const [services, setServices] = useState(initialServices);
   // Stable action code -> localized text (never raw error text, never an unhandled rejection).
   const errorText = (code: ActionErrorCode) =>
@@ -174,7 +178,7 @@ export function ServicesView({
           {archived && <span className={styles.badge}>{extra.archivedBadge}</span>}
         </p>
         <p className={styles.rowMeta}>
-          {service.durationMinutes} {messages.minutesSuffix} · {service.price} {service.currency}
+          {service.durationMinutes} {messages.minutesSuffix} · {formatCurrency(service.price, service.currency, locale)}
         </p>
       </div>
       <div className={styles.rowActions}>
@@ -289,7 +293,7 @@ export function ServicesView({
                       checked={form.allowedStaffIds.includes(member.id)}
                       onChange={() => toggleStaff(member.id)}
                     />
-                    <span>{member.name}</span>
+                    <span>{getStaffLabel(member.name, common.you)}</span>
                   </label>
                 ))}
                 <p className={styles.hint}>{form.allowedStaffIds.length === 0 ? extra.staffAll : extra.staffHint}</p>

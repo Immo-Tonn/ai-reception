@@ -133,13 +133,12 @@ export function CalendarView({
   const { items: waitingListEntries } = useWaitingList(workspaceSlug);
   const { items: clients, create: createClient, refresh: refreshClients } = useClients(workspaceSlug);
 
-  // Real workspace: opens on the workspace-local today (same as Today).
-  // Demo workspaces keep their seeded demo day.
+  // Opens on the workspace-local today (same as Today).
   const workspaceToday = useWorkspaceToday(workspaceSlug);
   const workspaceTimeZone = useWorkspaceTimeZone(workspaceSlug);
   const isRealWorkspace = workspaceTimeZone !== null;
   const [selectedDate, setSelectedDate] = useState(
-    searchParams.get("date") ?? (isRealWorkspace ? workspaceToday : "2026-09-22"),
+    searchParams.get("date") ?? workspaceToday,
   );
   const [staffFilter, setStaffFilter] = useState<string>("all");
   // Cancelled appointments no longer occupy time: hidden unless asked for (remembered per browser).
@@ -252,8 +251,8 @@ export function CalendarView({
 
   // "List" view: every appointment, grouped by day. Upcoming = the workspace's
   // today and later, soonest first; Past = earlier, most recent first. "Today"
-  // is the workspace-local day (never the browser clock); demos keep their seeded day.
-  const listToday = isRealWorkspace ? workspaceToday : "2026-09-22";
+  // is the workspace-local day (demo workspaces have no zone: the visitor's own day).
+  const listToday = workspaceToday;
   const listGroups = useMemo(() => {
     const filtered = appointments
       .filter((item) => (listScope === "upcoming" ? item.date >= listToday : item.date < listToday))
@@ -885,10 +884,6 @@ export function CalendarView({
         )}
       </div>
 
-      <button type="button" className={styles.fab} onClick={openCreate} aria-label={calendar.newAppointment}>
-        <Icon name="plus" size={24} />
-      </button>
-
       <AppointmentSheet
         open={sheetOpen}
         onClose={closeSheet}
@@ -958,6 +953,7 @@ export function CalendarView({
         allAppointments={appointments}
         services={demoServices}
         workingHours={workingHours}
+        locale={locale}
         messages={move}
         conflictMessages={conflict}
         onConfirm={(date, time) => moveTarget && handleMoveConfirm(moveTarget, date, time)}

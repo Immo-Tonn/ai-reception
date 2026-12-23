@@ -87,6 +87,8 @@ export function BookingWizard({
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(prefill?.serviceId ?? null);
   const [selectedStaffId, setSelectedStaffId] = useState<string | null | "any">(prefill ? (prefill.staffId ?? "any") : "any");
   const [selectedDate, setSelectedDate] = useState(() => prefill?.date ?? resolveToday(new Date(), timezone));
+  // Nothing looks chosen before the visitor taps a day: there is no "next" button, the tap itself moves on.
+  const [datePicked, setDatePicked] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(
     prefill ? { time: prefill.time, staffId: prefill.staffId ?? "", staffName: prefill.staffName, resourceId: null } : null,
   );
@@ -431,12 +433,13 @@ export function BookingWizard({
                     key={iso}
                     type="button"
                     aria-label={formatDate(date, locale, { dateStyle: "full" })}
-                    aria-pressed={selectedDate === iso}
+                    aria-pressed={datePicked && selectedDate === iso}
                     disabled={unavailable}
                     title={unavailable && !datesLoading ? booking.dateUnavailable : undefined}
-                    className={`${styles.dateChip} ${selectedDate === iso ? styles.dateChipActive : ""} ${unavailable ? styles.dateChipDisabled : ""}`}
+                    className={`${styles.dateChip} ${datePicked && selectedDate === iso ? styles.dateChipActive : ""} ${unavailable ? styles.dateChipDisabled : ""}`}
                     onClick={() => {
                       setSelectedDate(iso);
+                      setDatePicked(true);
                       goTo("time");
                     }}
                   >
@@ -548,7 +551,7 @@ export function BookingWizard({
               />
               <Input
                 ref={phoneFieldRef}
-                label={`${booking.phoneLabel} *`}
+                label={`${booking.phoneLabel} (${booking.optional})`}
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
@@ -556,7 +559,6 @@ export function BookingWizard({
                 onChange={(e) => setPhoneInput(e.target.value)}
                 onBlur={() => setTouched((t) => ({ ...t, phone: true }))}
                 error={showPhoneError ? booking.phoneError : undefined}
-                required
               />
               <div className={styles.field}>
                 <label className={styles.fieldLabel} htmlFor="booking-notes">
@@ -579,8 +581,8 @@ export function BookingWizard({
             <span className={styles.confirmationIcon}>
               <Icon name="check" size={26} />
             </span>
-            <h1 className={styles.stepTitle}>{booking.confirmationTitle}</h1>
-            <p className={styles.confirmationDescription}>{booking.confirmationThanks}</p>
+            <h1 className={styles.stepTitle}>{result.status === "confirmed" ? booking.confirmationTitle : booking.requestTitle}</h1>
+            <p className={styles.confirmationDescription}>{result.status === "confirmed" ? booking.confirmationDescription : booking.confirmationThanks}</p>
             <dl className={styles.summaryCard}>
               <div className={styles.summaryRow}>
                 <dt>{booking.businessLabel}</dt>
@@ -638,6 +640,7 @@ export function BookingWizard({
                 setSelectedServiceId(null);
                 setSelectedStaffId("any");
                 setSelectedSlot(null);
+                setDatePicked(false);
                 setResult(null);
                 setFirstNameInput("");
                 setLastNameInput("");

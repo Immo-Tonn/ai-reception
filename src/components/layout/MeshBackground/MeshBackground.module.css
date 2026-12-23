@@ -148,3 +148,21 @@
 :root[data-theme="dark"] .meshLayerC {
   background-image: radial-gradient(ellipse 72% 62% at 50% 46%, rgba(126, 166, 255, 0.1), transparent 74%);
 }
+
+/* Workspace: behind the content, without movement, a little quieter. */
+.behind {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.still {
+  opacity: 0.8;
+}
+
+.still::before,
+.still::after,
+.still .meshLayerC {
+  animation: none;
+}

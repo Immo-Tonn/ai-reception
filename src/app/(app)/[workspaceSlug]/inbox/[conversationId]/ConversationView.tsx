@@ -1,5 +1,7 @@
 "use client";
 
+import { getStaffLabel } from "@/features/staff/label";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -27,6 +29,7 @@ export function ConversationView({
   locale: Locale;
   messages: Messages["inbox"];
 }) {
+  const { messages: { common } } = useI18n();
   const router = useRouter();
   const { items: conversations, update, loaded } = useConversations(workspaceSlug);
   const { create: createClient } = useClients(workspaceSlug);
@@ -206,7 +209,7 @@ export function ConversationView({
               )}
               <div>{message.body}</div>
               <span className={styles.bubbleMeta}>
-                {message.authorName} · {formatDateTime(new Date(message.createdAt), locale)}
+                {getStaffLabel(message.authorName, common.you)} · {formatDateTime(new Date(message.createdAt), locale)}
               </span>
             </div>
           </div>

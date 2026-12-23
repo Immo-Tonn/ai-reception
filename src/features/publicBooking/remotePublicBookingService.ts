@@ -31,6 +31,7 @@ export const remotePublicBookingService: PublicBookingService = {
       date: request.date,
       time: request.time,
       client: request.client,
+      locale: request.locale,
     });
     if (result.ok) return result.data;
     if (result.code === "rate_limited") throw new BookingRateLimitedError();

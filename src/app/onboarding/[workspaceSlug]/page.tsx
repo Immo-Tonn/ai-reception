@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { buildBookingDistribution } from "@/features/distribution/urls";
+import { getPublicBaseUrl } from "@/lib/config/publicBaseUrl";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
 import { isDemoWorkspaceSlug } from "@/features/workspace/registry";
@@ -32,6 +35,16 @@ export default async function WorkspaceOnboardingPage({
   if (failure === "missing") notFound();
 
   const locale = await getRequestLocale();
-  const { onboarding } = getMessages(locale);
-  return <OnboardingWizard messages={onboarding} workspaceSlug={workspaceSlug} />;
+  const { onboarding, settings } = getMessages(locale);
+  const { copy, copied, copyFailed } = settings.onlineBooking;
+  const { baseUrl } = getPublicBaseUrl((await headers()).get("host"));
+  return (
+    <OnboardingWizard
+      messages={onboarding}
+      copyLabels={{ copy, copied, copyFailed }}
+      locale={locale}
+      workspaceSlug={workspaceSlug}
+      bookingUrl={baseUrl ? buildBookingDistribution(baseUrl, workspaceSlug).bookingUrl : null}
+    />
+  );
 }

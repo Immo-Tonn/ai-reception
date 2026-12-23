@@ -1,5 +1,6 @@
 "use client";
 
+import { isPlaceholderStaffName } from "@/features/staff/customerLabel";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
@@ -136,7 +137,7 @@ export function PublicAssistant({ workspaceSlug, locale, messages }: { workspace
               <button key={`${p.serviceId}-${p.date}-${p.time}-${p.staffId}`} type="button" className={styles.proposal} onClick={() => choose(p)}>
                 <span className={styles.proposalMain}>
                   {p.serviceName} · {formatDate(new Date(`${p.date}T12:00:00`), locale, { weekday: "short", day: "numeric", month: "short" })} {p.time}
-                  {p.staffName ? ` · ${p.staffName}` : ""}
+                  {isPlaceholderStaffName(p.staffName) ? "" : ` · ${p.staffName}`}
                 </span>
                 <span className={styles.proposalAction}>{messages.pick}</span>
               </button>

@@ -4,6 +4,18 @@
   display: flex;
   flex-direction: column;
   background: var(--color-paper);
+  isolation: isolate;
+}
+
+/* The same night blue as the public pages, not plain black. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .screen {
+    background: #12141c;
+  }
+}
+
+:root[data-theme="dark"] .screen {
+  background: #12141c;
 }
 
 .header {
@@ -78,7 +90,7 @@
   margin-bottom: var(--space-6);
 }
 
-/* Selectable option grid (industry / mode) */
+/* Selectable option grid (industry) */
 
 .optionGrid {
   display: grid;
@@ -106,19 +118,6 @@
 .optionTitle {
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-medium);
-}
-
-.optionHint {
-  font-size: var(--font-size-small);
-  color: var(--color-muted);
-}
-
-/* Mode list (single column, more room for hint text) */
-
-.optionList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
 }
 
 /* Services */
@@ -188,134 +187,25 @@
   color: var(--color-muted);
 }
 
-/* Toggle switch */
-
-.toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 44px;
-  height: 26px;
-  flex-shrink: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
-  border: none;
-  transition: background var(--motion-fast) var(--motion-ease);
-}
-
-.toggleOn {
-  background: var(--color-ink);
-}
-
-.toggleKnob {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius-pill);
-  background: var(--color-paper);
-  transition: transform var(--motion-fast) var(--motion-ease);
-}
-
-.toggleOn .toggleKnob {
-  transform: translateX(18px);
-}
-
-/* Financial buckets */
-
-.bucketCard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  margin-bottom: var(--space-3);
-}
-
-.bucketMain {
-  background: var(--tint-blue);
-  border-color: transparent;
-}
-
-.bucketPrivate {
-  background: var(--tint-lavender);
-  border-color: transparent;
-}
-
-.bucketBody {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.bucketName {
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-medium);
-}
-
-.bucketHint {
-  font-size: var(--font-size-small);
-  color: var(--color-muted);
-}
-
-.bucketLockedBadge {
-  font-size: var(--font-size-small);
-  color: var(--color-muted);
-}
-
-/* Ready summary */
-
-.summaryList {
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  overflow: hidden;
-  margin-bottom: var(--space-6);
-}
-
-.summaryRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4);
-}
-
-.summaryRow + .summaryRow {
-  border-top: 1px solid var(--color-border);
-}
-
-.summaryLabel {
-  font-size: var(--font-size-small);
-  color: var(--color-muted);
-}
-
-.summaryValue {
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-medium);
-  text-align: right;
-}
-
 /* Footer actions */
 
 .footer {
-  position: sticky;
-  bottom: 0;
   display: flex;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
-  background: var(--color-paper);
-  border-top: 1px solid var(--color-border);
 }
 
-.footerSkip {
-  flex-shrink: 0;
+/* No plate behind the buttons. They follow the screen only when the next step can be taken. */
+.footer:has(.footerNext:not(:disabled)) {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
+/* Solid, so the page does not show through while it scrolls underneath. */
+.footer .footerBack {
+  background: var(--color-surface);
 }
 
 .footerNext {
@@ -331,3 +221,42 @@
   font-size: var(--font-size-small);
 }
 
+.serviceRemove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0;
+  flex-shrink: 0;
+  border: none;
+  background: none;
+  color: var(--color-muted);
+}
+
+.serviceRowMeta {
+  margin-left: auto;
+  text-align: right;
+}
+
+.finishLink {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.readyLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+}
