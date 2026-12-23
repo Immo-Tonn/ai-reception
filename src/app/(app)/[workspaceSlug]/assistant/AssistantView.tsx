@@ -158,9 +158,8 @@ export function AssistantView({
 
       {mode === "demo" && (
         <div className={styles.attentionRow}>
-          <span className={styles.attentionChip}>2 unconfirmed</span>
-          <span className={styles.attentionChip}>€420 overdue</span>
-          <span className={styles.attentionChip}>1 empty slot</span>
+          <span className={styles.attentionChip}>{messages.demoChipPending}</span>
+          <span className={styles.attentionChip}>{messages.demoChipFree}</span>
         </div>
       )}
 
@@ -182,7 +181,7 @@ export function AssistantView({
                   <div className={styles.actionCardHeader}>{messages.actionMoveAppointment}</div>
                   <div className={styles.actionCardBody}>
                     <div className={styles.actionCardTitle}>Anna Müller</div>
-                    <div className={styles.actionCardMeta}>Fri 25 Sep · 14:00 → 16:30</div>
+                    <div className={styles.actionCardMeta}>14:00 → 16:30</div>
                   </div>
                   <div className={styles.actionCardActions}>
                     <Button

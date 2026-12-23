@@ -1,5 +1,6 @@
 "use client";
 
+import { staffSentence } from "@/features/staff/label";
 import { useState } from "react";
 import { Button, Input, Sheet } from "@/components/ui";
 import type { Appointment } from "@/features/appointments/types";
@@ -7,7 +8,8 @@ import { findConflicts } from "@/features/appointments/conflicts";
 import { checkAvailability } from "@/features/workingHours/logic";
 import type { ServiceDefinition } from "@/features/services/types";
 import type { WorkingHoursProfile } from "@/features/workingHours/types";
-import type { Messages } from "@/lib/i18n";
+import type { Locale, Messages } from "@/lib/i18n";
+import { formatDate } from "@/lib/i18n/format";
 import styles from "./MoveAppointmentSheet.module.css";
 
 export function MoveAppointmentSheet({
@@ -17,6 +19,7 @@ export function MoveAppointmentSheet({
   allAppointments,
   services,
   workingHours,
+  locale,
   messages,
   conflictMessages,
   onConfirm,
@@ -27,6 +30,7 @@ export function MoveAppointmentSheet({
   allAppointments: Appointment[];
   services: ServiceDefinition[];
   workingHours: WorkingHoursProfile[];
+  locale: Locale;
   messages: Messages["move"];
   conflictMessages: Messages["conflict"];
   onConfirm: (date: string, time: string) => void;
@@ -60,7 +64,7 @@ export function MoveAppointmentSheet({
     allAppointments,
     services,
   );
-  const blocked = !availability.available || conflict.hasConflict;
+  const blocked = !date || !time || !availability.available || conflict.hasConflict;
 
   function handleClose() {
     setConfirming(false);
@@ -73,7 +77,7 @@ export function MoveAppointmentSheet({
         <div className={styles.form}>
           <div className={styles.currentSlot}>
             <div className={styles.currentSlotLabel}>{messages.currentSlot}</div>
-            {appointment.date} · {appointment.time}
+            {formatDate(new Date(appointment.date + "T00:00:00"), locale, { dateStyle: "medium" })} · {appointment.time}
           </div>
 
           <div className={styles.row2}>
@@ -94,11 +98,10 @@ export function MoveAppointmentSheet({
           {blocked && (
             <div className={styles.warningCard}>
               {conflict.staffConflict
-                ? conflictMessages.staffDescription
-                    .replace("{staff}", appointment.staff)
+                ? staffSentence(appointment.staff, conflictMessages.staffDescription, conflictMessages.staffDescriptionYou)
                     .replace("{client}", conflict.staffConflict.client)
                 : !availability.available
-                  ? conflictMessages.outsideHoursDescription.replace("{staff}", appointment.staff)
+                  ? staffSentence(appointment.staff, conflictMessages.outsideHoursDescription, conflictMessages.outsideHoursDescriptionYou)
                   : null}
             </div>
           )}
@@ -114,7 +117,7 @@ export function MoveAppointmentSheet({
               .replace("{client}", appointment.client)
               .replace("{fromTime}", appointment.time)
               .replace("{toTime}", time)
-              .replace("{toDate}", date)}
+              .replace("{toDate}", formatDate(new Date(date + "T00:00:00"), locale, { day: "numeric", month: "long" }))}
           </p>
           <div className={styles.confirmActions}>
             <Button variant="secondary" fullWidth onClick={() => setConfirming(false)}>

@@ -26,6 +26,7 @@ import { externalBusyForEngine } from "@/server/externalCalendar/engineInput";
 import { activeStatuses } from "@/features/appointments/statusMeta";
 import { checkInitialStatus, checkStatusTransition, HISTORY_STATUSES, wallNow, type DeleteBlocker, type WallNow, isHistoryCorrection } from "@/features/appointments/statusRules";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { queueBookingMails, type BookingMailType } from "@/server/notifications/bookingMail";
 import { getWorkspaceTimeZone } from "./finance.service";
 import { BusinessRuleError } from "./businessRuleError";
 import { applyVisibility, applyVisibilityToList, type VisibleAppointment } from "./masking";
@@ -209,6 +210,27 @@ async function assertStatusChange(session: Session, before: Appointment, to: App
   throw new BusinessRuleError(`Status change ${before.status} -> ${to} is not allowed (${verdict.reason}).`, "invalid_status_transition");
 }
 
+/**
+ * Tells the client by e-mail what the business just did. `before` is null for a new appointment.
+ * Read with the signed-in user's own client (RLS); past, private and address-less ones are skipped there.
+ */
+function mailClientAboutChange(session: Session, before: Appointment | null, after: Appointment | undefined): void {
+  if (!after || isDemoWorkspaceSlug(session.workspaceId)) return;
+  const moved = before !== null && (before.date !== after.date || before.time !== after.time);
+  let type: BookingMailType | null = null;
+  if (after.status === "confirmed" && before?.status !== "confirmed") {
+    // Undoing an arrival / completion mark is not news for the client.
+    if (!before || before.status === "pending" || before.status === "cancelled") type = "BOOKING_CONFIRMED";
+  } else if (after.status === "cancelled") {
+    if (before && activeStatuses.has(before.status)) type = "BOOKING_CANCELLED";
+  }
+  if (!type && moved && activeStatuses.has(after.status)) type = "BOOKING_RESCHEDULED";
+  if (!type) return;
+  queueBookingMails(createSupabaseServerClient, [
+    { type, audience: "client", appointmentId: after.id, ...(moved && before ? { previous: { date: before.date, time: before.time } } : {}) },
+  ]);
+}
+
 /** A database-level collision (two requests raced past the check above) is the same business rule. */
 async function writeOrConflict<T>(fn: () => Promise<T>): Promise<T> {
   try {
@@ -263,6 +285,7 @@ export async function createAppointment(
     source: "user",
   });
 
+  mailClientAboutChange(session, null, appointment);
   return appointment;
 }
 
@@ -325,6 +348,7 @@ export async function updateAppointment(
     source: "user",
   });
 
+  mailClientAboutChange(session, before, updated);
   return updated;
 }
 
@@ -355,6 +379,7 @@ export async function moveAppointment(
     source: "user",
   });
 
+  mailClientAboutChange(session, before, updated);
   return updated;
 }
 
@@ -379,6 +404,7 @@ export async function cancelAppointment(
     source: "user",
   });
 
+  mailClientAboutChange(session, before, updated);
   return updated;
 }
 

@@ -1,3 +1,4 @@
+import { customerStaffLabel } from "@/features/staff/customerLabel";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GOOGLE_CALENDAR_SECTION_ID } from "@/content/legal/googleCalendarPrivacy";
@@ -65,7 +66,7 @@ export default async function ConnectCalendarPage({
         ) : (
           <>
             <p className={styles.lead}>{m.intro.replace("{business}", link.workspaceName)}</p>
-            <p className={styles.notice}>{m.forPerson.replace("{name}", link.staffName)}</p>
+            <p className={styles.notice}>{m.forPerson.replace("{name}", customerStaffLabel(link.staffName, { neutralLabel: link.workspaceName }))}</p>
 
             <section className={styles.card} aria-labelledby="privacy-title">
               <h2 id="privacy-title" className={styles.cardTitle}>{ci.privacyTitle}</h2>

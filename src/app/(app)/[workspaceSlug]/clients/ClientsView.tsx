@@ -148,17 +148,6 @@ export function ClientsView({
         </div>
       )}
 
-      {view === "active" && (
-        <button
-          type="button"
-          className={styles.fab}
-          onClick={() => setSheetOpen(true)}
-          aria-label={messages.addClient}
-        >
-          <Icon name="plus" size={24} />
-        </button>
-      )}
-
       <AddClientSheet
         open={sheetOpen}
         onClose={() => setSheetOpen(false)}

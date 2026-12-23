@@ -1,5 +1,7 @@
 "use client";
 
+import { getStaffLabel } from "@/features/staff/label";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { useAppointments } from "@/features/appointments/useAppointments";
 import { useInvoices } from "@/features/finance/useInvoices";
@@ -22,6 +24,7 @@ export function AnalyticsView({
   locale: Locale;
   messages: Messages["analytics"];
 }) {
+  const { messages: { common } } = useI18n();
   const { items: appointments } = useAppointments(workspaceSlug);
   const financeOn = useFeatureEnabled("finance");
   const { items: invoices } = useInvoices(workspaceSlug, financeOn);
@@ -68,6 +71,7 @@ export function AnalyticsView({
       <div className={styles.filters}>
         <select suppressHydrationWarning
           className={styles.select}
+          aria-label={messages.periodLabel}
           value={periodDays}
           onChange={(event) => setPeriodDays(Number(event.target.value) as AnalyticsPeriod)}
         >
@@ -77,14 +81,14 @@ export function AnalyticsView({
         </select>
 
         {financeOn ? (
-          <select suppressHydrationWarning className={styles.select} value={bucket} onChange={(event) => setBucket(event.target.value as FinancialBucket | "all")}>
+          <select suppressHydrationWarning className={styles.select} aria-label={messages.bucketFilterLabel} value={bucket} onChange={(event) => setBucket(event.target.value as FinancialBucket | "all")}>
             <option value="all">{messages.bucketAll}</option>
             <option value="main">{messages.bucketMain}</option>
             <option value="private">{messages.bucketPrivate}</option>
           </select>
         ) : null}
 
-        <select suppressHydrationWarning className={styles.select} value={service} onChange={(event) => setService(event.target.value)}>
+        <select suppressHydrationWarning className={styles.select} aria-label={messages.serviceFilterLabel} value={service} onChange={(event) => setService(event.target.value)}>
           <option value="all">{messages.filterAllOption}</option>
           {demoServices.map((item) => (
             <option key={item.id} value={item.name}>
@@ -93,11 +97,11 @@ export function AnalyticsView({
           ))}
         </select>
 
-        <select suppressHydrationWarning className={styles.select} value={staff} onChange={(event) => setStaff(event.target.value)}>
+        <select suppressHydrationWarning className={styles.select} aria-label={messages.staffFilterLabel} value={staff} onChange={(event) => setStaff(event.target.value)}>
           <option value="all">{messages.filterAllOption}</option>
           {staffOptions.map((name) => (
             <option key={name} value={name}>
-              {name}
+              {getStaffLabel(name, common.you)}
             </option>
           ))}
         </select>
@@ -194,7 +198,7 @@ export function AnalyticsView({
             {result.staffUtilization.map((item) => (
               <div key={item.staff} className={styles.barRow}>
                 <div className={styles.barLabelRow}>
-                  <span>{item.staff}</span>
+                  <span>{getStaffLabel(item.staff, common.you)}</span>
                   <span>{formatMinutes(item.minutes, locale)}</span>
                 </div>
                 <div className={styles.barTrack}>

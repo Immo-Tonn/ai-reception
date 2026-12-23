@@ -8,6 +8,13 @@
   padding: var(--space-6) var(--space-4) var(--space-8);
 }
 
+/* Phones: the fixed tab bar (60px) must not cover the last button. */
+@media (max-width: 767px) {
+  .body {
+    padding-bottom: calc(60px + var(--space-6) + env(safe-area-inset-bottom));
+  }
+}
+
 .title {
   margin: 0 0 var(--space-2);
   font-size: var(--font-size-h2, 1.75rem);

@@ -9,7 +9,7 @@ export default async function TodayPage({
 }) {
   const { workspaceSlug } = await params;
   const locale = await getRequestLocale();
-  const { dashboard } = getMessages(locale);
+  const { dashboard, appointmentStatus } = getMessages(locale);
 
-  return <TodayView workspaceSlug={workspaceSlug} locale={locale} dashboard={dashboard} />;
+  return <TodayView workspaceSlug={workspaceSlug} locale={locale} dashboard={dashboard} statusMessages={appointmentStatus} />;
 }

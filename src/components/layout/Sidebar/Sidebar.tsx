@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui";
-import { getWorkspaceConfig } from "@/features/workspace/registry";
+import { getWorkspaceConfig, isDemoWorkspaceSlug } from "@/features/workspace/registry";
 import { useFeatureEnabled } from "@/features/workspace/FeatureFlags";
+import { unreadLabel, useInboxUnread } from "@/features/inbox/InboxUnread";
 import type { Locale, Messages } from "@/lib/i18n";
 import styles from "./Sidebar.module.css";
 
@@ -39,8 +40,10 @@ export function Sidebar({
   const pathname = usePathname();
   const base = `/${workspaceSlug}`;
   const workspace = getWorkspaceConfig(workspaceSlug);
+  const { count: unread } = useInboxUnread();
   const financeOn = useFeatureEnabled("finance");
   const analyticsOn = useFeatureEnabled("analytics");
+  const aiOn = useFeatureEnabled("ai") || isDemoWorkspaceSlug(workspaceSlug);
 
   function isActive(segment: string) {
     return pathname === `${base}/${segment}` || pathname?.startsWith(`${base}/${segment}/`);
@@ -53,7 +56,8 @@ export function Sidebar({
     (item) =>
       (item.key !== "work" || workspace.workEnabled !== false) &&
       (item.key !== "finance" || financeOn) &&
-      (item.key !== "analytics" || analyticsOn),
+      (item.key !== "analytics" || analyticsOn) &&
+      (item.key !== "assistant" || aiOn),
   );
 
   return (
@@ -63,7 +67,7 @@ export function Sidebar({
         {appName}
       </div>
 
-      <nav className={styles.nav}>
+      <nav className={styles.nav} aria-label={messages.mainMenu}>
         {visibleNav.map((item) => (
           <Link
             key={item.segment}
@@ -74,6 +78,14 @@ export function Sidebar({
               <Icon name={item.icon} size={18} />
             </span>
             {item.key === "work" ? (workspace.workLabel?.[locale] ?? messages.work) : messages[item.key]}
+            {item.key === "inbox" && unread > 0 && (
+              <>
+                <span className={styles.badge} aria-hidden="true">
+                  {unreadLabel(unread)}
+                </span>
+                <span className="visually-hidden">, {messages.unreadCount.replace("{count}", String(unread))}</span>
+              </>
+            )}
           </Link>
         ))}
       </nav>
@@ -89,6 +101,12 @@ export function Sidebar({
             <Icon name="settings" size={18} />
           </span>
           {messages.settings}
+        </Link>
+        <Link href="/help/business" className={styles.navItem}>
+          <span className={styles.navIcon}>
+            <Icon name="help" size={18} />
+          </span>
+          {messages.howToUse}
         </Link>
       </div>
     </aside>

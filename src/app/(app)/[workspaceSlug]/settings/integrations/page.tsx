@@ -42,6 +42,7 @@ export default async function IntegrationsPage({ params }: { params: Promise<{ w
       workspaceSlug={workspaceSlug}
       businessName={businessName}
       locale={locale}
+      youLabel={common.you}
       demo={demo}
       forbidden={forbidden}
       data={data}

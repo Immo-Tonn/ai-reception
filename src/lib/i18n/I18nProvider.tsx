@@ -1,25 +1,28 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { getMessages, type Locale, type Messages } from "./index";
+import type { ClientMessages } from "./clientMessages";
+import type { Locale } from "./locales";
 
 interface I18nContextValue {
   locale: Locale;
-  messages: Messages;
+  messages: ClientMessages;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({
   locale,
+  messages,
   children,
 }: {
   locale: Locale;
+  messages: ClientMessages;
   children: ReactNode;
 }) {
   const value = useMemo<I18nContextValue>(
-    () => ({ locale, messages: getMessages(locale) }),
-    [locale],
+    () => ({ locale, messages }),
+    [locale, messages],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

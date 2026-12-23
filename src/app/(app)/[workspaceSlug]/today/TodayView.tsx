@@ -3,13 +3,17 @@
 import Link from "next/link";
 import type { KeyboardEvent } from "react";
 import { Icon } from "@/components/ui";
+import type { AppointmentStatus } from "@/features/appointments/types";
 import { useAppointments } from "@/features/appointments/useAppointments";
 import { useInvoices } from "@/features/finance/useInvoices";
 import { useFeatureEnabled } from "@/features/workspace/FeatureFlags";
 import { calculateOutstanding } from "@/features/finance/calculations";
 import { isOpenInvoice } from "@/features/finance/status";
-import { useWorkspaceConfig, useWorkspaceToday } from "@/features/workspace/WorkspaceCatalog";
+import { isDemoWorkspaceSlug } from "@/features/workspace/registry";
+import { useWorkspaceConfig, useWorkspaceTimeZone, useWorkspaceToday } from "@/features/workspace/WorkspaceCatalog";
 import { resolveServiceLabel } from "@/features/services/label";
+import { useClientValue } from "@/lib/hooks/useClientValue";
+import { nowAsWallClock } from "@/lib/time/zonedTime";
 import type { Locale, Messages } from "@/lib/i18n";
 import { formatCurrency, formatDate, formatMinutes } from "@/lib/i18n/format";
 import styles from "./page.module.css";
@@ -34,6 +38,15 @@ function activateOnSpace(event: KeyboardEvent<HTMLAnchorElement>) {
   }
 }
 
+/** Yellow = still waits for the business; grey = nothing to do any more. */
+const STATUS_BADGE: Partial<Record<AppointmentStatus, string>> = {
+  confirmed: styles.badgeConfirmed,
+  checkedIn: styles.badgeConfirmed,
+  inProgress: styles.badgeConfirmed,
+  completed: styles.badgeConfirmed,
+  noShow: styles.badgePrivate,
+};
+
 interface AttentionItem {
   id: string;
   text: string;
@@ -47,17 +60,28 @@ export function TodayView({
   workspaceSlug,
   locale,
   dashboard,
+  statusMessages,
 }: {
   workspaceSlug: string;
   locale: Locale;
   dashboard: Messages["dashboard"];
+  statusMessages: Messages["appointmentStatus"];
 }) {
   const { items: appointments } = useAppointments(workspaceSlug);
   const financeOn = useFeatureEnabled("finance");
+  const aiOn = useFeatureEnabled("ai") || isDemoWorkspaceSlug(workspaceSlug);
   const { items: invoices } = useInvoices(workspaceSlug, financeOn);
   const workspaceServices = useWorkspaceConfig(workspaceSlug).services;
 
   const todayIso = useWorkspaceToday(workspaceSlug);
+  const timeZone = useWorkspaceTimeZone(workspaceSlug);
+  // Business wall clock; demo workspaces have no zone and use the visitor's own clock.
+  const hour = useClientValue(
+    () => (timeZone ? nowAsWallClock(new Date(), timeZone) : new Date()).getHours(),
+    timeZone ? nowAsWallClock(new Date(), timeZone).getHours() : 12,
+  );
+  const greeting =
+    hour >= 5 && hour < 12 ? dashboard.greeting : hour >= 12 && hour < 18 ? dashboard.greetingAfternoon : dashboard.greetingEvening;
 
   const todayAppointments = appointments
     .filter((a) => a.date === todayIso && a.status !== "cancelled")
@@ -66,26 +90,20 @@ export function TodayView({
   const revenueToday = todayAppointments
     .filter((a) => a.paid)
     .reduce((sum, a) => sum + a.price, 0);
-  const pendingToday = todayAppointments.filter((a) => a.status === "pending");
+  // Every request still waiting for an answer, not only today's; the nearest one first.
+  const pending = appointments
+    .filter((a) => a.status === "pending" && a.date >= todayIso)
+    .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
   const outstanding = calculateOutstanding(invoices);
   const firstUnpaidInvoice = invoices.find((i) => isOpenInvoice(i.status));
 
   const attentionItems: AttentionItem[] = [];
-  if (pendingToday.length > 0) {
-    // A single unconfirmed appointment deep-links straight to Calendar's
-    // Quick Actions for that exact appointment — client, service,
-    // date/time, status and the Confirm/Open client actions are all
-    // already there, so this opens on the specific record instead of a
-    // list the user has to search again. With more than one pending
-    // appointment there's no single target, so it falls back to the
-    // day's list.
-    const onlyPendingAppointment = pendingToday.length === 1 ? pendingToday[0] : undefined;
+  if (pending.length > 0) {
+    // Opens the nearest request with its Confirm / Cancel actions; once answered, the next one is here.
     attentionItems.push({
       id: "confirm",
-      text: dashboard.attentionConfirm.replace("{count}", String(pendingToday.length)),
-      href: onlyPendingAppointment
-        ? `/${workspaceSlug}/calendar?appointment=${onlyPendingAppointment.id}&date=${onlyPendingAppointment.date}`
-        : `/${workspaceSlug}/calendar`,
+      text: dashboard.attentionConfirm.replace("{count}", String(pending.length)),
+      href: `/${workspaceSlug}/calendar?appointment=${pending[0].id}&date=${pending[0].date}`,
     });
   }
   if (financeOn && firstUnpaidInvoice) {
@@ -104,30 +122,29 @@ export function TodayView({
     <main className={styles.page}>
       <header className={styles.header}>
         <p className={styles.eyebrow}>{formatDate(new Date(`${todayIso}T12:00:00`), locale, { dateStyle: "full" })}</p>
-        <h1 className={styles.greeting}>{dashboard.greeting}</h1>
+        <h1 className={styles.greeting}>{greeting}</h1>
         <p className={styles.subtitle}>{dashboard.subtitle}</p>
       </header>
 
-      {/* Neutral cards: colour is reserved for the one number that needs attention. */}
       <section className={`${styles.metrics} ${financeOn ? styles.metricsFour : styles.metricsTwo}`}>
-        <div className={styles.metricCard}>
+        <div className={`${styles.metricCard} ${styles.metricBlue}`}>
           <span className={styles.metricLabel}>{dashboard.cardToday}</span>
           <span className={styles.metricValue}>{todayAppointments.length}</span>
           <span className={styles.metricMeta}>{dashboard.cardBookings}</span>
         </div>
         {financeOn ? (
-          <div className={`${styles.metricCard} ${styles.metricWide}`}>
+          <div className={`${styles.metricCard} ${styles.metricMint} ${styles.metricWide}`}>
             <span className={styles.metricLabel}>{dashboard.cardRevenue}</span>
             <span className={styles.metricValue}>{formatCurrency(revenueToday, "EUR", locale)}</span>
           </div>
         ) : null}
-        <div className={styles.metricCard}>
+        <div className={`${styles.metricCard} ${styles.metricPeach}`}>
           <span className={styles.metricLabel}>{dashboard.cardRequests}</span>
-          <span className={`${styles.metricValue} ${pendingToday.length > 0 ? styles.metricValueAttention : ""}`}>{pendingToday.length}</span>
+          <span className={styles.metricValue}>{pending.length}</span>
           <span className={styles.metricMeta}>{dashboard.cardRequestsNew}</span>
         </div>
         {financeOn ? (
-          <div className={styles.metricCard}>
+          <div className={`${styles.metricCard} ${styles.metricLavender}`}>
             <span className={styles.metricLabel}>{dashboard.cardOutstanding}</span>
             <span className={styles.metricValue}>{formatCurrency(outstanding, "EUR", locale)}</span>
           </div>
@@ -171,7 +188,7 @@ export function TodayView({
               return (
                 <Link
                   key={item.id}
-                  href={`/${workspaceSlug}/calendar`}
+                  href={isPrivate ? `/${workspaceSlug}/calendar?date=${item.date}` : `/${workspaceSlug}/calendar?appointment=${item.id}&date=${item.date}`}
                   className={styles.scheduleRow}
                   onKeyDown={activateOnSpace}
                 >
@@ -200,9 +217,9 @@ export function TodayView({
                       </span>
                     ) : (
                       <span
-                        className={`${styles.badge} ${item.status === "confirmed" || item.status === "checkedIn" || item.status === "completed" ? styles.badgeConfirmed : styles.badgePending}`}
+                        className={`${styles.badge} ${STATUS_BADGE[item.status] ?? styles.badgePending}`}
                       >
-                        {item.status === "confirmed" ? dashboard.statusConfirmed : dashboard.statusPending}
+                        {statusMessages[item.status]}
                       </span>
                     )}
                   </div>
@@ -214,6 +231,7 @@ export function TodayView({
       </section>
 
       {/* Secondary: the day's schedule comes first. */}
+      {aiOn && (
       <Link
         href={`/${workspaceSlug}/assistant`}
         className={styles.assistantEntry}
@@ -228,6 +246,7 @@ export function TodayView({
         </span>
         <Icon name="chevronRight" size={18} />
       </Link>
+      )}
     </main>
   );
 }

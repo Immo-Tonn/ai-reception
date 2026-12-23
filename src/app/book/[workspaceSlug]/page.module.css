@@ -447,16 +447,12 @@
   margin-bottom: var(--space-3);
 }
 
-/* Footer nav */
+/* Footer nav: at the end of the form, so it never covers a field */
 .footer {
   display: flex;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--color-border);
-  background: var(--color-paper);
-  position: sticky;
-  bottom: 0;
 }
 
 /* Caps the buttons themselves to match `.contentDetails` so they don't

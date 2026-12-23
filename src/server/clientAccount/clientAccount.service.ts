@@ -206,6 +206,7 @@ export async function getRescheduleSlots(
   });
 }
 
+/** Returns the wall-clock time the booking had before (for the e-mails). */
 export async function rescheduleMyBooking(
   deps: ClientAccountDeps,
   userId: string,
@@ -213,7 +214,7 @@ export async function rescheduleMyBooking(
   date: string,
   time: string,
   staffId: string | null,
-): Promise<void> {
+): Promise<{ date: string; time: string }> {
   return guarded(async () => {
     requireUser(userId);
     if (!dateSchema.safeParse(date).success || !timeSchema.safeParse(time).success) throw new ClientAccountError("invalid_input");
@@ -233,6 +234,8 @@ export async function rescheduleMyBooking(
       p_resource_id: slot.resourceId,
     });
     if (error) mapMutationError(error);
+    const previous = instantToWall(ctx.own.startsAt, ctx.catalog.workspace.timezone);
+    return { date: previous.date, time: previous.time };
   });
 }
 

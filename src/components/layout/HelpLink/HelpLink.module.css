@@ -1,0 +1,83 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--color-ink);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mark {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+/* Fixed violet with a white question mark: readable on the light and the dark background. */
+.mark circle {
+  fill: #6a55d9;
+}
+
+.mark path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.text {
+  display: grid;
+  gap: 1px;
+}
+
+.hint {
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+
+.label {
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-decoration-color: #8f7dee;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.link:hover .mark {
+  transform: scale(1.08);
+}
+
+.link:hover .label {
+  text-decoration-color: currentColor;
+}
+
+.link:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 4px;
+}
+
+.large {
+  gap: var(--space-3);
+}
+
+.large .mark {
+  width: 40px;
+  height: 40px;
+}
+
+.large .label {
+  font-size: 1.1875rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    transition: none;
+  }
+}

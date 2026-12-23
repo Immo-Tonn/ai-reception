@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui";
-import { getWorkspaceConfig } from "@/features/workspace/registry";
+import { getWorkspaceConfig, isDemoWorkspaceSlug } from "@/features/workspace/registry";
 import { getMessages, type Messages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
 import { getFeatureFlags } from "@/lib/config/features";
@@ -30,7 +30,8 @@ export default async function MorePage({
     (item) =>
       (item.key !== "work" || workspace.workEnabled !== false) &&
       (item.key !== "finance" || features.finance) &&
-      (item.key !== "analytics" || features.analytics),
+      (item.key !== "analytics" || features.analytics) &&
+      (item.key !== "assistant" || features.ai || isDemoWorkspaceSlug(workspaceSlug)),
   );
 
   return (
@@ -52,6 +53,15 @@ export default async function MorePage({
             </span>
           </Link>
         ))}
+        <Link href="/help/business" className={styles.item}>
+          <span className={styles.itemIcon}>
+            <Icon name="help" size={18} />
+          </span>
+          <span className={styles.itemLabel}>{nav.howToUse}</span>
+          <span className={styles.itemChevron}>
+            <Icon name="chevronRight" size={18} />
+          </span>
+        </Link>
       </div>
     </main>
   );
