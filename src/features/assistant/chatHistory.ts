@@ -3,7 +3,8 @@ export const AI_MAX_HISTORY_MESSAGES = 10;
 
 export type HistoryEntry =
   | { kind: "text"; id: string; role: "user" | "assistant"; text: string; notice?: boolean }
-  | { kind: "action"; id: string; role: "assistant" };
+  | { kind: "action"; id: string; role: "assistant" }
+  | { kind: "card"; id: string };
 
 /**
  * The part of the thread sent with a request: no intro, no error notices, only

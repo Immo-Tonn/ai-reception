@@ -71,7 +71,7 @@ describe("prompt injection — tool results", () => {
     expect(clients).not.toContain(HOSTILE_NOTE);
     expect(appointments).not.toContain(HOSTILE_NOTE);
     const row = ((await createGetAppointmentsTool(session).execute({ from: "2026-12-03" })) as { appointments: Record<string, unknown>[] }).appointments[0];
-    expect(Object.keys(row).sort()).toEqual(["client", "date", "durationMinutes", "service", "staff", "status", "time"]); // no price / notes keys
+    expect(Object.keys(row).sort()).toEqual(["client", "date", "durationMinutes", "id", "service", "staff", "status", "time"]); // no price / notes keys
     expect(appointments).toContain(HOSTILE_SERVICE); // the service name is data and is shown as stored
   });
 
