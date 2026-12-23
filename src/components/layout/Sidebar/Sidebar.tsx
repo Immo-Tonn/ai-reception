@@ -102,6 +102,12 @@ export function Sidebar({
           </span>
           {messages.settings}
         </Link>
+        <Link href="/help/business" className={styles.navItem}>
+          <span className={styles.navIcon}>
+            <Icon name="help" size={18} />
+          </span>
+          {messages.howToUse}
+        </Link>
       </div>
     </aside>
   );

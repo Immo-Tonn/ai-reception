@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
+import { HelpLink } from "@/components/layout/HelpLink/HelpLink";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { BackLink } from "@/components/ui";
 import { isFeatureEnabled } from "@/lib/config/features";
 import { getSignedInHomeSlug } from "@/server/auth/signedInHome";
-import { helpTexts } from "@/content/help/texts";
 import styles from "../client/client.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function BusinessIntroPage() {
   const locale = await getRequestLocale();
-  const { business, home } = getMessages(locale);
+  const { business, home, nav } = getMessages(locale);
   const homeSlug = await getSignedInHomeSlug();
 
   return (
@@ -55,11 +55,9 @@ export default async function BusinessIntroPage() {
           </>
         )}
 
-        <p className={styles.promptRow}>
-          <Link href="/help/business" className={styles.promptLink}>
-            {helpTexts[locale].link}
-          </Link>
-        </p>
+        <div className={styles.helpRow}>
+          <HelpLink href="/help/business" label={nav.howToUse} />
+        </div>
 
         <p className={styles.promptRow}>
           {business.clientPrompt}{" "}

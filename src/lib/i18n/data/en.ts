@@ -27,6 +27,7 @@ export const en = {
     backToClientArea: "Client area",
   },
   home: {
+    helpHint: "New here?",
     eyebrow: "LiveTermin",
     title: "Everything for services and bookings, in one place",
     subtitle: "LiveTermin connects a business with the people who book its services.",
@@ -88,6 +89,7 @@ export const en = {
     clientLink: "Book now",
   },
   client: {
+    howToUse: "How it works",
     calendarSyncAnotherDevice: "Connect another device",
     calendarSyncConnectedShort: "✓ Your bookings appear in your calendar automatically",
     calendarSyncConnected: "Calendar connected — your bookings appear there by themselves.",
@@ -698,6 +700,7 @@ export const en = {
     },
   },
   nav: {
+    howToUse: "How it works",
     today: "Today",
     calendar: "Calendar",
     inbox: "Inbox",

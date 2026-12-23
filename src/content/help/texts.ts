@@ -2,11 +2,10 @@ import type { Locale } from "@/lib/i18n";
 import type { Audience, TopicId } from "./guides";
 
 type HelpTexts = {
-  /** Link to the guide, shown inside the app. */
-  link: string;
+  /** First screen: which guide to open. */
+  choose: { question: string } & Record<Audience, string>;
   linkHint: string;
   stepLabel: string;
-  back: string;
   other: Record<Audience, string>;
   pages: Record<Audience, { title: string; intro: string }>;
   topics: Record<TopicId, { title: string; steps: string[] }>;
@@ -15,10 +14,9 @@ type HelpTexts = {
 /** Names in {braces} are taken from the app's own dictionary (see `fillLabels`). */
 export const helpTexts: Record<Locale, HelpTexts> = {
   ru: {
-    link: "Как пользоваться",
+    choose: { question: "Выберите, кто вы", client: "Я клиент и хочу записаться", business: "У меня бизнес" },
     linkHint: "Пошаговые инструкции с картинками",
     stepLabel: "Шаг {n}",
-    back: "Назад",
     other: { business: "Вы клиент? Инструкция для клиентов", client: "У вас бизнес? Инструкция для бизнеса" },
     pages: {
       business: { title: "Как пользоваться: для бизнеса", intro: "Выберите, что хотите сделать. Стрелка на картинке показывает, куда нажать." },
@@ -110,10 +108,9 @@ export const helpTexts: Record<Locale, HelpTexts> = {
     },
   },
   uk: {
-    link: "Як користуватися",
+    choose: { question: "Оберіть, хто ви", client: "Я клієнт і хочу записатися", business: "У мене бізнес" },
     linkHint: "Покрокові інструкції з картинками",
     stepLabel: "Крок {n}",
-    back: "Назад",
     other: { business: "Ви клієнт? Інструкція для клієнтів", client: "У вас бізнес? Інструкція для бізнесу" },
     pages: {
       business: { title: "Як користуватися: для бізнесу", intro: "Оберіть, що хочете зробити. Стрілка на картинці показує, куди натиснути." },
@@ -205,10 +202,9 @@ export const helpTexts: Record<Locale, HelpTexts> = {
     },
   },
   de: {
-    link: "So funktioniert’s",
+    choose: { question: "Wählen Sie aus, was zu Ihnen passt", client: "Ich möchte einen Termin buchen", business: "Ich habe ein Unternehmen" },
     linkHint: "Anleitungen mit Bildern, Schritt für Schritt",
     stepLabel: "Schritt {n}",
-    back: "Zurück",
     other: { business: "Sie sind Kunde? Zur Anleitung für Kunden", client: "Sie haben ein Unternehmen? Zur Anleitung für Unternehmen" },
     pages: {
       business: { title: "So funktioniert’s: für Unternehmen", intro: "Wählen Sie aus, was Sie tun möchten. Der Pfeil im Bild zeigt, wohin Sie tippen." },
@@ -300,10 +296,9 @@ export const helpTexts: Record<Locale, HelpTexts> = {
     },
   },
   en: {
-    link: "How it works",
+    choose: { question: "Choose what fits you", client: "I am a client and want to book", business: "I run a business" },
     linkHint: "Step-by-step guides with pictures",
     stepLabel: "Step {n}",
-    back: "Back",
     other: { business: "Are you a client? See the guide for clients", client: "Do you run a business? See the guide for businesses" },
     pages: {
       business: { title: "How it works: for businesses", intro: "Choose what you want to do. The arrow in the picture shows where to tap." },

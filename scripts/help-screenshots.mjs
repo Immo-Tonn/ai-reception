@@ -168,6 +168,8 @@ try {
   await cap(c, "mine-2", c.locator("button[type=submit]"));
   await c.locator("input[name=email]").fill(`c${L}${Date.now()}@example.test`);
   await c.locator("button[type=submit]").click();
+  // Leaving earlier would interrupt the sign-up.
+  await c.waitForURL((u) => !u.pathname.endsWith("/signup"), { timeout: 30000 });
   await c.waitForTimeout(3000);
   await c.goto(B + "/client");
   await cap(c, "mine-3", lnk(c, "/client/bookings"));

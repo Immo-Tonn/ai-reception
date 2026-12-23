@@ -65,13 +65,13 @@ export default async function WorkspaceLayout({
       <BusyBar />
       <Sidebar workspaceSlug={workspaceSlug} locale={locale} messages={nav} appName={common.appName} />
       <div className={styles.content}>
-        <div className={styles.topBar}>
+        <header className={styles.topBar}>
           <WorkspaceSwitcher currentSlug={workspaceSlug} workspaces={myWorkspaces} />
           {/* Phones: language and theme live in Settings (one compact header row). */}
           <div className={styles.topBarPreferences}>
             <Preferences />
           </div>
-        </div>
+        </header>
         {children}
       </div>
       <BottomNav workspaceSlug={workspaceSlug} nav={nav} quickCreate={quickCreate} />

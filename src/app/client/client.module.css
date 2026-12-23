@@ -433,6 +433,12 @@
   margin-top: calc(var(--space-2) * -1);
 }
 
+.helpRow {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-5);
+}
+
 .promptRow {
   text-align: center;
   font-size: var(--font-size-small);

@@ -48,20 +48,21 @@ export default async function HelpPage({ params }: Props) {
   if (!isAudience(audience)) notFound();
   const locale = await getRequestLocale();
   const text = helpTexts[locale];
+  const messages = getMessages(locale);
   const homeSlug = audience === "business" ? await getSignedInHomeSlug() : null;
 
   return (
     <main className={styles.screen}>
       <MeshBackground fixed />
       <div className={styles.topBar}>
-        <BackLink href={homeSlug ? `/${homeSlug}/today` : `/${audience}`} label={text.back} />
+        <BackLink href={homeSlug ? `/${homeSlug}/today` : "/"} label={homeSlug ? messages.home.openWorkspace : messages.notFoundPage.home} />
         <Preferences />
       </div>
       <div className={styles.body}>
         <h1 className={styles.title}>{text.pages[audience].title}</h1>
         <p className={styles.intro}>{text.pages[audience].intro}</p>
 
-        {getGuide(audience, locale, getMessages(locale)).map((topic) => (
+        {getGuide(audience, locale, messages).map((topic) => (
           <details key={topic.id} id={topic.id} name="guide" className={styles.topic}>
             <summary className={styles.summary}>
               <h2 className={styles.topicTitle}>{topic.title}</h2>
@@ -86,6 +87,16 @@ export default async function HelpPage({ params }: Props) {
             </ol>
           </details>
         ))}
+
+        {/* The way on: into the app, or back to the first screen. */}
+        <div className={styles.exits}>
+          <Link href={homeSlug ? `/${homeSlug}/today` : `/${audience}`} className={styles.exitPrimary}>
+            {homeSlug ? messages.home.openWorkspace : audience === "business" ? messages.home.rowBusiness : messages.home.rowClient}
+          </Link>
+          <Link href="/" className={styles.exitSecondary}>
+            {messages.notFoundPage.home}
+          </Link>
+        </div>
 
         <p className={styles.other}>
           <Link href={audience === "business" ? "/help/client" : "/help/business"}>{text.other[audience]}</Link>

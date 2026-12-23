@@ -392,7 +392,7 @@ a.attentionItem:focus-visible .attentionAction {
   font-weight: var(--font-weight-semibold);
   flex-shrink: 0;
   background: var(--tint-blue);
-  color: var(--color-accent-blue);
+  color: color-mix(in srgb, var(--color-accent-blue) 85%, var(--color-ink));
 }
 
 .scheduleAvatarPrivate {

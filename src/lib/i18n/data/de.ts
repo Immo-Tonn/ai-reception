@@ -13,6 +13,7 @@ export const de: Messages = {
     backToClientArea: "Kundenbereich",
   },
   home: {
+    helpHint: "Zum ersten Mal hier?",
     eyebrow: "LiveTermin",
     title: "Alles für Dienstleistungen und Termine an einem Ort",
     subtitle: "LiveTermin verbindet ein Unternehmen mit den Menschen, die seine Leistungen buchen.",
@@ -74,6 +75,7 @@ export const de: Messages = {
     clientLink: "Jetzt buchen",
   },
   client: {
+    howToUse: "So funktioniert’s",
     calendarSyncAnotherDevice: "Weiteres Gerät verbinden",
     calendarSyncConnectedShort: "✓ Ihre Termine erscheinen automatisch in Ihrem Kalender",
     calendarSyncConnected: "Kalender verbunden — Ihre Termine erscheinen dort von selbst.",
@@ -684,6 +686,7 @@ export const de: Messages = {
     },
   },
   nav: {
+    howToUse: "So funktioniert’s",
     today: "Heute",
     calendar: "Kalender",
     inbox: "Posteingang",

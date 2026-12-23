@@ -120,7 +120,7 @@ export default async function SettingsPage({
 
         {(
           [
-            ["/help/business", helpTexts[locale].link, helpTexts[locale].linkHint],
+            ["/help/business", getMessages(locale).nav.howToUse, helpTexts[locale].linkHint],
             ["/impressum", legal.impressumLabel, legal.settingsImpressumDescription],
             ["/datenschutz", legal.datenschutzLabel, legal.settingsDatenschutzDescription],
           ] as const

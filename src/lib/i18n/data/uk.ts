@@ -13,6 +13,7 @@ export const uk: Messages = {
     backToClientArea: "Клієнтська зона",
   },
   home: {
+    helpHint: "Уперше тут?",
     eyebrow: "LiveTermin",
     title: "Усе для послуг і записів в одному місці",
     subtitle: "LiveTermin з'єднує бізнес і людей, які записуються на послуги.",
@@ -74,6 +75,7 @@ export const uk: Messages = {
     clientLink: "Записатися",
   },
   client: {
+    howToUse: "Як користуватися",
     calendarSyncAnotherDevice: "Підключити ще пристрій",
     calendarSyncConnectedShort: "✓ Записи самі з’являються у вашому календарі",
     calendarSyncConnected: "Календар підключено — записи з’являються в ньому самі.",
@@ -684,6 +686,7 @@ export const uk: Messages = {
     },
   },
   nav: {
+    howToUse: "Як користуватися",
     today: "Сьогодні",
     calendar: "Календар",
     inbox: "Вхідні",

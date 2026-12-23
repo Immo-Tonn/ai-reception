@@ -225,6 +225,10 @@
     transform var(--motion-fast) var(--motion-ease);
 }
 
+.help {
+  margin-top: var(--space-8);
+}
+
 .tertiaryLink {
   display: inline-block;
   margin-top: var(--space-6);
