@@ -9,7 +9,6 @@ import { isDemoWorkspaceSlug } from "@/features/workspace/registry";
 import { signOutAction } from "@/server/actions/auth.actions";
 import { getPublicBaseUrl } from "@/lib/config/publicBaseUrl";
 import { buildBookingDistribution } from "@/features/distribution/urls";
-import { getStripeConfig } from "@/server/billing/stripe";
 import { OnlineBookingSection } from "./OnlineBookingSection";
 import { helpTexts } from "@/content/help/texts";
 import styles from "./page.module.css";
@@ -69,8 +68,7 @@ export default async function SettingsPage({
             ["booking", settings.booking],
             ["integrations", settings.integrations],
             ["retention", settings.retention],
-            // Nothing to choose or pay while payments are not configured.
-            ...(getStripeConfig() ? [["billing", settings.billing] as const] : []),
+            ["billing", settings.billing],
           ] as const
         ).map(([path, entry]) => (
           <Link key={path} href={`/${workspaceSlug}/settings/${path}`} className={styles.row}>
