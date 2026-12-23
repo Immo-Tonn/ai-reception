@@ -55,13 +55,14 @@ export async function startCheckoutAction(workspaceSlug: string, planId: string)
     // Already subscribed (e.g. a stale tab): show the current plan instead of charging twice.
     target = (await getCurrentSubscription(config, workspaceId))
       ? page
-      : await createCheckoutUrl(config, {
+      : ((await createCheckoutUrl(config, {
           planId,
           workspaceId,
           customerId: await getWorkspaceCustomerId(config, workspaceId),
-          successUrl: `${pageUrl}?status=success`,
+          // Stripe fills in the id of the payment page, so the result can be shown at once.
+          successUrl: `${pageUrl}?status=success&session_id={CHECKOUT_SESSION_ID}`,
           cancelUrl: `${pageUrl}?status=canceled`,
-        });
+        })) ?? page);
   } catch (error) {
     logFailure(error);
   }

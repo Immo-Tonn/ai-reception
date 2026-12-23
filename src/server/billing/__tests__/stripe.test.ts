@@ -7,6 +7,7 @@ import {
   billingErrorCode,
   createCheckoutUrl,
   createPortalUrl,
+  fetchCheckoutResult,
   fetchSubscription,
   findOrCreateCustomer,
   findWorkspaceSubscription,
@@ -72,13 +73,25 @@ const checkout = (planId: "start" | "business" | "pro", over: { successUrl?: str
 });
 const keyOf = (fetchImpl: { mock: { calls: [string, RequestInit?][] } }, call = 0) => (fetchImpl.mock.calls[call][1]?.headers as Record<string, string>)["Idempotency-Key"];
 
+/** Stripe as `createCheckoutUrl` sees it: earlier payment pages, subscriptions, and a new page on creation. */
+const stripeWith = (sessions: object[] = [], subscriptions: string[] = []) =>
+  vi.fn<FetchImpl>(async (url, init) => {
+    if (init?.method === "POST") return json(url.endsWith("/expire") ? { id: "cs" } : { url: "https://checkout.stripe.com/c/new" });
+    return json({ data: url.includes("/subscriptions") ? subscriptions.map((status) => sub(status)) : sessions });
+  });
+const openPage = (price: string, over: object = {}) => ({ id: `cs_${price}`, status: "open", url: `https://checkout.stripe.com/c/${price}`, success_url: "https://a/ok", metadata: { price_id: price }, ...over });
+const posts = (fetchImpl: ReturnType<typeof stripeWith>) => fetchImpl.mock.calls.flatMap(([url, init], call) => (init?.method === "POST" ? [{ path: new URL(url).pathname, call }] : []));
+const createKey = async (fetchImpl: ReturnType<typeof stripeWith>, plan: "start" | "pro", at: number) => {
+  await createCheckoutUrl(config, checkout(plan), fetchImpl, at);
+  return keyOf(fetchImpl, posts(fetchImpl).at(-1)!.call);
+};
+
 describe("createCheckoutUrl", () => {
   it("creates a subscription session for the plan's price, tagged with the workspace", async () => {
-    const fetchImpl = vi.fn<FetchImpl>(async () => json({ url: "https://checkout.stripe.com/c/1" }));
-    const url = await createCheckoutUrl(config, checkout("pro"), fetchImpl);
-    expect(url).toBe("https://checkout.stripe.com/c/1");
-    expect(fetchImpl.mock.calls[0][1]?.method).toBe("POST");
-    const body = new URLSearchParams(fetchImpl.mock.calls[0][1]?.body as string);
+    const fetchImpl = stripeWith();
+    await expect(createCheckoutUrl(config, checkout("pro"), fetchImpl)).resolves.toBe("https://checkout.stripe.com/c/new");
+    expect(posts(fetchImpl).map(({ path }) => path)).toEqual(["/v1/checkout/sessions"]);
+    const body = new URLSearchParams(fetchImpl.mock.calls[posts(fetchImpl)[0].call][1]?.body as string);
     expect(body.get("mode")).toBe("subscription");
     expect(body.get("line_items[0][price]")).toBe("price_p");
     expect(body.get("subscription_data[metadata][workspace_id]")).toBe("w1");
@@ -94,23 +107,42 @@ describe("createCheckoutUrl", () => {
     expect(error.message).not.toContain("test-key");
   });
 
-  it("gives a repeated click the same idempotency key, so Stripe returns the same page", async () => {
-    const fetchImpl = vi.fn<FetchImpl>(async () => json({ url: "u" }));
-    const at = 1_800_000_000_000;
-    await createCheckoutUrl(config, checkout("pro"), fetchImpl, at);
-    await createCheckoutUrl(config, checkout("pro"), fetchImpl, at + 60_000);
-    expect(keyOf(fetchImpl, 0)).toMatch(/^checkout-w1-[0-9a-f]{32}$/);
-    expect(keyOf(fetchImpl, 1)).toBe(keyOf(fetchImpl, 0));
+  it("reuses the open page of the same plan", async () => {
+    const fetchImpl = stripeWith([openPage("price_p")]);
+    await expect(createCheckoutUrl(config, checkout("pro"), fetchImpl)).resolves.toBe("https://checkout.stripe.com/c/price_p");
+    expect(posts(fetchImpl)).toEqual([]);
   });
 
-  it("uses a new key for another plan, other parameters, or once the window has passed", async () => {
-    const fetchImpl = vi.fn<FetchImpl>(async () => json({ url: "u" }));
+  it("closes the open page of another plan, so only one can be paid", async () => {
+    const fetchImpl = stripeWith([openPage("price_s"), openPage("price_b", { status: "expired" })]);
+    await expect(createCheckoutUrl(config, checkout("pro"), fetchImpl)).resolves.toBe("https://checkout.stripe.com/c/new");
+    expect(posts(fetchImpl).map(({ path }) => path)).toEqual(["/v1/checkout/sessions/cs_price_s/expire", "/v1/checkout/sessions"]);
+  });
+
+  it("opens no second page when the other one cannot be closed (it is being paid)", async () => {
+    const usual = stripeWith([openPage("price_s")]);
+    const fetchImpl = vi.fn<FetchImpl>(async (url, init) => (url.endsWith("/expire") ? json({ error: { type: "invalid_request_error" } }, 400) : usual(url, init)));
+    await expect(createCheckoutUrl(config, checkout("pro"), fetchImpl)).rejects.toBeInstanceOf(StripeRequestError);
+    expect(posts(fetchImpl).map(({ path }) => path)).toEqual(["/v1/checkout/sessions/cs_price_s/expire"]);
+  });
+
+  it.each(["active", "trialing", "past_due", "unpaid"])("sells nothing while a subscription is %s", async (status) => {
+    const fetchImpl = stripeWith([], [status]);
+    await expect(createCheckoutUrl(config, checkout("pro"), fetchImpl)).resolves.toBeNull();
+    expect(posts(fetchImpl)).toEqual([]);
+  });
+
+  it("sells the same plan again once the subscription has ended", async () => {
+    const paid = openPage("price_p", { status: "complete", url: null });
+    await expect(createCheckoutUrl(config, checkout("pro"), stripeWith([paid], ["canceled"]))).resolves.toBe("https://checkout.stripe.com/c/new");
+  });
+
+  it("gives simultaneous clicks one key, whatever the plan, and a new one after each page", async () => {
     const at = 1_800_000_000_000;
-    await createCheckoutUrl(config, checkout("pro"), fetchImpl, at);
-    await createCheckoutUrl(config, checkout("start"), fetchImpl, at);
-    await createCheckoutUrl(config, checkout("pro", { successUrl: "https://b/ok" }), fetchImpl, at);
-    await createCheckoutUrl(config, checkout("pro"), fetchImpl, at + 2 * 60 * 60 * 1000);
-    expect(new Set([0, 1, 2, 3].map((call) => keyOf(fetchImpl, call))).size).toBe(4);
+    const first = await createKey(stripeWith(), "pro", at);
+    expect(await createKey(stripeWith(), "start", at + 1000)).toBe(first);
+    expect(await createKey(stripeWith([openPage("price_p", { status: "complete" })]), "pro", at)).not.toBe(first);
+    expect(await createKey(stripeWith(), "pro", at + 60_000)).not.toBe(first);
   });
 
   it("reports a network failure as an error", async () => {
@@ -118,6 +150,32 @@ describe("createCheckoutUrl", () => {
       throw new TypeError("fetch failed");
     };
     await expect(createCheckoutUrl(config, checkout("start"), offline)).rejects.toBeInstanceOf(StripeRequestError);
+  });
+});
+
+describe("fetchCheckoutResult", () => {
+  const paid = { status: "complete", client_reference_id: "w1", subscription: "sub_1" };
+  const stripe = (session: object, status = "active") => vi.fn<FetchImpl>(async (url) => json(url.includes("/checkout/") ? session : sub(status)));
+
+  it("returns the subscription just paid for", async () => {
+    await expect(fetchCheckoutResult(config, "cs_test_1", "w1", stripe(paid))).resolves.toMatchObject({ subscriptionId: "sub_1", planId: "business" });
+  });
+
+  it("says when the payment is still being processed", async () => {
+    await expect(fetchCheckoutResult(config, "cs_test_1", "w1", stripe(paid, "incomplete"))).resolves.toBe("pending");
+    await expect(fetchCheckoutResult(config, "cs_test_1", "w1", stripe({ ...paid, subscription: null }))).resolves.toBe("pending");
+  });
+
+  it("ignores another workspace's page, an unpaid one and an ended subscription", async () => {
+    await expect(fetchCheckoutResult(config, "cs_test_1", "w2", stripe(paid))).resolves.toBeNull();
+    await expect(fetchCheckoutResult(config, "cs_test_1", "w1", stripe({ ...paid, status: "open" }))).resolves.toBeNull();
+    await expect(fetchCheckoutResult(config, "cs_test_1", "w1", stripe(paid, "canceled"))).resolves.toBeNull();
+  });
+
+  it("never sends a malformed id to Stripe", async () => {
+    const fetchImpl = stripe(paid);
+    for (const id of ["", "sub_1", "cs_1/../../customers", "cs_1?x=1"]) await expect(fetchCheckoutResult(config, id, "w1", fetchImpl)).resolves.toBeNull();
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
 

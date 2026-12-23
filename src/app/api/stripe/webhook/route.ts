@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { billingErrorCode, getStripeConfig, parseSignedEvent } from "@/server/billing/stripe";
+import { sendBillingMail } from "@/server/billing/billingMail";
 import { defaultBillingClient, syncSubscriptionFromEvent } from "@/server/billing/subscriptions";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,9 @@ export async function POST(request: NextRequest) {
   if (!event) return reply({ received: false }, 400);
 
   try {
-    await syncSubscriptionFromEvent(event, config, defaultBillingClient());
+    const db = defaultBillingClient();
+    await syncSubscriptionFromEvent(event, config, db);
+    await sendBillingMail(event, config, db);
     return reply({ received: true }, 200);
   } catch (error) {
     console.error("[billing] webhook:", billingErrorCode(error));
