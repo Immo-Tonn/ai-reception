@@ -24,6 +24,7 @@ import { authAttemptAllowed } from "@/server/auth/authRateLimit";
 import { headers } from "next/headers";
 import { deriveServerSecret } from "@/lib/supabase/admin";
 import { getPublicBaseUrl } from "@/lib/config/publicBaseUrl";
+import { queueBookingMails } from "@/server/notifications/bookingMail";
 import { bumpFeedVersion, createFeedToken, getFeedState } from "@/server/clientAccount/calendarFeed";
 
 export interface ClientAuthState {
@@ -149,6 +150,10 @@ export async function cancelMyBookingAction(appointmentId: string): Promise<Clie
   return withUser(async (userId) => {
     const deps = getPublicBookingDeps();
     await cancelMyBooking(deps, userId, appointmentId);
+    queueBookingMails(() => deps.admin, [
+      { type: "BOOKING_CANCELLED", audience: "client", appointmentId },
+      { type: "BOOKING_CANCELLED", audience: "business", appointmentId },
+    ]);
     return listMyBookings(deps, userId);
   });
 }
@@ -166,7 +171,11 @@ export async function rescheduleMyBookingAction(
 ): Promise<ClientActionResult<MyBooking[]>> {
   return withUser(async (userId) => {
     const deps = getPublicBookingDeps();
-    await rescheduleMyBooking(deps, userId, appointmentId, date, time, staffId);
+    const previous = await rescheduleMyBooking(deps, userId, appointmentId, date, time, staffId);
+    queueBookingMails(() => deps.admin, [
+      { type: "BOOKING_RESCHEDULED", audience: "client", appointmentId, previous },
+      { type: "BOOKING_RESCHEDULED", audience: "business", appointmentId, previous },
+    ]);
     return listMyBookings(deps, userId);
   });
 }

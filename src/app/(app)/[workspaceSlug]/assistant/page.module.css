@@ -21,7 +21,7 @@
   gap: var(--space-2);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-medium);
-  color: var(--color-accent-lavender);
+  color: color-mix(in srgb, var(--color-accent-lavender) 75%, var(--color-ink));
   margin-bottom: var(--space-2);
 }
 
@@ -70,6 +70,8 @@
 }
 
 .attentionChip {
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
   height: 36px;
   padding: 0 var(--space-4);
@@ -161,7 +163,7 @@
   padding: var(--space-3) var(--space-4) var(--space-2);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-medium);
-  color: var(--color-accent-lavender);
+  color: color-mix(in srgb, var(--color-accent-lavender) 75%, var(--color-ink));
 }
 
 .actionCardBody {
@@ -187,15 +189,22 @@
   background: var(--color-surface);
 }
 
-/* Composer */
+/* Composer: always in view, above the phone's bottom menu (60px + safe area, see BottomNav). */
 .composer {
+  position: sticky;
+  bottom: calc(60px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-border);
-  background: var(--color-paper);
+  background: var(--color-surface);
+}
+
+@media (min-width: 900px) {
+  .composer {
+    bottom: 0;
+  }
 }
 
 .composerInput {

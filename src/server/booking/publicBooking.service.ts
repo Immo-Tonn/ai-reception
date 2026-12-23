@@ -119,7 +119,8 @@ export const publicBookingRequestSchema = z.object({
   client: z.object({
     name: z.string().trim().min(1).max(120),
     email: z.string().trim().toLowerCase().email().max(254),
-    phone: z.string().trim().min(5).max(40).regex(/^[0-9+()\-.\s]+$/),
+    /** Optional: the e-mail address is the required contact. */
+    phone: z.string().trim().max(40).regex(/^([0-9+()\-.\s]{5,})?$/).default(""),
     notes: z.string().trim().max(1000).default(""),
   }),
 });
@@ -419,7 +420,10 @@ export async function createPublicBooking(deps: PublicBookingDeps, ctx: { ip: st
   await enforce(deps, [
     { scope: "public_booking_ip", limit: 10, windowSeconds: 3600, subject: ctx.ip },
     { scope: "public_booking_email", limit: 5, windowSeconds: 3600, subject: `${slug}:${client.email}` },
-    { scope: "public_booking_phone", limit: 5, windowSeconds: 3600, subject: `${slug}:${client.phone.replace(/[^\d+]/g, "")}` },
+    // Without a phone there is no phone to limit by (all guests would share one counter).
+    ...(client.phone
+      ? [{ scope: "public_booking_phone", limit: 5, windowSeconds: 3600, subject: `${slug}:${client.phone.replace(/[^\d+]/g, "")}` }]
+      : []),
   ]);
 
   const catalog = await loadPublicCatalog(deps, slug);

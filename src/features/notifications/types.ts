@@ -1,13 +1,15 @@
 import type { Locale } from "@/lib/i18n";
 
 /**
- * Channels the architecture is prepared for. Only the Console/Mock
- * adapter exists today — no real EMAIL/SMS/PUSH provider is connected,
- * and IN_APP has no adapter yet (§ foundation only).
+ * Channels the architecture is prepared for. Real e-mail goes through
+ * `src/server/notifications` (Resend); demo workspaces use the Console/Mock
+ * adapter. SMS / PUSH / IN_APP have no real adapter yet.
  */
 export type NotificationChannel = "EMAIL" | "SMS" | "PUSH" | "IN_APP";
 
 export type NotificationEventType =
+  /** Booked online, the business still has to confirm. */
+  | "BOOKING_REQUESTED"
   | "BOOKING_CONFIRMED"
   | "BOOKING_RESCHEDULED"
   | "BOOKING_CANCELLED"
@@ -35,12 +37,33 @@ export interface BookingNotificationPayload {
   time: string;
   staffName: string;
   appointmentId: string;
+  /** Before a reschedule. */
+  previous?: { date: string; time: string };
+  /** The business still has to confirm this appointment. */
+  awaitingConfirmation?: boolean;
+  /** First appointment of a recurring series (only this one is announced). */
+  recurring?: boolean;
+  /** How the client reaches the business (its public profile). */
+  businessAddress?: string;
+  businessPhone?: string;
+  businessEmail?: string;
+  /** Button target: the calendar entry (business) or the booking page (client). */
+  actionUrl?: string;
+  /** Public address of the app, for the legal links in the footer. */
+  baseUrl?: string;
 }
+
+export type NotificationAudience = "client" | "business";
 
 export interface NotificationEvent {
   type: NotificationEventType;
   payload: BookingNotificationPayload;
   locale: Locale;
+  /** Who reads it. Default "client". */
+  audience?: NotificationAudience;
+  /** E-mail recipient when it is not the client (the business owner). */
+  to?: string;
+  replyTo?: string;
 }
 
 /** Per-person channel preferences — foundation, no Settings UI yet. */
@@ -61,6 +84,7 @@ export interface RenderedNotification {
   text: string;
   /** Optional HTML body (email only). */
   html?: string;
+  replyTo?: string;
 }
 
 export interface NotificationSendResult {

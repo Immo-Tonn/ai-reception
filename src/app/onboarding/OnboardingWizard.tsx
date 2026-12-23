@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { CopyField } from "@/app/(app)/[workspaceSlug]/settings/CopyField";
 import { Button, Icon, Input } from "@/components/ui";
-import type { Messages } from "@/lib/i18n";
+import { WorkBackground } from "@/components/layout/MeshBackground/MeshBackground";
+import { formatCurrency, formatMinutes } from "@/lib/i18n/format";
+import type { Locale, Messages } from "@/lib/i18n";
 import { completeOnboardingAction } from "@/server/actions/onboarding.actions";
 import styles from "./page.module.css";
 
@@ -34,22 +37,16 @@ const industries: IndustryKey[] = [
   "industryOther",
 ];
 
-type ModeKey = "modeAppointments" | "modeJobs" | "modeProjects";
-type ModeHintKey = "modeAppointmentsHint" | "modeJobsHint" | "modeProjectsHint";
-
-const modes: { key: ModeKey; hint: ModeHintKey }[] = [
-  { key: "modeAppointments", hint: "modeAppointmentsHint" },
-  { key: "modeJobs", hint: "modeJobsHint" },
-  { key: "modeProjects", hint: "modeProjectsHint" },
-];
-
 interface Service {
   name: string;
   duration: string;
   price: string;
 }
 
-const TOTAL_STEPS = 6;
+const TOTAL_STEPS = 4;
+/** Everything is saved when this step is left; there is no way back after that. */
+const HOURS_STEP = 2;
+const READY_STEP = 3;
 
 /** `workspaces.industry` is free text, not the 4-preset demo `IndustryKey`
  * vocabulary — these are just stable slugs for what was picked. */
@@ -66,81 +63,59 @@ const industrySlugs: Record<IndustryKey, string> = {
   industryOther: "other",
 };
 
-const bookingModes: Record<ModeKey, "appointments" | "jobs" | "projects"> = {
-  modeAppointments: "appointments",
-  modeJobs: "jobs",
-  modeProjects: "projects",
-};
+/** "25,50" and "25.50" are the same price. */
+const parsePrice = (value: string) => Number(value.trim().replace(",", ".")) || 0;
+const parseMinutes = (value: string) => Math.round(Number(value.trim().replace(",", "."))) || 30;
 
 /**
- * With a `workspaceSlug` (the real flow right after sign-up) the answers are
- * saved on the server and the owner lands in their workspace. Without one
- * (the legacy `/onboarding` preview) nothing is saved and it ends in the demo.
+ * Four short steps right after sign-up: line of business, services, working hours (information only,
+ * the workspace already has them), and the finished booking link.
  */
 export function OnboardingWizard({
   messages,
+  copyLabels,
+  locale,
   workspaceSlug,
+  bookingUrl,
 }: {
   messages: Messages_;
-  workspaceSlug?: string;
+  copyLabels: { copy: string; copied: string; copyFailed: string };
+  locale: Locale;
+  workspaceSlug: string;
+  /** Public booking page of this business; null when the app has no public address. */
+  bookingUrl: string | null;
 }) {
-  const router = useRouter();
   const [step, setStep] = useState(0);
   const [industry, setIndustry] = useState<IndustryKey | null>(null);
-  const [mode, setMode] = useState<ModeKey | null>(null);
   const [services, setServices] = useState<Service[]>([]);
   const [draft, setDraft] = useState<Service>({ name: "", duration: "", price: "" });
-  const [defaultHours, setDefaultHours] = useState(true);
-  const [includePrivateBucket, setIncludePrivateBucket] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [isSaving, startSaving] = useTransition();
 
   const progress = ((step + 1) / TOTAL_STEPS) * 100;
 
   function goBack() {
-    if (step === 0) {
-      if (!workspaceSlug) router.push("/signup");
-      return;
-    }
     setSaveError(false);
-    setStep((value) => value - 1);
+    setStep((value) => Math.max(0, value - 1));
   }
 
-  function finish() {
-    if (!workspaceSlug || !industry || !mode) {
-      // No real workspace to finish for: back to sign-up, never into a demo workspace.
-      router.push("/signup");
-      return;
-    }
+  function save() {
+    if (!industry) return;
     setSaveError(false);
     startSaving(async () => {
       const result = await completeOnboardingAction(workspaceSlug, {
         industry: industrySlugs[industry],
-        bookingMode: bookingModes[mode],
-        services: services
-          .filter((service) => service.name.trim().length > 0)
-          .map((service) => ({
-            name: service.name.trim(),
-            durationMinutes: Number(service.duration) || 30,
-            price: Number(service.price) || 0,
-          })),
-        useDefaultHours: defaultHours,
+        bookingMode: "appointments",
+        services: services.map((service) => ({
+          name: service.name.trim(),
+          durationMinutes: parseMinutes(service.duration),
+          price: parsePrice(service.price),
+        })),
+        useDefaultHours: true,
       });
-      if (!result.ok) {
-        setSaveError(true);
-        return;
-      }
-      router.push(`/${workspaceSlug}/today`);
+      if (result.ok) setStep(READY_STEP);
+      else setSaveError(true);
     });
-  }
-
-  function goNext() {
-    if (step === TOTAL_STEPS - 1) {
-      finish();
-      return;
-    }
-    setSaveError(false);
-    setStep((value) => value + 1);
   }
 
   function addService() {
@@ -149,18 +124,26 @@ export function OnboardingWizard({
     setDraft({ name: "", duration: "", price: "" });
   }
 
-  const canContinue =
-    (step === 0 && industry !== null) || (step === 1 && mode !== null) || step >= 2;
+  function goNext() {
+    addService(); // a typed service counts even without pressing "add"
+    if (step === HOURS_STEP) return save();
+    setSaveError(false);
+    setStep((value) => value + 1);
+  }
+
+  const canContinue = step > 0 || industry !== null;
 
   return (
     <div className={styles.screen}>
+      <WorkBackground />
       <header className={styles.header}>
         <button
           type="button"
           className={styles.backButton}
           onClick={goBack}
           aria-label={messages.back}
-          disabled={isSaving || (step === 0 && Boolean(workspaceSlug))}
+          disabled={isSaving}
+          style={step === 0 || step === READY_STEP ? { visibility: "hidden" } : undefined}
         >
           <Icon name="arrowLeft" size={18} strokeWidth={1.8} />
         </button>
@@ -190,6 +173,7 @@ export function OnboardingWizard({
                   key={key}
                   type="button"
                   className={`${styles.optionCard} ${industry === key ? styles.optionCardSelected : ""}`}
+                  aria-pressed={industry === key}
                   onClick={() => setIndustry(key)}
                 >
                   <span className={styles.optionTitle}>{messages[key]}</span>
@@ -201,26 +185,6 @@ export function OnboardingWizard({
 
         {step === 1 && (
           <>
-            <h1 className={styles.stepTitle}>{messages.modeTitle}</h1>
-            <p className={styles.stepSubtitle}>{messages.modeSubtitle}</p>
-            <div className={styles.optionList}>
-              {modes.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={`${styles.optionCard} ${mode === item.key ? styles.optionCardSelected : ""}`}
-                  onClick={() => setMode(item.key)}
-                >
-                  <span className={styles.optionTitle}>{messages[item.key]}</span>
-                  <span className={styles.optionHint}>{messages[item.hint]}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-
-        {step === 2 && (
-          <>
             <h1 className={styles.stepTitle}>{messages.servicesTitle}</h1>
             <p className={styles.stepSubtitle}>{messages.servicesSubtitle}</p>
 
@@ -230,10 +194,16 @@ export function OnboardingWizard({
                   <div key={`${service.name}-${index}`} className={styles.serviceRow}>
                     <span className={styles.serviceRowName}>{service.name}</span>
                     <span className={styles.serviceRowMeta}>
-                      {service.duration ? `${service.duration} min` : ""}
-                      {service.duration && service.price ? " · " : ""}
-                      {service.price ? `€${service.price}` : ""}
+                      {formatMinutes(parseMinutes(service.duration), locale)} · {formatCurrency(parsePrice(service.price), "EUR", locale)}
                     </span>
+                    <button
+                      type="button"
+                      className={styles.serviceRemove}
+                      aria-label={`${messages.removeService}: ${service.name}`}
+                      onClick={() => setServices((value) => value.filter((_, i) => i !== index))}
+                    >
+                      <Icon name="close" size={16} strokeWidth={1.8} />
+                    </button>
                   </div>
                 ))}
               </div>
@@ -264,7 +234,7 @@ export function OnboardingWizard({
           </>
         )}
 
-        {step === 3 && (
+        {step === HOURS_STEP && (
           <>
             <h1 className={styles.stepTitle}>{messages.hoursTitle}</h1>
             <p className={styles.stepSubtitle}>{messages.hoursSubtitle}</p>
@@ -273,103 +243,37 @@ export function OnboardingWizard({
                 <div className={styles.hoursLabel}>{messages.hoursDefault}</div>
                 <div className={styles.hoursValue}>{messages.hoursWeekend}</div>
               </div>
-              <button
-                type="button"
-                className={`${styles.toggle} ${defaultHours ? styles.toggleOn : ""}`}
-                role="switch"
-                aria-checked={defaultHours}
-                onClick={() => setDefaultHours((v) => !v)}
-              >
-                <span className={styles.toggleKnob} />
-              </button>
-            </div>
-          </>
-        )}
-
-        {step === 4 && (
-          <>
-            <h1 className={styles.stepTitle}>{messages.bucketsTitle}</h1>
-            <p className={styles.stepSubtitle}>{messages.bucketsSubtitle}</p>
-
-            <div className={`${styles.bucketCard} ${styles.bucketMain}`}>
-              <div className={styles.bucketBody}>
-                <span className={styles.bucketName}>{messages.bucketMain}</span>
-                <span className={styles.bucketHint}>{messages.bucketMainHint}</span>
-              </div>
               <Icon name="check" size={18} />
             </div>
-
-            <div className={`${styles.bucketCard} ${styles.bucketPrivate}`}>
-              <div className={styles.bucketBody}>
-                <span className={styles.bucketName}>{messages.bucketPrivate}</span>
-                <span className={styles.bucketHint}>{messages.bucketPrivateHint}</span>
-              </div>
-              <button
-                type="button"
-                className={`${styles.toggle} ${includePrivateBucket ? styles.toggleOn : ""}`}
-                role="switch"
-                aria-checked={includePrivateBucket}
-                onClick={() => setIncludePrivateBucket((v) => !v)}
-              >
-                <span className={styles.toggleKnob} />
-              </button>
-            </div>
-
-            <Button variant="secondary" type="button">
-              {messages.bucketAddCustom}
-            </Button>
           </>
         )}
 
-        {step === 5 && (
+        {step === READY_STEP && (
           <>
             <h1 className={styles.stepTitle}>{messages.readyTitle}</h1>
-            <p className={styles.stepSubtitle}>{messages.readySubtitle}</p>
-
-            <div className={styles.summaryList}>
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>{messages.readySummaryIndustry}</span>
-                <span className={styles.summaryValue}>
-                  {industry ? messages[industry] : "—"}
-                </span>
-              </div>
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>{messages.readySummaryMode}</span>
-                <span className={styles.summaryValue}>{mode ? messages[mode] : "—"}</span>
-              </div>
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>{messages.readySummaryServices}</span>
-                <span className={styles.summaryValue}>
-                  {messages.servicesAdded.replace("{count}", String(services.length))}
-                </span>
-              </div>
-              <div className={styles.summaryRow}>
-                <span className={styles.summaryLabel}>{messages.readySummaryBuckets}</span>
-                <span className={styles.summaryValue}>
-                  {includePrivateBucket
-                    ? `${messages.bucketMain}, ${messages.bucketPrivate}`
-                    : messages.bucketMain}
-                </span>
-              </div>
-            </div>
+            <p className={styles.stepSubtitle}>{services.length > 0 ? messages.readySubtitle : messages.readyNoServices}</p>
+            {bookingUrl && (
+              <CopyField label={messages.readyLinkLabel} hint={messages.readyLinkHint} value={bookingUrl} labels={copyLabels} />
+            )}
+            {services.length === 0 && (
+              <Link href={`/${workspaceSlug}/settings/services`} className={styles.readyLink}>
+                {messages.readyAddServices}
+              </Link>
+            )}
           </>
         )}
       </div>
 
       <div className={styles.footer}>
-        {step < TOTAL_STEPS - 1 && step >= 2 && (
-          <Button variant="secondary" className={styles.footerSkip} onClick={goNext} disabled={isSaving}>
-            {messages.skip}
+        {step === READY_STEP ? (
+          <Link href={`/${workspaceSlug}/today`} className={styles.finishLink}>
+            {messages.finish}
+          </Link>
+        ) : (
+          <Button className={styles.footerNext} fullWidth onClick={goNext} disabled={!canContinue || isSaving}>
+            {isSaving ? messages.saving : step === 1 && services.length === 0 && !draft.name.trim() ? messages.skip : messages.next}
           </Button>
         )}
-        <Button
-          className={styles.footerNext}
-          fullWidth
-          onClick={goNext}
-          disabled={!canContinue || isSaving}
-        >
-          {step === TOTAL_STEPS - 1 ? (isSaving ? messages.saving : messages.finish) : messages.next}
-        </Button>
       </div>
     </div>
   );

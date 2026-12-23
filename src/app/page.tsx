@@ -5,6 +5,7 @@ import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackgroun
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { Icon } from "@/components/ui";
+import { getSignedInHomeSlug } from "@/server/auth/signedInHome";
 import styles from "./page.module.css";
 
 /**
@@ -18,6 +19,7 @@ import styles from "./page.module.css";
 export default async function Home() {
   const locale = await getRequestLocale();
   const { home } = getMessages(locale);
+  const homeSlug = await getSignedInHomeSlug();
 
   return (
     <main className={styles.hero}>
@@ -32,7 +34,8 @@ export default async function Home() {
         <p className={styles.subtitle}>{home.subtitle}</p>
 
         <div className={styles.actionList}>
-          <Link href="/business" className={styles.actionRow}>
+          {/* Two doors, always the same: a signed-in owner goes straight into the workspace. */}
+          <Link href={homeSlug ? `/${homeSlug}/today` : "/business"} className={styles.actionRow}>
             <span className={styles.actionLabel}>{home.rowBusiness}</span>
             <span className={styles.actionArrow} aria-hidden="true">
               <Icon name="arrowRight" size={12} strokeWidth={1.8} />

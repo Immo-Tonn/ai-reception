@@ -13,6 +13,8 @@ import {
   type PublicBookingRequestInput,
 } from "@/server/booking/publicBooking.service";
 import { attachClaimAfterBooking } from "@/server/clientAccount/bookingClaim";
+import { bookingMailEnabled, queueBookingMails } from "@/server/notifications/bookingMail";
+import { isLocale } from "@/lib/i18n/locales";
 import type { AvailableSlot } from "@/features/appointments/availability";
 import type { PublicBookingResult } from "@/features/publicBooking/bookingRules";
 
@@ -61,12 +63,22 @@ export async function getPublicAvailableDatesAction(
 
 export async function createPublicBookingAction(
   slug: string,
-  request: Omit<PublicBookingRequestInput, "slug">,
+  request: Omit<PublicBookingRequestInput, "slug"> & { locale?: string },
 ): Promise<PublicActionResult<PublicBookingResult>> {
   return run(async (deps, ip) => {
     const booking = await createPublicBooking(deps, { ip }, { ...request, slug });
     // Best effort: the claim token stays on the server (cookie / account); a failure never fails the booking.
     const claim = await attachClaimAfterBooking(deps, booking.appointmentId);
+    if (isLocale(request.locale)) {
+      // Best effort: without migration 0038 the column is missing and e-mails use the default language.
+      const saved = await deps.admin.from("appointments").update({ client_locale: request.locale }).eq("id", booking.appointmentId);
+      if (saved.error && bookingMailEnabled()) console.error("[public booking] client language not stored");
+    }
+    const type = booking.status === "confirmed" ? "BOOKING_CONFIRMED" : "BOOKING_REQUESTED";
+    queueBookingMails(() => deps.admin, [
+      { type, audience: "client", appointmentId: booking.appointmentId },
+      { type, audience: "business", appointmentId: booking.appointmentId },
+    ]);
     return { ...booking, claim };
   });
 }

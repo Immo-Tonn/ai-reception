@@ -177,8 +177,19 @@
 }
 
 .saveBar {
-  position: sticky;
-  bottom: 0;
   padding: var(--space-3) 0 calc(var(--space-3) + env(safe-area-inset-bottom));
-  background: var(--color-bg, var(--color-paper));
+}
+
+/* No plate behind the button. It follows the screen only while there is something to save, above
+   the phone's bottom menu. */
+.saveBar:has(button:not(:disabled)) {
+  position: sticky;
+  bottom: calc(60px + env(safe-area-inset-bottom));
+  z-index: 1;
+}
+
+@media (min-width: 900px) {
+  .saveBar:has(button:not(:disabled)) {
+    bottom: 0;
+  }
 }

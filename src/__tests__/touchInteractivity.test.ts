@@ -86,7 +86,12 @@ describe("no leftover scroll locks / overlays", () => {
   it("full-viewport fixed overlays are only the Sheet (modal, unmounted when closed)", () => {
     const offenders = walk(path.join(repo, "src"))
       .filter((f) => f.endsWith(".css"))
-      .filter((f) => /position:\s*fixed;[^}]*inset:\s*0/.test(readFileSync(f, "utf8")))
+      // A layer that lies behind the content and ignores taps cannot block anything.
+      .filter((f) =>
+        (readFileSync(f, "utf8").match(/position:\s*fixed;[^}]*inset:\s*0[^}]*/g) ?? []).some(
+          (rule) => !(/pointer-events:\s*none/.test(rule) && /z-index:\s*-1/.test(rule)),
+        ),
+      )
       .map((f) => path.relative(repo, f).split(path.sep).join("/"));
     expect(offenders).toEqual(["src/components/ui/Sheet/Sheet.module.css"]);
   });

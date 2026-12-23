@@ -1,3 +1,5 @@
+import { resolveToday } from "@/lib/time/zonedTime";
+import { shiftDemoDates } from "./demoDates";
 import type { Repository } from "./types";
 
 /**
@@ -9,6 +11,9 @@ import type { Repository } from "./types";
  * Safe to call during SSR: reads/writes no-op (return the in-memory seed)
  * until `window` exists, so server-rendered pages never crash; the client
  * hydrates real data in a `useEffect`.
+ *
+ * Demo data is dated around TODAY and refreshed once a day; entries the
+ * visitor added themselves are kept.
  */
 export function createLocalRepository<T extends { id: string }>(
   storageKey: string,
@@ -18,13 +23,17 @@ export function createLocalRepository<T extends { id: string }>(
     if (typeof window === "undefined") return seed;
     try {
       const raw = window.localStorage.getItem(storageKey);
-      if (raw === null) {
-        window.localStorage.setItem(storageKey, JSON.stringify(seed));
-        return seed;
-      }
-      return JSON.parse(raw) as T[];
+      const stored = raw === null ? [] : (JSON.parse(raw) as T[]);
+      if (seed.length === 0) return stored;
+      const today = resolveToday(new Date(), null);
+      if (raw !== null && window.localStorage.getItem(`${storageKey}:day`) === today) return stored;
+      const seedIds = new Set(seed.map((item) => item.id));
+      const fresh = [...shiftDemoDates(seed, today), ...stored.filter((item) => !seedIds.has(item.id))];
+      window.localStorage.setItem(storageKey, JSON.stringify(fresh));
+      window.localStorage.setItem(`${storageKey}:day`, today);
+      return fresh;
     } catch {
-      return seed;
+      return shiftDemoDates(seed, resolveToday(new Date(), null));
     }
   }
 

@@ -22,8 +22,8 @@ export const clientDetailsSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(PHONE_PATTERN)
-    .refine((value) => value.replace(/\D/g, "").length >= 6),
+    // Optional: a client without a phone books with the e-mail address only.
+    .refine((value) => value === "" || (PHONE_PATTERN.test(value) && value.replace(/\D/g, "").length >= 6)),
   notes: z.string().trim().max(2000).optional(),
 });
 

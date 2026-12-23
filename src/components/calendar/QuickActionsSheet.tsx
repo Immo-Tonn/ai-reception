@@ -6,6 +6,7 @@ import type { Appointment } from "@/features/appointments/types";
 import type { ServiceDefinition } from "@/features/services/types";
 import { resolveServiceLabel } from "@/features/services/label";
 import type { Locale, Messages } from "@/lib/i18n";
+import { formatDate } from "@/lib/i18n/format";
 import { StatusBadge } from "./StatusBadge";
 import { ArchivedClientNotice } from "./ArchivedClientNotice";
 import { activeStatuses } from "@/features/appointments/statusMeta";
@@ -80,14 +81,14 @@ export function QuickActionsSheet({
   const isOutcome = status === "completed" || status === "noShow" || status === "cancelled";
   const notStartedYet = !hasStarted(appointment, now) && (status === "pending" || status === "confirmed");
 
-  const items: { icon: IconName; label: string; onClick: () => void; destructive?: boolean }[] = [
-    { icon: "check", label: messages.edit, onClick: onEdit },
-  ];
+  const items: { icon: IconName; label: string; onClick: () => void; destructive?: boolean }[] = [];
+  // A new request waits for exactly this answer, so it comes first.
+  if (status === "pending" && allowed("confirmed")) items.push({ icon: "check", label: messages.confirm, onClick: () => onSetStatus("confirmed") });
+  items.push({ icon: "check", label: messages.edit, onClick: onEdit });
   // Only an upcoming active appointment can be moved.
   if (activeStatuses.has(status) && status !== "checkedIn" && status !== "inProgress") {
     items.push({ icon: "calendar", label: messages.move, onClick: onMove });
   }
-  if (status === "pending" && allowed("confirmed")) items.push({ icon: "check", label: messages.confirm, onClick: () => onSetStatus("confirmed") });
   if (status !== "noShow" && allowed("checkedIn")) items.push({ icon: "check", label: messages.checkIn, onClick: () => onSetStatus("checkedIn") });
   if (!isOutcome && allowed("completed")) items.push({ icon: "check", label: messages.complete, onClick: () => onSetStatus("completed") });
   items.push({
@@ -125,7 +126,7 @@ export function QuickActionsSheet({
                 {isMasked ? statusMessages[appointment.status] : appointment.client}
               </span>
               <span className={styles.summaryMeta}>
-                {appointment.date} · {appointment.time}
+                {formatDate(new Date(appointment.date + "T00:00:00"), locale, { dateStyle: "medium" })} · {appointment.time}
               </span>
             </div>
             <StatusBadge status={appointment.status} labels={statusMessages} />

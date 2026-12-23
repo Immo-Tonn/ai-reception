@@ -44,7 +44,10 @@
 .sectionTitle { font-size: var(--font-size-body-l); font-weight: var(--font-weight-semibold); margin: 0; }
 .twoCols { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
 @media (min-width: 480px) { .twoCols { grid-template-columns: 1fr 1fr; } }
-.saveBar { position: sticky; bottom: 0; padding: var(--space-3) 0 calc(var(--space-3) + env(safe-area-inset-bottom)); background: var(--color-bg, var(--color-paper)); display: flex; flex-direction: column; gap: var(--space-2); }
+.saveBar { padding: var(--space-3) 0 calc(var(--space-3) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--space-2); }
+/* No plate behind the button. It follows the screen only while there is something to save, above the phone's bottom menu. */
+.saveBar:has(button:not(:disabled), [role="status"], [role="alert"]) { position: sticky; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 1; }
+@media (min-width: 900px) { .saveBar:has(button:not(:disabled), [role="status"], [role="alert"]) { bottom: 0; } }
 .empty { color: var(--color-muted); padding: var(--space-4) 0; }
 .radio { display: flex; align-items: flex-start; gap: var(--space-3); min-height: 44px; }
 .radio input { width: 22px; height: 22px; margin-top: 2px; flex-shrink: 0; }

@@ -94,11 +94,7 @@ describe("booking → notification events", () => {
   });
 });
 
-// `cancelClientBooking`/`rescheduleClientBooking` (the old client-side notify-on-cancel/reschedule
-// path) were removed with `manageBooking.ts`: PR #6 replaced client-side cancel/reschedule with
-// server-side `cancelMyBookingAction`/`rescheduleMyBookingAction` (src/server/clientAccount/
-// clientAccount.service.ts), which do not yet raise BOOKING_CANCELLED/BOOKING_RESCHEDULED.
-// Wiring notifyBookingEvent into that service is a follow-up, not part of this merge.
+// Real businesses: src/server/notifications/__tests__.
 
 describe("client notification payload", () => {
   it("contains only the whitelisted fields — no internal notes, visibility, bucket or price", () => {
@@ -182,6 +178,7 @@ describe("NotificationService", () => {
 describe("templates (DE / EN / UK / RU)", () => {
   const locales: Locale[] = ["de", "en", "uk", "ru"];
   const types: NotificationEventType[] = [
+    "BOOKING_REQUESTED",
     "BOOKING_CONFIRMED",
     "BOOKING_RESCHEDULED",
     "BOOKING_CANCELLED",
@@ -224,6 +221,18 @@ describe("templates (DE / EN / UK / RU)", () => {
     const email = renderEmail({ type: "BOOKING_CONFIRMED", payload: evil, locale: "en" });
     expect(email.html).not.toContain("<script>");
     expect(email.html).toContain("&lt;script&gt;");
+  });
+
+  it("never leaves an unfilled placeholder and greets politely without a name", () => {
+    for (const locale of locales) {
+      for (const type of types) {
+        for (const audience of ["client", "business"] as const) {
+          const email = renderEmail({ type, payload: { ...payload, clientName: "" }, locale, audience });
+          expect(email.subject + email.text + email.html).not.toMatch(/\{[a-z]+\}/);
+          expect(email.text).not.toMatch(/ ,|, [,!]/);
+        }
+      }
+    }
   });
 
   it("never claims an email/SMS was already sent", () => {

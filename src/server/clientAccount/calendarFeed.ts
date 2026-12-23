@@ -1,3 +1,4 @@
+import { isPlaceholderStaffName } from "@/features/staff/customerLabel";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -114,7 +115,7 @@ export function bookingsToIcs(
       start: new Date(b.startsAt),
       end: new Date(b.endsAt),
       summary: [b.serviceName, b.businessName].filter(Boolean).join(" · "),
-      description: [b.staffName ?? "", options.manageUrl ?? ""].filter(Boolean).join("\n"),
+      description: [isPlaceholderStaffName(b.staffName) ? "" : b.staffName, options.manageUrl ?? ""].filter(Boolean).join("\n"),
       url: options.manageUrl ?? undefined,
       status: STATUS[b.status] ?? "CONFIRMED",
       // Moves/cancellations must replace the old copy in the subscriber's calendar.

@@ -8,3 +8,17 @@ export function MeshBackground({ fixed = false }: { fixed?: boolean }) {
     </div>
   );
 }
+
+/**
+ * The same colours behind the screens people work in: they stay in place, do not move, and lie behind
+ * everything. The parent needs `isolation: isolate`.
+ */
+export function WorkBackground() {
+  return (
+    <div className={styles.behind} aria-hidden="true">
+      <div className={`${styles.mesh} ${styles.still}`}>
+        <div className={styles.meshLayerC} />
+      </div>
+    </div>
+  );
+}

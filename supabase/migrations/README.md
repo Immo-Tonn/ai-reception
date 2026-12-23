@@ -43,6 +43,7 @@ by the ones before it.
 | `0036_ai_usage_channel.sql` | `ai_usage.channel` ('staff' / 'public') + `ai_usage_month_totals_by_channel()` (service role only): separate month budget for the customer-facing assistant. **Not applied yet** |
 | `0015_service_role_default_privileges.sql` | Default privileges for the service role on future tables/sequences (service role only; no change to anon/authenticated or RLS) |
 | `0014_rate_limits.sql` | `rate_limits` table + `rate_limit_hit()` (PostgreSQL rate limiting, hashed subjects, service role only) |
+| `0038_appointment_client_locale.sql` | `appointments.client_locale` (nullable): language for booking e-mails. The app works without it (German e-mails). `0037` belongs to a parallel change (AI actions); the two are independent. **Not applied yet** |
 
 ## Design notes that mirror the app layer
 
