@@ -1,5 +1,7 @@
 "use client";
 
+import { getStaffLabel } from "@/features/staff/label";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { Button, Icon, SaveStatus, type SaveState } from "@/components/ui";
@@ -29,6 +31,7 @@ export function WaitingListView({
   youLabel: string;
   saveLabels: { unsaved: string; saving: string; saved: string };
 }) {
+  const { messages: { common } } = useI18n();
   const { items, loaded, error, refresh, create, update } = useWaitingList(workspaceSlug);
   const today = useWorkspaceToday(workspaceSlug);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -135,7 +138,7 @@ export function WaitingListView({
                     </div>
                     <span className={styles.rowMeta}>
                       {entry.service}
-                      {entry.preferredStaff ? ` · ${entry.preferredStaff}` : ""} · {day(entry.earliestDate)}–{day(entry.latestDate)}
+                      {entry.preferredStaff ? ` · ${getStaffLabel(entry.preferredStaff, common.you)}` : ""} · {day(entry.earliestDate)}–{day(entry.latestDate)}
                       {entry.preferredTimeStart || entry.preferredTimeEnd
                         ? ` · ${entry.preferredTimeStart ?? ""}–${entry.preferredTimeEnd ?? ""}`
                         : ""}

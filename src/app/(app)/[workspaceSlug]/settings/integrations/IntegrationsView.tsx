@@ -1,5 +1,6 @@
 "use client";
 
+import { getStaffLabel, staffSentence } from "@/features/staff/label";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { GOOGLE_CALENDAR_SECTION_ID } from "@/content/legal/googleCalendarPrivacy";
@@ -58,6 +59,7 @@ export function IntegrationsView({
   workspaceSlug,
   businessName,
   locale,
+  youLabel,
   demo,
   forbidden,
   data,
@@ -68,6 +70,8 @@ export function IntegrationsView({
   workspaceSlug: string;
   businessName: string;
   locale: Locale;
+  /** How the owner's own row is shown ("You" in the visitor's language). */
+  youLabel: string;
   demo: boolean;
   forbidden: boolean;
   data: CalendarSettingsData | null;
@@ -75,6 +79,7 @@ export function IntegrationsView({
   backLabel: string;
   discard: { discardTitle: string; discardText: string; discard: string; keepEditing: string };
 }) {
+  const label = (name: string) => getStaffLabel(name, youLabel);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [busyStaff, setBusyStaff] = useState<string | null>(null);
@@ -183,7 +188,7 @@ export function IntegrationsView({
                   <li key={s.id} className={own.item}>
                     <div className={own.itemHead}>
                       <p className={styles.rowLabel}>
-                        <span className={own.name}>{s.name}{isOwn ? ` (${m.you})` : ""}</span>
+                        <span className={own.name}>{label(s.name)}{isOwn && s.name !== "You" ? ` (${m.you})` : ""}</span>
                         <span className={`${styles.badge} ${c ? (c.status === "connected" ? own.ok : own.bad) : ""}`}>{statusText(c, m)}</span>
                       </p>
                       {c && (
@@ -233,13 +238,13 @@ export function IntegrationsView({
 
                     {link && (
                       <div className={own.linkBox}>
-                        <p className={styles.confirmTitle}>{m.linkTitle.replace("{name}", s.name)}</p>
-                        <input suppressHydrationWarning className={own.linkField} readOnly value={link.url} aria-label={m.linkTitle.replace("{name}", s.name)} onFocus={(e) => e.currentTarget.select()} />
+                        <p className={styles.confirmTitle}>{m.linkTitle.replace("{name}", label(s.name))}</p>
+                        <input suppressHydrationWarning className={own.linkField} readOnly value={link.url} aria-label={m.linkTitle.replace("{name}", label(s.name))} onFocus={(e) => e.currentTarget.select()} />
                         <div className={styles.actions}>
                           <Button size="sm" variant="secondary" onClick={() => copy(s.id, link.url)}>{copied === s.id ? m.copied : m.copy}</Button>
                         </div>
                         <p className={styles.rowMeta} suppressHydrationWarning>
-                          {m.linkHint.replace(/\{name\}/g, s.name).replace("{date}", formatDate(new Date(link.expiresAt), locale, { dateStyle: "medium", timeStyle: "short" }))}
+                          {staffSentence(s.name, m.linkHint, m.linkHintYou).replace("{date}", formatDate(new Date(link.expiresAt), locale, { dateStyle: "medium", timeStyle: "short" }))}
                         </p>
                       </div>
                     )}
@@ -268,7 +273,7 @@ export function IntegrationsView({
                       <p className={styles.rowLabel} suppressHydrationWarning>
                         {formatDate(new Date(`${c.date}T12:00:00`), locale, { weekday: "short", day: "numeric", month: "short" })} · {c.time}
                       </p>
-                      <p className={styles.rowMeta}>{c.staffName} · {c.service ?? m.privateAppointment}</p>
+                      <p className={styles.rowMeta}>{label(c.staffName)} · {c.service ?? m.privateAppointment}</p>
                     </div>
                   </li>
                 ))}

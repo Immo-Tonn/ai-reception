@@ -1,3 +1,4 @@
+import { isPlaceholderStaffName } from "@/features/staff/customerLabel";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
@@ -79,7 +80,7 @@ export default async function ManageCalendarPage({ searchParams }: { searchParam
                   <form suppressHydrationWarning key={c.connectionId} action={disconnectManagedAction} className={styles.option}>
                     <input suppressHydrationWarning type="hidden" name="connectionId" value={c.connectionId} />
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      {c.workspaceName} · {c.staffName}
+                      {c.workspaceName}{isPlaceholderStaffName(c.staffName) ? "" : ` · ${c.staffName}`}
                       <span className={styles.optionMeta} suppressHydrationWarning>
                         {statusText(c.status)} · {m.connectedSince.replace("{date}", formatDate(new Date(c.connectedAt), locale, { dateStyle: "medium" }))}
                       </span>

@@ -49,7 +49,7 @@
   padding: 1px var(--space-1);
   border-radius: 4px;
   background: var(--tint-mint);
-  color: var(--color-accent-mint);
+  color: var(--status-text-confirmed);
   font-size: 10px;
   overflow: hidden;
   text-overflow: ellipsis;

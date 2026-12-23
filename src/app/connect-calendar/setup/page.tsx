@@ -1,3 +1,4 @@
+import { staffSentence } from "@/features/staff/label";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GOOGLE_CALENDAR_SECTION_ID } from "@/content/legal/googleCalendarPrivacy";
@@ -69,7 +70,7 @@ export default async function CalendarSetupPage({ searchParams }: { searchParams
 
         {choices ? (
           <>
-            <p className={styles.lead}>{m.setupIntro.replace("{name}", choices.staffName).replace("{business}", choices.workspaceName)}</p>
+            <p className={styles.lead}>{staffSentence(choices.staffName, m.setupIntro, m.setupIntroYou).replace("{business}", choices.workspaceName)}</p>
             <form suppressHydrationWarning action={saveCalendarsAction} className={`${styles.card} ${styles.form}`}>
               <fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
                 <legend className={styles.cardTitle}>{m.setupLimit.replace("{n}", String(choices.maxCalendars))}</legend>

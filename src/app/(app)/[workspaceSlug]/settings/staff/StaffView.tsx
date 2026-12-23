@@ -7,6 +7,7 @@ import type { ScheduleMode, StaffRecord, TimeOffEntry, WeeklyIntervals } from "@
 import { cloneWeekly, sameWeekly } from "@/features/scheduling/weeklyEdit";
 import { staffColorTokens } from "@/server/validation/scheduling.schema";
 import { createStaffAction, setStaffActiveAction, setStaffScheduleAction, updateStaffAction } from "@/server/actions/staff.actions";
+import { getStaffLabel, staffSentence } from "@/features/staff/label";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Messages } from "@/lib/i18n";
 import { SettingsHeader } from "../SettingsHeader";
@@ -58,7 +59,8 @@ export function StaffView({
   statusLabels: { unsaved: string; saving: string; saved: string };
   today: string;
 }) {
-  const { locale } = useI18n();
+  const { locale, messages: { common } } = useI18n();
+  const label = (name: string) => getStaffLabel(name, common.you);
   const [staff, setStaff] = useState(initialStaff);
   const [weeklyMap, setWeeklyMap] = useState(staffWeekly);
   const [timeOff, setTimeOff] = useState(initialTimeOff);
@@ -76,7 +78,7 @@ export function StaffView({
   const serviceName = (id: string) => services.find((s) => s.id === id)?.name ?? "";
 
   const formFor = (m: StaffRecord | null, weekly: Record<string, WeeklyIntervals>): Form => ({
-    name: m?.name ?? "",
+    name: m ? label(m.name) : "",
     title: m?.title ?? "",
     colorToken: m?.colorToken ?? staffColorTokens[staff.length % staffColorTokens.length],
     serviceIds: m?.serviceIds ?? [],
@@ -114,15 +116,17 @@ export function StaffView({
 
   function save() {
     if (!form || !canSave) return;
+    // The owner's own row keeps its neutral stored name until a real name is typed.
+    const name = member?.name === "You" && form.name.trim() === common.you ? member.name : form.name;
     setError(null);
     startTransition(async () => {
       let current: StaffRecord | undefined = member;
       if (editing === null) {
-        const r = await createStaffAction(workspaceSlug, { name: form.name, title: form.title, colorToken: form.colorToken as never, serviceIds: form.serviceIds });
+        const r = await createStaffAction(workspaceSlug, { name, title: form.title, colorToken: form.colorToken as never, serviceIds: form.serviceIds });
         if (!r.ok) return setError(errorText(r.code));
         current = r.data;
       } else if (basicsChanged && current) {
-        const r = await updateStaffAction(workspaceSlug, current.id, { name: form.name, title: form.title, colorToken: form.colorToken as never, serviceIds: form.serviceIds });
+        const r = await updateStaffAction(workspaceSlug, current.id, { name, title: form.title, colorToken: form.colorToken as never, serviceIds: form.serviceIds });
         if (!r.ok) return setError(errorText(r.code));
         current = r.data;
       }
@@ -162,10 +166,10 @@ export function StaffView({
 
   const row = (m: StaffRecord) => (
     <li key={m.id} className={styles.row}>
-      <span className={styles.avatar} style={{ background: `var(${m.colorToken})`, opacity: m.active ? 1 : 0.5 }} aria-hidden="true">{initials(m.name)}</span>
+      <span className={styles.avatar} style={{ background: `var(${m.colorToken})`, opacity: m.active ? 1 : 0.5 }} aria-hidden="true">{initials(label(m.name))}</span>
       <div className={styles.rowBody}>
         <p className={styles.rowLabel}>
-          {m.name}
+          {label(m.name)}
           {!m.active && <span className={styles.badge}>{messages.inactiveBadge}</span>}
         </p>
         {m.title && <p className={styles.rowMeta}>{m.title}</p>}
@@ -309,8 +313,8 @@ export function StaffView({
             <section className={styles.section}>
               {member.active ? (
                 confirmOff ? (
-                  <div className={styles.confirm} role="alertdialog" aria-label={messages.deactivateTitle.replace("{name}", member.name)}>
-                    <p className={styles.confirmTitle}>{messages.deactivateTitle.replace("{name}", member.name)}</p>
+                  <div className={styles.confirm} role="alertdialog" aria-label={staffSentence(member.name, messages.deactivateTitle, messages.deactivateTitleYou)}>
+                    <p className={styles.confirmTitle}>{staffSentence(member.name, messages.deactivateTitle, messages.deactivateTitleYou)}</p>
                     <p>{messages.deactivateText}</p>
                     <div className={styles.actions}>
                       <Button variant="secondary" onClick={() => setConfirmOff(false)} disabled={pending}>{hours.keep}</Button>

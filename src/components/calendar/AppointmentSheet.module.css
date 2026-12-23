@@ -6,7 +6,7 @@
 
 .row2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: var(--space-3);
 }
 
@@ -205,7 +205,7 @@
 /* Recurrence */
 .recurrenceRow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: var(--space-3);
 }
 
@@ -216,11 +216,16 @@
 
 .actions {
   display: flex;
+  /* On a narrow screen "Save" gets its own line, above "Delete". */
+  flex-wrap: wrap-reverse;
   gap: var(--space-3);
   padding-top: var(--space-2);
 }
 
 .deleteButton {
+  max-width: 100%;
+  padding-inline: var(--space-4);
+  white-space: normal;
   color: var(--status-text-negative);
 }
 

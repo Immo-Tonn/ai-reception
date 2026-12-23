@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button, Icon, Input, Sheet } from "@/components/ui";
 import { ClientPicker } from "./ClientPicker";
 import type { ClientRecord } from "@/features/clients/types";
@@ -21,7 +21,7 @@ import { checkAvailability } from "@/features/workingHours/logic";
 import type { ServiceDefinition } from "@/features/services/types";
 import { getServiceLabel } from "@/features/services/label";
 import type { StaffMember } from "@/features/staff/types";
-import { getStaffLabel } from "@/features/staff/label";
+import { getStaffLabel, staffSentence } from "@/features/staff/label";
 import { resolveFormStaff } from "@/features/appointments/formStaff";
 import type { ResourceDefinition } from "@/features/resources/types";
 import { getResourceLabel } from "@/features/resources/label";
@@ -127,6 +127,7 @@ export function AppointmentSheet({
   const [client, setClient] = useState(initialValue?.client ?? prefillClient ?? "");
   const [selectedClientId, setSelectedClientId] = useState<string | undefined>(initialValue?.clientId);
   const [serviceName, setServiceName] = useState(initialValue?.service ?? services[0]?.name ?? "");
+  const fieldId = useId();
   const [chosenStaff, setStaff] = useState(initialValue?.staff ?? staffList[0]?.name ?? "");
   const [date, setDate] = useState(initialValue?.date ?? defaultDate ?? today ?? todayIso());
   const [time, setTime] = useState(initialValue?.time ?? "09:00");
@@ -364,8 +365,7 @@ export function AppointmentSheet({
   const conflictMessage = conflict.staffConflict
     ? {
         title: conflictMessages.staffTitle,
-        description: conflictMessages.staffDescription
-          .replace("{staff}", staff)
+        description: staffSentence(staff, conflictMessages.staffDescription, conflictMessages.staffDescriptionYou)
           .replace("{client}", conflict.staffConflict.client),
       }
     : conflict.resourceConflict
@@ -388,16 +388,16 @@ export function AppointmentSheet({
                     : availability.reason === "blocked"
                       ? conflictMessages.blockedTitle
                       : conflictMessages.outsideHoursTitle,
-            description: (availability.reason === "dayOff"
-              ? conflictMessages.dayOffDescription
-              : availability.reason === "onBreak"
-                ? conflictMessages.onBreakDescription
-                : availability.reason === "timeOff"
-                  ? conflictMessages.timeOffDescription
-                  : availability.reason === "blocked"
-                    ? conflictMessages.blockedDescription
-                    : conflictMessages.outsideHoursDescription
-            ).replace("{staff}", staff),
+            description:
+              availability.reason === "dayOff"
+                ? staffSentence(staff, conflictMessages.dayOffDescription, conflictMessages.dayOffDescriptionYou)
+                : availability.reason === "onBreak"
+                  ? staffSentence(staff, conflictMessages.onBreakDescription, conflictMessages.onBreakDescriptionYou)
+                  : availability.reason === "timeOff"
+                    ? staffSentence(staff, conflictMessages.timeOffDescription, conflictMessages.timeOffDescriptionYou)
+                    : availability.reason === "blocked"
+                      ? conflictMessages.blockedDescription.replace("{staff}", staff)
+                      : staffSentence(staff, conflictMessages.outsideHoursDescription, conflictMessages.outsideHoursDescriptionYou),
           }
         : null;
 
@@ -421,8 +421,8 @@ export function AppointmentSheet({
         />
 
         <div className={styles.field}>
-          <label className={styles.label}>{messages.serviceLabel}</label>
-          <select suppressHydrationWarning
+          <label className={styles.label} htmlFor={`${fieldId}-service`}>{messages.serviceLabel}</label>
+          <select id={`${fieldId}-service`} suppressHydrationWarning
             className={styles.select}
             value={serviceName}
             onChange={(event) => selectService(event.target.value)}
@@ -436,8 +436,8 @@ export function AppointmentSheet({
         </div>
 
         <div className={styles.field}>
-          <label className={styles.label}>{staffLabelOverride ?? messages.staffLabel}</label>
-          <select suppressHydrationWarning
+          <label className={styles.label} htmlFor={`${fieldId}-staff`}>{staffLabelOverride ?? messages.staffLabel}</label>
+          <select id={`${fieldId}-staff`} suppressHydrationWarning
             className={styles.select}
             value={staff}
             onChange={(event) => setStaff(event.target.value)}
@@ -452,8 +452,8 @@ export function AppointmentSheet({
 
         {selectedService?.requiredResourceType && (
           <div className={styles.field}>
-            <label className={styles.label}>{resourceLabelOverride ?? messages.resourceLabel}</label>
-            <select suppressHydrationWarning
+            <label className={styles.label} htmlFor={`${fieldId}-resource`}>{resourceLabelOverride ?? messages.resourceLabel}</label>
+            <select id={`${fieldId}-resource`} suppressHydrationWarning
               className={styles.select}
               value={resourceId ?? ""}
               onChange={(event) => setResourceId(event.target.value || null)}
@@ -515,8 +515,8 @@ export function AppointmentSheet({
 
         <div className={styles.row2}>
           <div className={styles.field}>
-            <label className={styles.label}>{messages.durationLabel}</label>
-            <select suppressHydrationWarning
+            <label className={styles.label} htmlFor={`${fieldId}-duration`}>{messages.durationLabel}</label>
+            <select id={`${fieldId}-duration`} suppressHydrationWarning
               className={styles.select}
               value={duration}
               onChange={(event) => setDuration(Number(event.target.value))}
@@ -563,8 +563,8 @@ export function AppointmentSheet({
 
         {!isEditing && (
           <div className={styles.section}>
-            <span className={styles.sectionLabel}>{messages.recurrenceLabel}</span>
-            <select suppressHydrationWarning
+            <label className={styles.sectionLabel} htmlFor={`${fieldId}-repeat`}>{messages.recurrenceLabel}</label>
+            <select id={`${fieldId}-repeat`} suppressHydrationWarning
               className={styles.select}
               value={recurrenceFreq}
               onChange={(event) =>
@@ -605,8 +605,8 @@ export function AppointmentSheet({
         )}
 
         <div className={styles.field}>
-          <label className={styles.label}>{messages.notesLabel}</label>
-          <textarea suppressHydrationWarning
+          <label className={styles.label} htmlFor={`${fieldId}-notes`}>{messages.notesLabel}</label>
+          <textarea id={`${fieldId}-notes`} suppressHydrationWarning
             className={styles.textarea}
             placeholder={messages.notesPlaceholder}
             value={notes}

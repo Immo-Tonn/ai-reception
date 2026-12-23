@@ -501,7 +501,7 @@ describe("(4) cancel / reschedule rules through the client-account service", () 
     const id = await claimed(D.fri, "15:00");
     await w.rules(biz, { minNoticeMinutes: 60 * 24 * 3, rescheduleDeadlineHours: 0 }); // 3 days notice
     await expect(rescheduleMyBooking(cdeps(), c1, id, D.tue, "10:00", anna)).rejects.toMatchObject({ code: "slot_unavailable" }); // 38 h < 3 d
-    await expect(rescheduleMyBooking(cdeps(), c1, id, "2026-10-12", "10:00", anna)).resolves.toBeUndefined();
+    await expect(rescheduleMyBooking(cdeps(), c1, id, "2026-10-12", "10:00", anna)).resolves.toEqual({ date: "2026-10-09", time: "15:00" });
     await w.rules(biz, { minNoticeMinutes: 60, maxHorizonDays: 10 });
     await expect(rescheduleMyBooking(cdeps(), c1, id, "2026-10-20", "10:00", anna)).rejects.toMatchObject({ code: "slot_unavailable" });
     await w.rules(biz, { maxHorizonDays: 90, rescheduleDeadlineHours: 48 });
@@ -520,7 +520,7 @@ describe("(4) cancel / reschedule rules through the client-account service", () 
     }
     expect((await w.row(id)).starts_at.toISOString()).toBe(wallToInstant("2026-10-14", "10:00", "Europe/Berlin").toISOString());
     // free time inside the hours works (and the booking's own window never blocks itself)
-    await expect(rescheduleMyBooking(cdeps(), c1, id, "2026-10-14", "10:15", anna)).resolves.toBeUndefined();
+    await expect(rescheduleMyBooking(cdeps(), c1, id, "2026-10-14", "10:15", anna)).resolves.toEqual({ date: "2026-10-14", time: "10:00" });
   });
 
   it("another client cannot cancel or reschedule my booking, nor see its slots", async () => {

@@ -99,7 +99,7 @@
 .revenueLabel {
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-medium);
-  color: var(--color-accent-mint);
+  color: var(--status-text-confirmed);
   margin-bottom: var(--space-2);
 }
 

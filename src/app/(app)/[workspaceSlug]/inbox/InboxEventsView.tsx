@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui";
 import type { InboxEvent, InboxEventType } from "@/features/inbox/events";
+import { getStaffLabel } from "@/features/staff/label";
+import { useInboxUnread } from "@/features/inbox/InboxUnread";
 import { useWorkspaceTimeZone } from "@/features/workspace/WorkspaceCatalog";
 import { listInboxEventsAction, markAllInboxEventsReadAction, setInboxEventReadAction } from "@/server/actions/inbox.actions";
 import { restoreClientAction } from "@/server/actions/clientArchive.actions";
@@ -89,16 +91,18 @@ export function InboxEventsView({
   locale,
   messages,
   statusMessages,
+  youLabel,
 }: {
   workspaceSlug: string;
   locale: Locale;
   messages: Messages["inbox"];
   statusMessages: Messages["appointmentStatus"];
+  youLabel: string;
 }) {
   const router = useRouter();
   const timeZone = useWorkspaceTimeZone(workspaceSlug) ?? undefined;
   const [events, setEvents] = useState<InboxEvent[]>([]);
-  const [unread, setUnread] = useState(0);
+  const { count: unread, setCount: setUnread } = useInboxUnread();
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState<string | null>(null);
   const [actionFailed, setActionFailed] = useState(false);
@@ -128,7 +132,7 @@ export function InboxEventsView({
     return () => {
       cancelled = true;
     };
-  }, [workspaceSlug, tick]);
+  }, [workspaceSlug, tick, setUnread]);
 
   /** Explicit restore (owner / admin). The list reloads, so the mark shows the real state. */
   async function restoreClient(clientId: string) {
@@ -350,7 +354,7 @@ export function InboxEventsView({
                                   </div>
                                 ) : null}
                                 {d.service ? <div><dt>{messages.fieldService}</dt><dd>{d.service}</dd></div> : null}
-                                {d.staffName ? <div><dt>{messages.fieldStaff}</dt><dd>{d.staffName}</dd></div> : null}
+                                {d.staffName ? <div><dt>{messages.fieldStaff}</dt><dd>{getStaffLabel(d.staffName, youLabel)}</dd></div> : null}
                                 {moved ? (
                                   <>
                                     <div><dt>{messages.fieldWas}</dt><dd className={styles.factOld}>{appointmentWhen(d.oldStartsAt!, d.timezone)}</dd></div>

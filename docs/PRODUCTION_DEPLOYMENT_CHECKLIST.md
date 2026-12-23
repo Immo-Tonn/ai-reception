@@ -118,3 +118,11 @@ and brand are chosen (team lead confirms in Vercel), check and update:
 Code already centralises the base URL: every absolute URL comes from `getPublicBaseUrl()`
 (`src/lib/config/publicBaseUrl.ts`: `NEXT_PUBLIC_APP_URL` -> Vercel URLs -> local host). No production domain is
 hard-coded in `src/`. Do **not** mass-replace domains before the final decision.
+
+## Booking e-mails (off until configured)
+Created / confirmed / moved / cancelled, to the client and (for what a client does online) to the business owner.
+Without both variables nothing is sent and nothing else changes.
+- [ ] Datenschutz extended for booking e-mails (Needs legal review) — first
+- [ ] `RESEND_API_KEY` (server only, sending access) and `BOOKING_EMAIL_FROM` (`LiveTermin <address on the domain verified in Resend>`) in Vercel, Production
+- [ ] Migration `0038` for the client's language (without it e-mails to clients are German)
+- [ ] One real test: book, confirm, move, cancel

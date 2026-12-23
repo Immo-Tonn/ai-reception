@@ -14,7 +14,7 @@ reviewed. This is NOT a recorded legal review: the items below are still unanswe
 - [ ] DPAs with Vercel, Supabase, OpenAI, Stripe; transfer basis per provider (DPF / SCC) as stated in the text
 - [ ] AVV with every business using LiveTermin (the text says: processing on their behalf)
 - [x] Vercel functions: region fra1 set in vercel.json, text updated (verify `x-vercel-id` contains fra1)
-- [x] Mail provider Resend named in "E-Mails" and "Empfänger" (2026-12-21); still to do: name it again when booking e-mails are added; DPA with Resend
+- [x] Mail provider Resend named in "E-Mails" and "Empfänger" (2026-12-21); booking e-mails to clients and businesses are built but **off**: extend both sections before switching them on (Needs legal review); DPA with Resend
 - [ ] When the AI assistant, paid plans or Google Calendar go live or change: re-check their paragraphs
 
 ## Datenschutzerklaerung

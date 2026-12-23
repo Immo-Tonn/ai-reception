@@ -46,9 +46,10 @@ export function createNotificationService({
   function render(channel: NotificationChannel, event: NotificationEvent): RenderedNotification | null {
     const { clientEmail, clientPhone } = event.payload;
     if (channel === "EMAIL") {
-      if (!clientEmail?.trim()) return null;
+      const to = (event.to ?? clientEmail)?.trim();
+      if (!to) return null;
       const email = renderEmail(event);
-      return { channel, event, to: clientEmail, subject: email.subject, text: email.text, html: email.html };
+      return { channel, event, to, subject: email.subject, text: email.text, html: email.html, ...(event.replyTo ? { replyTo: event.replyTo } : {}) };
     }
     if (channel === "SMS") {
       if (!clientPhone?.trim()) return null;
@@ -60,7 +61,7 @@ export function createNotificationService({
   }
 
   return {
-    async notify(event, preferences = defaultNotificationPreferences({ email: event.payload.clientEmail })) {
+    async notify(event, preferences = defaultNotificationPreferences({ email: event.to ?? event.payload.clientEmail })) {
       const wanted: [NotificationChannel, boolean][] = [
         ["EMAIL", preferences.email],
         ["SMS", preferences.sms],
@@ -99,9 +100,8 @@ export function createNotificationService({
 }
 
 /**
- * The app-wide instance. Today ONLY the Console/Mock adapter is wired —
- * no real email/SMS/push vendor is connected. A real adapter is added by
- * registering it here (or from config); nothing upstream changes.
+ * Instance for the DEMO workspaces: Console/Mock adapters only, nothing leaves the browser.
+ * Real businesses send through `src/server/notifications/bookingMail.ts` (server, Resend).
  */
 export const notificationService: NotificationService = createNotificationService({
   providers: [createConsoleNotificationProvider("EMAIL"), createConsoleNotificationProvider("SMS")],

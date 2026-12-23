@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/ui";
+import { unreadLabel, useInboxUnread } from "@/features/inbox/InboxUnread";
 import type { Messages } from "@/lib/i18n";
 import { QuickCreateSheet } from "./QuickCreateSheet";
 import styles from "./BottomNav.module.css";
@@ -44,6 +45,7 @@ export function BottomNav({
   const pathname = usePathname();
   const base = `/${workspaceSlug}`;
   const [createOpen, setCreateOpen] = useState(false);
+  const { count: unread } = useInboxUnread();
 
   function isSegmentActive(segment: string) {
     return pathname === `${base}/${segment}` || Boolean(pathname?.startsWith(`${base}/${segment}/`));
@@ -60,7 +62,7 @@ export function BottomNav({
 
   return (
     <>
-      <nav className={styles.nav} aria-label={nav.today}>
+      <nav className={styles.nav} aria-label={nav.mainMenu}>
         <NavLink base={base} item={today} active={isActive(today.segment)} label={nav[today.key]} />
         <NavLink
           base={base}
@@ -80,7 +82,7 @@ export function BottomNav({
           </span>
         </button>
 
-        <NavLink base={base} item={inbox} active={isActive(inbox.segment)} label={nav[inbox.key]} />
+        <NavLink base={base} item={inbox} active={isActive(inbox.segment)} label={nav[inbox.key]} badge={unread} badgeLabel={nav.unreadCount} />
         <NavLink base={base} item={more} active={isActive(more.segment)} label={nav[more.key]} />
       </nav>
 
@@ -99,11 +101,15 @@ function NavLink({
   item,
   active,
   label,
+  badge = 0,
+  badgeLabel = "",
 }: {
   base: string;
   item: NavEntry;
   active: boolean;
   label: string;
+  badge?: number;
+  badgeLabel?: string;
 }) {
   return (
     <Link
@@ -111,8 +117,16 @@ function NavLink({
       className={`${styles.item} ${active ? styles.itemActive : ""}`}
       aria-current={active ? "page" : undefined}
     >
-      <Icon name={item.icon} size={22} />
+      <span className={styles.itemIcon}>
+        <Icon name={item.icon} size={22} />
+        {badge > 0 && (
+          <span className={styles.badge} aria-hidden="true">
+            {unreadLabel(badge)}
+          </span>
+        )}
+      </span>
       <span className={styles.itemLabel}>{label}</span>
+      {badge > 0 && <span className="visually-hidden">, {badgeLabel.replace("{count}", String(badge))}</span>}
     </Link>
   );
 }

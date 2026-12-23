@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { getRequestLocale } from "@/lib/i18n/next";
 import { getMessages, localeMeta } from "@/lib/i18n";
 import { ErrorReporter } from "@/components/layout/ErrorReporter/ErrorReporter";
+import { pickClientMessages } from "@/lib/i18n/clientMessages";
 import { I18nProvider } from "@/lib/i18n/I18nProvider";
 import { getRequestTheme } from "@/lib/theme/next";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
@@ -85,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={locale} dir={dir} data-theme={dataTheme} className={inter.variable} suppressHydrationWarning>
       <body>
-        <I18nProvider locale={locale}>{children}</I18nProvider>
+        <I18nProvider locale={locale} messages={pickClientMessages(getMessages(locale))}>{children}</I18nProvider>
         <ErrorReporter />
         <ServiceWorkerRegistration />
         <EnvironmentBadge />
