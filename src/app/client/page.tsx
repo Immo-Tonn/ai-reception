@@ -5,6 +5,7 @@ import { getRequestLocale } from "@/lib/i18n/next";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { BackLink } from "@/components/ui";
+import { helpTexts } from "@/content/help/texts";
 import styles from "./client.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -50,6 +51,12 @@ export default async function ClientIntroPage() {
           {" · "}
           <Link href="/client/signup" className={styles.promptLink}>
             {client.signupLink}
+          </Link>
+        </p>
+
+        <p className={styles.promptRow}>
+          <Link href="/help/client" className={styles.promptLink}>
+            {helpTexts[locale].link}
           </Link>
         </p>
 

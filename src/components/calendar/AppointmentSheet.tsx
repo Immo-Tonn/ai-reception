@@ -13,6 +13,7 @@ import type {
   Visibility,
 } from "@/features/appointments/types";
 import { SELECTABLE_STATUSES, canTransition, checkInitialStatus, isHistoryCorrection, wallNow, type DeleteBlocker } from "@/features/appointments/statusRules";
+import { useFeatureEnabled } from "@/features/workspace/FeatureFlags";
 import { financialBucketChoices, visibilityChoices } from "@/features/appointments/simpleOptions";
 import { findConflicts, findNextAvailableSlot } from "@/features/appointments/conflicts";
 import { planSeries, SeriesPartialSaveError } from "@/features/appointments/series";
@@ -143,6 +144,7 @@ export function AppointmentSheet({
   const [status, setStatus] = useState<AppointmentStatus>(initialValue?.status ?? "confirmed");
   const [resourceId, setResourceId] = useState<string | null>(initialValue?.resourceId ?? null);
   const [visibility, setVisibility] = useState<Visibility>(initialValue?.visibility ?? "normal");
+  const financeOn = useFeatureEnabled("finance");
   const [financialBucket, setFinancialBucket] = useState<FinancialBucket>(
     initialValue?.financialBucket ?? "main",
   );
@@ -668,6 +670,8 @@ export function AppointmentSheet({
           </div>
         </div>
 
+        {/* Finance is switched off for this product stage: the stored value is kept, only the choice is hidden. */}
+        {financeOn && (
         <div className={styles.section}>
           <span className={styles.sectionLabel}>{messages.financialBucketLabel}</span>
           <span className={styles.sectionHint}>{messages.financialBucketSectionHint}</span>
@@ -690,6 +694,7 @@ export function AppointmentSheet({
           </div>
           <span className={styles.separationNote}>{messages.separationNote}</span>
         </div>
+        )}
 
         {(validationError || saveError) && (
           <div className={styles.warningCard}>

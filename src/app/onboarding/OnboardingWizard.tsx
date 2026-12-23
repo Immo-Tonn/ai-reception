@@ -77,6 +77,7 @@ export function OnboardingWizard({
   locale,
   workspaceSlug,
   bookingUrl,
+  helpLabel,
 }: {
   messages: Messages_;
   copyLabels: { copy: string; copied: string; copyFailed: string };
@@ -84,6 +85,8 @@ export function OnboardingWizard({
   workspaceSlug: string;
   /** Public booking page of this business; null when the app has no public address. */
   bookingUrl: string | null;
+  /** Link to the step-by-step guide, shown on the last step. */
+  helpLabel: string;
 }) {
   const [step, setStep] = useState(0);
   const [industry, setIndustry] = useState<IndustryKey | null>(null);
@@ -260,6 +263,9 @@ export function OnboardingWizard({
                 {messages.readyAddServices}
               </Link>
             )}
+            <Link href="/help/business" className={styles.readyLink}>
+              {helpLabel}
+            </Link>
           </>
         )}
       </div>

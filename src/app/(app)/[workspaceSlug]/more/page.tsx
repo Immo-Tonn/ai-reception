@@ -4,6 +4,7 @@ import { getWorkspaceConfig, isDemoWorkspaceSlug } from "@/features/workspace/re
 import { getMessages, type Messages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
 import { getFeatureFlags } from "@/lib/config/features";
+import { helpTexts } from "@/content/help/texts";
 import styles from "./page.module.css";
 
 const items: { key: keyof Messages["nav"]; icon: IconName; segment: string }[] = [
@@ -53,6 +54,15 @@ export default async function MorePage({
             </span>
           </Link>
         ))}
+        <Link href="/help/business" className={styles.item}>
+          <span className={styles.itemIcon}>
+            <Icon name="help" size={18} />
+          </span>
+          <span className={styles.itemLabel}>{helpTexts[locale].link}</span>
+          <span className={styles.itemChevron}>
+            <Icon name="chevronRight" size={18} />
+          </span>
+        </Link>
       </div>
     </main>
   );

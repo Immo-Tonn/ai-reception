@@ -32,9 +32,11 @@ export type IconName =
   | "user"
   | "eye"
   | "eyeOff"
+  | "help"
   | "alert";
 
 const paths: Record<IconName, string> = {
+  help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2.9-1.2 1.7v.2M12 16.5v.01",
   alert: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 8v5M12 16.5v.01",
   eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
   eyeOff:

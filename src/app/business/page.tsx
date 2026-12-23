@@ -7,6 +7,7 @@ import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { BackLink } from "@/components/ui";
 import { isFeatureEnabled } from "@/lib/config/features";
 import { getSignedInHomeSlug } from "@/server/auth/signedInHome";
+import { helpTexts } from "@/content/help/texts";
 import styles from "../client/client.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -53,6 +54,12 @@ export default async function BusinessIntroPage() {
             </Link>
           </>
         )}
+
+        <p className={styles.promptRow}>
+          <Link href="/help/business" className={styles.promptLink}>
+            {helpTexts[locale].link}
+          </Link>
+        </p>
 
         <p className={styles.promptRow}>
           {business.clientPrompt}{" "}
