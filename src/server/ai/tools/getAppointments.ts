@@ -31,7 +31,7 @@ export function createGetAppointmentsTool(session: Session): AiTool {
   return {
     name: "getAppointments",
     description:
-      "List appointments of the business between two dates (inclusive). Returns date, start time, duration, team member, status, client and service. Some entries are only 'busy' time without details.",
+      "List appointments of the business between two dates (inclusive). Returns id (to move or cancel it), date, start time, duration, team member, status, client and service. Some entries are only 'busy' time without details.",
     inputSchema: getAppointmentsInput,
     async execute(raw) {
       assertCan(session.role, "appointments.view");
@@ -49,6 +49,7 @@ export function createGetAppointmentsTool(session: Session): AiTool {
         a.masked || a.visibility !== "normal"
           ? { date: a.date, time: a.time, durationMinutes: a.durationMinutes, staff: a.staff, busy: true as const }
           : {
+              id: a.id,
               date: a.date,
               time: a.time,
               durationMinutes: a.durationMinutes,

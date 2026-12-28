@@ -21,10 +21,10 @@ beforeEach(() => {
 });
 
 describe("getAppointments tool", () => {
-  it("returns whitelisted fields only — no price, notes, ids or financial data", async () => {
+  it("returns whitelisted fields only (the appointment id is opaque, needed to move or cancel) — no price, notes or financial data", async () => {
     state.appointments = [appt({})];
     const out = (await createGetAppointmentsTool(session("owner")).execute({ from: "2026-12-03" })) as { appointments: Record<string, unknown>[] };
-    expect(Object.keys(out.appointments[0]).sort()).toEqual(["client", "date", "durationMinutes", "service", "staff", "status", "time"]);
+    expect(Object.keys(out.appointments[0]).sort()).toEqual(["client", "date", "durationMinutes", "id", "service", "staff", "status", "time"]);
   });
 
   it("shows private / owner-only / custom and masked appointments as busy time, even to the owner", async () => {

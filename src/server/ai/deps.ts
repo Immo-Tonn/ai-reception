@@ -7,6 +7,7 @@ import { readAiConfig } from "./config";
 import { createOpenAIProvider } from "./openaiProvider";
 import { createAiUsageStore } from "./usage";
 import { buildAssistantTools } from "./tools";
+import { createAiActionStore } from "./actions/store";
 import type { AssistantDeps } from "./assistant.service";
 import type { PublicAssistantDeps } from "./publicAssistant.service";
 import { buildPublicTools } from "./tools/publicTools";
@@ -16,6 +17,7 @@ import { loadPublicCatalog } from "@/server/booking/publicBooking.service";
 /** Production wiring of the assistant. */
 export function productionAssistantDeps(): AssistantDeps {
   const config = readAiConfig();
+  const actionsEnabled = isFeatureEnabled("ai_actions");
   return {
     config,
     featureEnabled: isFeatureEnabled("ai"),
@@ -25,7 +27,8 @@ export function productionAssistantDeps(): AssistantDeps {
     },
     limiter: getRateLimiter(),
     usage: createAiUsageStore(),
-    buildTools: buildAssistantTools,
+    actionsEnabled,
+    buildTools: (session, onCard) => buildAssistantTools(session, actionsEnabled ? { store: createAiActionStore(), onCard } : undefined),
     async context(session) {
       const timeZone = await getWorkspaceTimeZone(session);
       return { today: resolveToday(new Date(), timeZone), timeZone };
