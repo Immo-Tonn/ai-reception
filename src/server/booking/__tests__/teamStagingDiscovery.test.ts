@@ -161,7 +161,7 @@ describe("the four combinations of 'online booking' x 'listed in the directory'"
       }
     };
     walk(root);
-    expect(hits.sort()).toEqual(["components/layout/PublicFooter/PublicFooterView.tsx", "features/notifications/templates/email.ts", "server/validation/businessProfile.schema.ts"]);
+    expect(hits.sort()).toEqual(["components/layout/PublicFooter/PublicFooterView.tsx", "features/notifications/templates/billing.ts", "features/notifications/templates/email.ts", "features/notifications/templates/layout.ts", "server/validation/businessProfile.schema.ts"]);
     for (const h of hits) {
       const lines = readFileSync(path.join(root, h), "utf8").split("\n").filter((l) => /labrity/i.test(l));
       expect(lines.some((l) => /slug|workspace/i.test(l) && !/^\s*(\/\*\*|\*|\/\/)/.test(l))).toBe(false);

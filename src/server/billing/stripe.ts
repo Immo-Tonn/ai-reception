@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import type { BillingPlanId } from "@/features/billing/plans";
 
 /**
@@ -15,8 +15,8 @@ const API_BASE = "https://api.stripe.com/v1";
  */
 export const STRIPE_API_VERSION = "2025-03-31.basil";
 const REQUEST_TIMEOUT_MS = 10_000;
-/** A repeated "choose plan" within this window gets the same Checkout page instead of a second one. */
-const CHECKOUT_IDEMPOTENCY_WINDOW_MS = 60 * 60 * 1000;
+/** Covers simultaneous clicks only; short, because Stripe also replays a failed attempt for the same key. */
+const CHECKOUT_IDEMPOTENCY_WINDOW_MS = 60 * 1000;
 /** Stripe's default: a signed event older than this is treated as a replay. */
 const SIGNATURE_TOLERANCE_SECONDS = 300;
 
@@ -137,6 +137,8 @@ export interface StripeSubscriptionState extends WorkspaceSubscription {
   cancelScheduled: boolean;
   /** Unix seconds when it ends, if Stripe reports it. */
   cancelAt: number | null;
+  /** Unix seconds: end of the period already paid for. */
+  periodEnd: number | null;
   /** `null`: not one of ours (no workspace in its metadata). */
   workspaceId: string | null;
 }
@@ -167,7 +169,51 @@ export async function fetchSubscription(
     workspaceId: subscription.metadata?.workspace_id ?? null,
     cancelScheduled,
     cancelAt: cancelScheduled ? (subscription.cancel_at ?? periodEnd) : null,
+    periodEnd,
     planId: planOfPrice(config, subscription.items.data[0]?.price.id),
+  };
+}
+
+export interface StripeInvoice {
+  subscriptionId: string | null;
+  /** `subscription_create`, `subscription_cycle`, `subscription_update`, ... */
+  reason: string | null;
+  paid: boolean;
+  amountPaid: number;
+  amountDue: number;
+  currency: string;
+  number: string | null;
+  /** Stripe's page of the invoice: view, download, pay. */
+  url: string | null;
+  attempts: number;
+  /** `null`: Stripe will not try again. */
+  nextAttempt: number | null;
+}
+
+export async function fetchInvoice(config: StripeConfig, invoiceId: string, fetchImpl: FetchLike = fetch): Promise<StripeInvoice> {
+  const invoice = await stripeRequest<{
+    status: string | null;
+    billing_reason: string | null;
+    amount_paid: number;
+    amount_due: number;
+    currency: string;
+    number: string | null;
+    hosted_invoice_url: string | null;
+    attempt_count: number;
+    next_payment_attempt: number | null;
+    parent?: { subscription_details?: { subscription?: string | null } | null } | null;
+  }>(config, `/invoices/${encodeURIComponent(invoiceId)}`, {}, "GET", fetchImpl);
+  return {
+    subscriptionId: invoice.parent?.subscription_details?.subscription ?? null,
+    reason: invoice.billing_reason,
+    paid: invoice.status === "paid",
+    amountPaid: invoice.amount_paid,
+    amountDue: invoice.amount_due,
+    currency: invoice.currency,
+    number: invoice.number,
+    url: invoice.hosted_invoice_url,
+    attempts: invoice.attempt_count,
+    nextAttempt: invoice.next_payment_attempt,
   };
 }
 
@@ -182,8 +228,19 @@ export async function setCancelAtPeriodEnd(
 }
 
 export interface StripeEvent {
+  id?: string;
   type: string;
-  data: { object: { id?: string; subscription?: string | null } };
+  data: {
+    object: {
+      id?: string;
+      subscription?: string | null;
+      cancel_at_period_end?: boolean;
+      cancel_at?: number | null;
+      items?: { data?: { price?: { id?: string } }[] };
+    };
+    /** Only on `*.updated`: the old values of what changed. */
+    previous_attributes?: Record<string, unknown>;
+  };
 }
 
 /**
@@ -237,33 +294,112 @@ export async function findOrCreateCustomer(config: StripeConfig, workspaceId: st
   return id;
 }
 
+/** Whether the customer has a current subscription. Unlike search, a list is up to date the moment a payment goes through. */
+async function hasCustomerSubscription(config: StripeConfig, customerId: string, fetchImpl: FetchLike): Promise<boolean> {
+  const { data } = await stripeRequest<{ data: { status: string }[] }>(
+    config,
+    "/subscriptions",
+    { customer: customerId, status: "all", limit: "100" },
+    "GET",
+    fetchImpl,
+  );
+  return data.some((subscription) => OCCUPYING_STATUSES.has(subscription.status));
+}
+
+interface CheckoutSession {
+  id: string;
+  status: "open" | "complete" | "expired";
+  url: string | null;
+  success_url: string | null;
+  metadata?: { price_id?: string } | null;
+}
+
 /**
- * URL of the Stripe-hosted payment page for one plan. The idempotency key
- * makes a double click (or two tabs) within the window return the same page,
- * so only one subscription can be paid for.
+ * URL of the Stripe-hosted payment page for one plan, or `null` when the
+ * workspace already has a subscription. At most one page can be paid at a time:
+ *  - an open page for the same plan is reused, one for another plan is closed;
+ *  - only then is the subscription checked, so nothing can be paid in between;
+ *  - the idempotency key names the previous page, so of two simultaneous
+ *    clicks on different plans Stripe accepts one and refuses the other.
  */
 export async function createCheckoutUrl(
   config: StripeConfig,
   input: { planId: BillingPlanId; workspaceId: string; customerId: string; successUrl: string; cancelUrl: string },
   fetchImpl: FetchLike = fetch,
   now = Date.now(),
-): Promise<string> {
-  const params = {
-    mode: "subscription",
-    customer: input.customerId,
-    "line_items[0][price]": config.prices[input.planId],
-    "line_items[0][quantity]": "1",
-    success_url: input.successUrl,
-    cancel_url: input.cancelUrl,
-    client_reference_id: input.workspaceId,
-    "metadata[workspace_id]": input.workspaceId,
-    "subscription_data[metadata][workspace_id]": input.workspaceId,
-  };
-  // Stripe rejects a reused key with different parameters, so the key covers them all.
+): Promise<string | null> {
+  const price = config.prices[input.planId];
+  const { data: sessions } = await stripeRequest<{ data: CheckoutSession[] }>(
+    config,
+    "/checkout/sessions",
+    { customer: input.customerId, limit: "100" },
+    "GET",
+    fetchImpl,
+  );
+  let reusable: string | null = null;
+  for (const session of sessions.filter((candidate) => candidate.status === "open")) {
+    if (!reusable && session.url && session.metadata?.price_id === price && session.success_url === input.successUrl) {
+      reusable = session.url;
+    } else {
+      // Fails if it is being paid right now: then no second page is opened either.
+      await stripeRequest(config, `/checkout/sessions/${encodeURIComponent(session.id)}/expire`, {}, "POST", fetchImpl);
+    }
+  }
+  if (await hasCustomerSubscription(config, input.customerId, fetchImpl)) return null;
+  if (reusable) return reusable;
+
   const slot = Math.floor(now / CHECKOUT_IDEMPOTENCY_WINDOW_MS);
-  const digest = createHash("sha256").update(JSON.stringify([params, slot])).digest("hex").slice(0, 32);
-  const { url } = await stripeRequest<{ url: string }>(config, "/checkout/sessions", params, "POST", fetchImpl, `checkout-${input.workspaceId}-${digest}`);
+  const { url } = await stripeRequest<{ url: string }>(
+    config,
+    "/checkout/sessions",
+    {
+      mode: "subscription",
+      customer: input.customerId,
+      "line_items[0][price]": price,
+      "line_items[0][quantity]": "1",
+      success_url: input.successUrl,
+      cancel_url: input.cancelUrl,
+      client_reference_id: input.workspaceId,
+      // Name, address and VAT number of the business, so that they appear on its invoices.
+      billing_address_collection: "required",
+      "tax_id_collection[enabled]": "true",
+      "customer_update[name]": "auto",
+      "customer_update[address]": "auto",
+      "metadata[workspace_id]": input.workspaceId,
+      "metadata[price_id]": price,
+      "subscription_data[metadata][workspace_id]": input.workspaceId,
+    },
+    "POST",
+    fetchImpl,
+    `checkout-${input.workspaceId}-${sessions[0]?.id ?? "first"}-${slot}`,
+  );
   return url;
+}
+
+/**
+ * What became of the payment page the owner has just returned from, so the plan
+ * shows at once instead of after the webhook. `null`: not this workspace's page,
+ * not paid, or that subscription has ended since. `"pending"`: still processing.
+ */
+export async function fetchCheckoutResult(
+  config: StripeConfig,
+  sessionId: string,
+  workspaceId: string,
+  fetchImpl: FetchLike = fetch,
+): Promise<StripeSubscriptionState | "pending" | null> {
+  if (!/^cs_[A-Za-z0-9_]{1,200}$/.test(sessionId)) return null;
+  const session = await stripeRequest<{ status: string; client_reference_id: string | null; subscription: string | null }>(
+    config,
+    `/checkout/sessions/${sessionId}`,
+    {},
+    "GET",
+    fetchImpl,
+  );
+  if (session.client_reference_id !== workspaceId || session.status !== "complete") return null;
+  if (!session.subscription) return "pending";
+  const subscription = await fetchSubscription(config, session.subscription, fetchImpl);
+  if (OCCUPYING_STATUSES.has(subscription.status)) return subscription;
+  return subscription.status === "incomplete" ? "pending" : null;
 }
 
 /** URL of the Stripe Customer Portal (change plan, card, invoices, cancel). */

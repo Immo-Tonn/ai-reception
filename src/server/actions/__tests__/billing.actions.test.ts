@@ -76,7 +76,7 @@ describe("startCheckoutAction", () => {
       planId: "pro",
       workspaceId: "w1",
       customerId: "cus_1",
-      successUrl: "https://app.example/biz/settings/billing?status=success",
+      successUrl: "https://app.example/biz/settings/billing?status=success&session_id={CHECKOUT_SESSION_ID}",
     });
   });
 
@@ -84,6 +84,11 @@ describe("startCheckoutAction", () => {
     getCurrentSubscription.mockResolvedValue({ subscriptionId: "sub_1", customerId: "cus_1", planId: "start" });
     expect(await redirectOf(() => startCheckoutAction("biz", "pro"))).toBe("/biz/settings/billing");
     expect(createCheckoutUrl).not.toHaveBeenCalled();
+  });
+
+  it("goes back to the page when Stripe already has a subscription", async () => {
+    createCheckoutUrl.mockResolvedValue(null);
+    expect(await redirectOf(() => startCheckoutAction("biz", "pro"))).toBe("/biz/settings/billing");
   });
 
   it("returns to the page with an error and logs only a code", async () => {

@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import type { NotificationAudience, NotificationEvent, NotificationEventType } from "../types";
+import { mailLink, PROVIDER_URL, renderMailLayout } from "./layout";
 import { escapeHtml, formatBookingDate, interpolate, resolveLocale } from "./shared";
 
 interface EventCopy {
@@ -227,8 +228,8 @@ const copy: Record<Locale, LocaleCopy> = {
   },
 };
 
-/** The provider named in the footer of every LiveTermin e-mail. */
-const PROVIDER_URL = "https://www.labrity.com";
+/** Words every LiveTermin e-mail shares (greeting, footer, help). */
+export const mailLabels = (locale: Locale) => copy[locale].labels;
 
 export interface RenderedEmail {
   subject: string;
@@ -330,62 +331,30 @@ export function renderEmail(event: NotificationEvent): RenderedEmail {
   ].join("\n");
 
   const e = escapeHtml;
-  const link = (href: string, label: string) => `<a href="${e(href)}" style="color:#3a66e0">${e(label)}</a>`;
-  const rowsHtml = rows
-    .map(
-      ([label, value]) =>
-        `<tr><td valign="top" style="padding:8px 12px 8px 0;color:#6e6e6e;width:34%">${e(label)}</td><td valign="top" style="padding:8px 0;font-weight:600;color:#232838">${e(value)}</td></tr>`,
-    )
-    .join("\n");
   const helpHtml =
     audience === "business"
-      ? `<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#474d5e"><b style="color:#232838">${e(labels.help)}</b><br>${e(labels.write)} ${link(PROVIDER_URL, "labrity.com")}</p>`
+      ? `<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#474d5e"><b style="color:#232838">${e(labels.help)}</b><br>${e(labels.write)} ${mailLink(PROVIDER_URL, "labrity.com")}</p>`
       : contacts.length
         ? `<p style="margin:22px 0 0;font-size:15px;line-height:1.7;color:#474d5e"><b style="color:#232838">${e(labels.contacts)}: ${e(p.businessName)}</b>${contacts
-            .map((c) => `<br>${e(c.label)}: ${c.href ? link(c.href, c.value) : e(c.value)}`)
+            .map((c) => `<br>${e(c.label)}: ${c.href ? mailLink(c.href, c.value) : e(c.value)}`)
             .join("")}</p>`
         : "";
 
-  // Same look as the sign-up and password e-mails (supabase/templates/build.py): change both together.
-  const html = `<!doctype html>
-<html lang="${locale}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>${e(subject)}</title>
-<style>@media(max-width:480px){.pad{padding-left:20px!important;padding-right:20px!important}h1{font-size:23px!important}}</style>
-</head>
-<body style="margin:0;padding:24px 12px;background:#f6f5f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e(preview)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e4e2de;border-radius:16px;overflow:hidden">
-<tr><td class="pad" style="padding:30px 32px;border-bottom:1px solid #e4e2de">
-<div style="font-size:22px;font-weight:600;color:#232838">LiveTermin</div>
-<div style="margin-top:4px;font-size:13px;color:#6e6e6e">${e(labels.tagline)}</div></td></tr>
-<tr><td class="pad" style="padding:36px 32px 4px">
-<h1 style="margin:0 0 14px;font-size:27px;line-height:1.25;color:#232838">${e(eventCopy.heading)}</h1>
-<p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#474d5e">${e(intro)}</p>
-<div style="background:#f6f5f2;border-radius:12px;padding:22px;text-align:center">
-<div style="font-size:16px;line-height:1.4;font-weight:600;color:${cancelled ? "#6e6e6e;text-decoration:line-through" : "#232838"}">${e(fullDate)}</div>
-<div style="margin-top:4px;font-size:36px;line-height:1.2;font-weight:700;color:${cancelled ? "#6e6e6e;text-decoration:line-through" : "#232838"}">${e(p.time)}</div>
-${statusLine ? `<div style="margin-top:6px;font-size:13px;color:#6e6e6e">${e(statusLine)}</div>` : ""}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;font-size:15px;line-height:1.5">
-${rowsHtml}
-</table>
-${button ? `<p style="margin:22px 0 0"><a href="${e(button.url)}" style="display:inline-block;background:#232838;color:#f6f5f2;text-decoration:none;padding:16px 34px;border-radius:10px;font-size:16px;font-weight:600">${e(button.label)}</a></p>` : ""}</td></tr>
-<tr><td class="pad" style="padding:24px 32px 30px">
-<div style="background:#f6f5f2;border-radius:12px;padding:18px 20px;font-size:14px;line-height:1.6;color:#474d5e"><b style="color:#232838">${e(labels.next)}</b> ${e(outro)}</div>
-${helpHtml}
-<p style="margin:22px 0 0;font-size:15px;line-height:1.6;color:#474d5e">${e(labels.regards)},<br><b style="color:#232838">${e(sender)}</b></p></td></tr>
-<tr><td class="pad" style="padding:26px 32px 30px;background:#f6f5f2;border-top:1px solid #e4e2de;font-size:13px;line-height:1.8;color:#6e6e6e">
-<b style="color:#232838">LiveTermin</b> — ${e(labels.by)} ${link(PROVIDER_URL, "Labrity")}<br>
-<a href="${PROVIDER_URL}" style="color:#232838">labrity.com</a>
-${p.baseUrl ? `<br><a href="${e(p.baseUrl)}/impressum" style="color:#232838">Impressum</a> · <a href="${e(p.baseUrl)}/datenschutz" style="color:#232838">${e(labels.privacy)}</a>` : ""}
-<br><span style="display:inline-block;margin-top:10px">${e(auto)}</span>
-</td></tr>
-</table>
-</body>
-</html>`;
+  const html = renderMailLayout({
+    locale,
+    subject,
+    preview,
+    heading: eventCopy.heading,
+    intro,
+    highlight: { top: fullDate, main: p.time, note: statusLine, struck: cancelled },
+    rows,
+    button,
+    labels: { ...labels, auto },
+    outro,
+    helpHtml,
+    sender,
+    baseUrl: p.baseUrl,
+  });
 
   return { subject, text, html };
 }

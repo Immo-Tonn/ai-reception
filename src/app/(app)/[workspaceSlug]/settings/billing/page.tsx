@@ -11,7 +11,7 @@ import {
   startCheckoutAction,
 } from "@/server/actions/billing.actions";
 import { getSession } from "@/server/auth/session";
-import { billingErrorCode, fetchSubscription, getStripeConfig, type StripeSubscriptionState, type WorkspaceSubscription } from "@/server/billing/stripe";
+import { billingErrorCode, fetchCheckoutResult, fetchSubscription, getStripeConfig, type StripeSubscriptionState, type WorkspaceSubscription } from "@/server/billing/stripe";
 import { getCurrentSubscription } from "@/server/billing/subscriptions";
 import { can } from "@/server/permissions/roles";
 import { getBusinessProfile } from "@/server/services/businessProfile.service";
@@ -28,9 +28,9 @@ export default async function BillingPage({
   searchParams,
 }: {
   params: Promise<{ workspaceSlug: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; session_id?: string | string[] }>;
 }) {
-  const [{ workspaceSlug }, { status }, locale] = await Promise.all([params, searchParams, getRequestLocale()]);
+  const [{ workspaceSlug }, { status, session_id: checkoutId }, locale] = await Promise.all([params, searchParams, getRequestLocale()]);
   const { billing: m, common, bookingSettings } = getMessages(locale);
 
   const config = getStripeConfig();
@@ -38,6 +38,7 @@ export default async function BillingPage({
   let blockedNotice: string | null = null;
   let subscription: WorkspaceSubscription | null = null;
   let live: StripeSubscriptionState | null = null;
+  let justPaid = false;
 
   if (isDemoWorkspaceSlug(workspaceSlug)) {
     businessName = getWorkspaceConfig(workspaceSlug).name;
@@ -57,7 +58,15 @@ export default async function BillingPage({
     } else {
       try {
         subscription = await getCurrentSubscription(config, session.workspaceId);
-        if (subscription) live = await fetchSubscription(config, subscription.subscriptionId);
+        if (subscription) {
+          live = await fetchSubscription(config, subscription.subscriptionId);
+        } else if (status === "success" && typeof checkoutId === "string") {
+          // Just paid, and the webhook has not arrived yet: ask about this payment directly.
+          const result = await fetchCheckoutResult(config, checkoutId, session.workspaceId);
+          if (result === "pending") blockedNotice = m.successNotice;
+          else subscription = live = result;
+        }
+        justPaid = status === "success" && subscription !== null;
       } catch (error) {
         console.error("[billing]", billingErrorCode(error));
         // Unknown state: selling a plan now could charge the workspace twice.
@@ -67,7 +76,7 @@ export default async function BillingPage({
   }
 
   const statusNotice =
-    status === "success" ? m.successNotice : status === "canceled" ? m.canceledNotice : status === "error" ? m.errorNotice : null;
+    justPaid ? m.successActiveNotice : status === "canceled" ? m.canceledNotice : status === "error" ? m.errorNotice : null;
   const price = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
   const endDate = live?.cancelAt ? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(live.cancelAt * 1000)) : null;
 
@@ -86,6 +95,9 @@ export default async function BillingPage({
 
       {statusNotice && statusNotice !== blockedNotice && <p className={schedulingStyles.notice} role="status">{statusNotice}</p>}
       {blockedNotice && <p className={schedulingStyles.notice} role="status">{blockedNotice}</p>}
+      {live && (live.status === "past_due" || live.status === "unpaid") && (
+        <p className={schedulingStyles.notice} role="alert">{m.paymentFailedNotice.replace("{manage}", m.manage)}</p>
+      )}
       {live?.cancelScheduled && (
         <p className={schedulingStyles.notice} role="status">
           {endDate ? m.cancelScheduledOnNotice.replace("{date}", endDate) : m.cancelScheduledNotice}
@@ -124,6 +136,7 @@ export default async function BillingPage({
         })}
       </div>
 
+      <p className={schedulingStyles.hint}>{m.renewalNote}</p>
       <p className={schedulingStyles.hint}>{m.taxNote}</p>
 
       {subscription && (

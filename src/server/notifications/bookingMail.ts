@@ -80,7 +80,8 @@ async function loadAppointment(db: SupabaseClient, id: string): Promise<Appointm
   return basic.data as AppointmentRow | null;
 }
 
-async function loadOwner(db: SupabaseClient, workspaceId: string): Promise<{ email: string; locale: Locale } | null> {
+/** The owner's address and language. Needs a client that may read the workspace's members. */
+export async function loadOwner(db: SupabaseClient, workspaceId: string): Promise<{ email: string; locale: Locale } | null> {
   const member = await db
     .from("workspace_members")
     .select("profile_id")
