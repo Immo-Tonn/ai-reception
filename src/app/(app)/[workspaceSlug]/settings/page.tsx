@@ -10,6 +10,7 @@ import { signOutAction } from "@/server/actions/auth.actions";
 import { getPublicBaseUrl } from "@/lib/config/publicBaseUrl";
 import { buildBookingDistribution } from "@/features/distribution/urls";
 import { OnlineBookingSection } from "./OnlineBookingSection";
+import { helpTexts } from "@/content/help/texts";
 import styles from "./page.module.css";
 
 export default async function SettingsPage({
@@ -117,6 +118,7 @@ export default async function SettingsPage({
 
         {(
           [
+            ["/help/business", getMessages(locale).nav.howToUse, helpTexts[locale].linkHint],
             ["/impressum", legal.impressumLabel, legal.settingsImpressumDescription],
             ["/datenschutz", legal.datenschutzLabel, legal.settingsDatenschutzDescription],
           ] as const

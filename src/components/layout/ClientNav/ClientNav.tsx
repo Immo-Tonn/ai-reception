@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/ui";
+import { HelpLink } from "@/components/layout/HelpLink/HelpLink";
 import { signOutClientAction } from "@/server/actions/clientAccount.actions";
 import type { Messages } from "@/lib/i18n";
 import styles from "./ClientNav.module.css";
@@ -53,7 +54,7 @@ export function ClientNav({
 
   return (
     <>
-      <nav className={styles.nav} aria-label={client.navLabel}>
+      <nav className={styles.nav} aria-label={client.backToHome}>
         <Link href="/client" className={styles.home}>
           <Icon name="arrowLeft" size={16} strokeWidth={1.8} />
           <span>{client.backToHome}</span>
@@ -65,6 +66,7 @@ export function ClientNav({
             </Link>
           ))}
         </div>
+        <HelpLink href="/help/client" label={client.howToUse} />
         {/* With a Profile page, phones sign out there; the demo view keeps it here. */}
         <div className={profileHref ? styles.signOutWide : undefined}>{signOutButton}</div>
       </nav>

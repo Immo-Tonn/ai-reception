@@ -1,0 +1,268 @@
+.screen {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Same midnight blue as the first screen. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .screen {
+    background: #12141c;
+  }
+}
+
+:root[data-theme="dark"] .screen {
+  background: #12141c;
+}
+
+.topBar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) var(--space-3);
+}
+
+.body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-8);
+}
+
+.title {
+  font-size: clamp(1.5rem, 0.9rem + 3vw, var(--font-size-h1));
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.intro {
+  max-width: 60ch;
+  margin: var(--space-3) 0 var(--space-6);
+  color: var(--text-secondary);
+  line-height: var(--line-height-relaxed);
+}
+
+.topic {
+  margin-bottom: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  scroll-margin-top: var(--space-4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .topic {
+    background: rgba(255, 255, 255, 0.07);
+  }
+}
+
+:root[data-theme="dark"] .topic {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding: var(--space-4) var(--space-5);
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 2px;
+}
+
+.topicTitle {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The two big choices of /help. */
+.choice {
+  max-width: 480px;
+  min-height: 72px;
+  border-radius: var(--radius-lg);
+}
+
+.chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-muted);
+  transition: transform 160ms ease-out;
+}
+
+.topic[open] .chevron {
+  transform: rotate(90deg);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: var(--space-8) var(--space-6);
+  margin: 0;
+  padding: var(--space-2) var(--space-5) var(--space-6);
+  list-style: none;
+}
+
+/* Text and picture share rows, so pictures next to each other start at one height. */
+.step {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  gap: var(--space-4);
+}
+
+.stepText {
+  line-height: 1.5;
+}
+
+.stepNumber {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-muted);
+}
+
+.picture {
+  position: relative;
+  align-self: start;
+  justify-self: center;
+  width: 100%;
+  max-width: 300px;
+  border-radius: 22px;
+  box-shadow: 0 0 0 1px var(--color-border), 0 10px 30px rgba(20, 24, 40, 0.12);
+}
+
+.picture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+/* One fixed colour: the pictures are always light, whatever theme the visitor uses. */
+.ring {
+  position: absolute;
+  box-sizing: content-box;
+  margin: -6px;
+  padding: 3px;
+  border: 3px solid #e5342b;
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.arrow {
+  position: absolute;
+  width: 34px;
+  height: 48px;
+  transform: translate(-50%, 8px);
+  fill: #e5342b;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.arrowAbove {
+  transform: translate(-50%, calc(-100% - 8px)) rotate(180deg);
+}
+
+.exits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.exitPrimary,
+.exitSecondary {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  justify-content: center;
+  max-width: 380px;
+  min-height: 52px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
+
+.exitPrimary {
+  border-color: transparent;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.exitPrimary:focus-visible,
+.exitSecondary:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 2px;
+}
+
+.other {
+  margin-top: var(--space-6);
+  font-size: var(--font-size-small);
+}
+
+.other a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Printing or "Save as PDF" shows every topic, also the closed ones. */
+@media print {
+  .topBar,
+  .exits,
+  .other {
+    display: none;
+  }
+
+  .topic::details-content {
+    display: block;
+    content-visibility: visible;
+    block-size: auto;
+  }
+
+  .step {
+    break-inside: avoid;
+  }
+
+  .picture {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

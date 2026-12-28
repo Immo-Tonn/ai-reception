@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
 import { MeshBackground } from "@/components/layout/MeshBackground/MeshBackground";
+import { HelpLink } from "@/components/layout/HelpLink/HelpLink";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { Icon } from "@/components/ui";
@@ -18,7 +19,7 @@ import styles from "./page.module.css";
  */
 export default async function Home() {
   const locale = await getRequestLocale();
-  const { home } = getMessages(locale);
+  const { home, nav } = getMessages(locale);
   const homeSlug = await getSignedInHomeSlug();
 
   return (
@@ -49,6 +50,9 @@ export default async function Home() {
           </Link>
         </div>
 
+        <div className={styles.help}>
+          <HelpLink href="/help" label={nav.howToUse} hint={home.helpHint} />
+        </div>
       </div>
       <PublicFooter />
     </main>

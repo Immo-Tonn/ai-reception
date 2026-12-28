@@ -35,7 +35,7 @@ export default async function WorkspaceOnboardingPage({
   if (failure === "missing") notFound();
 
   const locale = await getRequestLocale();
-  const { onboarding, settings } = getMessages(locale);
+  const { onboarding, settings, nav } = getMessages(locale);
   const { copy, copied, copyFailed } = settings.onlineBooking;
   const { baseUrl } = getPublicBaseUrl((await headers()).get("host"));
   return (
@@ -44,6 +44,7 @@ export default async function WorkspaceOnboardingPage({
       copyLabels={{ copy, copied, copyFailed }}
       locale={locale}
       workspaceSlug={workspaceSlug}
+      helpLabel={nav.howToUse}
       bookingUrl={baseUrl ? buildBookingDistribution(baseUrl, workspaceSlug).bookingUrl : null}
     />
   );

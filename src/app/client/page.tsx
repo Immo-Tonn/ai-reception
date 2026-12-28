@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
+import { HelpLink } from "@/components/layout/HelpLink/HelpLink";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { BackLink } from "@/components/ui";
@@ -52,6 +53,10 @@ export default async function ClientIntroPage() {
             {client.signupLink}
           </Link>
         </p>
+
+        <div className={styles.helpRow}>
+          <HelpLink href="/help/client" label={client.howToUse} />
+        </div>
 
         <p className={styles.promptRow}>
           {client.businessPrompt}{" "}

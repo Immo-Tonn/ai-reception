@@ -53,6 +53,15 @@ export default async function MorePage({
             </span>
           </Link>
         ))}
+        <Link href="/help/business" className={styles.item}>
+          <span className={styles.itemIcon}>
+            <Icon name="help" size={18} />
+          </span>
+          <span className={styles.itemLabel}>{nav.howToUse}</span>
+          <span className={styles.itemChevron}>
+            <Icon name="chevronRight" size={18} />
+          </span>
+        </Link>
       </div>
     </main>
   );

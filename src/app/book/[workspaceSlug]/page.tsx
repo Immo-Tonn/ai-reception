@@ -4,6 +4,7 @@ import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
 import { loadPublicPageData } from "@/server/booking/pageData";
 import { LanguageSwitcher } from "@/components/ui";
+import { HelpLink } from "@/components/layout/HelpLink/HelpLink";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getCurrentUserSafe } from "@/server/auth/supabaseBusinessAuth";
@@ -67,8 +68,13 @@ export default async function PublicBookingPage({
         staffList={staff}
         backToBusinessesHref={cameFromList ? "/client/book" : null}
         calendarConnected={calendarConnected}
-        // One compact header row: language only (the theme follows the device).
-        headerActions={<LanguageSwitcher currentLocale={locale} />}
+        // Guide and language only (the theme follows the device).
+        headerActions={
+          <>
+            <HelpLink href="/help/client" label={client.howToUse} newTab />
+            <LanguageSwitcher currentLocale={locale} />
+          </>
+        }
       />
       {assistantEnabled && <PublicAssistant workspaceSlug={workspaceSlug} locale={locale} messages={publicAssistant} />}
       <PublicFooter />

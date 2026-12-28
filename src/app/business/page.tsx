@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getMessages } from "@/lib/i18n";
 import { getRequestLocale } from "@/lib/i18n/next";
+import { HelpLink } from "@/components/layout/HelpLink/HelpLink";
 import { Preferences } from "@/components/layout/Preferences/Preferences";
 import { PublicFooter } from "@/components/layout/PublicFooter/PublicFooter";
 import { BackLink } from "@/components/ui";
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function BusinessIntroPage() {
   const locale = await getRequestLocale();
-  const { business, home } = getMessages(locale);
+  const { business, home, nav } = getMessages(locale);
   const homeSlug = await getSignedInHomeSlug();
 
   return (
@@ -53,6 +54,10 @@ export default async function BusinessIntroPage() {
             </Link>
           </>
         )}
+
+        <div className={styles.helpRow}>
+          <HelpLink href="/help/business" label={nav.howToUse} />
+        </div>
 
         <p className={styles.promptRow}>
           {business.clientPrompt}{" "}
