@@ -39,7 +39,7 @@ const codeOf = (p: Promise<unknown>) => p.then(() => "ok", (e) => (e instanceof 
 describe("askAssistant — gates", () => {
   it("answers and records token usage (no text) for the session's workspace and user", async () => {
     const { deps, calls, recorded } = makeDeps();
-    expect(await askAssistant(session, { messages: [userMsg("hi")] }, deps)).toEqual({ reply: "Hello" });
+    expect(await askAssistant(session, { messages: [userMsg("hi")] }, deps)).toEqual({ reply: "Hello", actions: [] });
     expect(calls[0].maxOutputTokens).toBe(MAX_OUTPUT_TOKENS);
     expect(calls[0].maxSteps).toBe(MAX_TOOL_STEPS);
     expect(MAX_OUTPUT_TOKENS).toBe(600);
@@ -184,5 +184,25 @@ describe("system prompt", () => {
   it("names the team member stored as \"You\" in the answer's language", () => {
     const p = buildSystemPrompt({ today: "2026-12-02", timeZone: null });
     expect(p).toMatch(/team member "You".*"Sie".*"Вы".*"Ви"/i);
+  });
+});
+
+describe("askAssistant — confirmation cards", () => {
+  it("returns the cards the proposal tools made and allows more tool steps only when actions are on", async () => {
+    const card = { id: "x", kind: "cancel_appointment", expiresAt: "2099-01-01T00:00:00Z", client: "A", service: "S", staff: "E", date: "2026-12-03", time: "10:00" } as const;
+    const { deps, calls } = makeDeps({
+      actionsEnabled: true,
+      buildTools: (_s, onCard) => {
+        onCard(card);
+        return [];
+      },
+    });
+    expect(await askAssistant(session, { messages: [userMsg("cancel Anna")] }, deps)).toEqual({ reply: "Hello", actions: [card] });
+    expect(calls[0].maxSteps).toBeGreaterThan(MAX_TOOL_STEPS);
+    expect(calls[0].instructions).toMatch(/Confirm/);
+    const off = makeDeps();
+    await askAssistant(session, { messages: [userMsg("hi")] }, off.deps);
+    expect(off.calls[0].maxSteps).toBe(MAX_TOOL_STEPS);
+    expect(off.calls[0].instructions).toMatch(/read-only/);
   });
 });

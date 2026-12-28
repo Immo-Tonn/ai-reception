@@ -6,8 +6,8 @@ import { askAssistant, AiError, type AiErrorCode } from "@/server/ai/assistant.s
 import { productionAssistantDeps } from "@/server/ai/deps";
 
 /**
- * POST — one turn of the read-only AI assistant. Body: { messages: [{role, content}] }.
- * Answers { reply }. The workspace and the role come from the session only. Never
+ * POST — one turn of the AI assistant (it looks things up and may PROPOSE changes). Body: { messages: [{role, content}] }.
+ * Answers { reply, actions } (actions = confirmation cards the assistant proposed; nothing is changed until the user confirms one). The workspace and the role come from the session only. Never
  * cached, nothing of the conversation is stored or logged. Demo workspaces, the
  * accountant role and a switched-off assistant never reach the model.
  */
@@ -63,8 +63,8 @@ export async function POST(request: NextRequest, ctx: { params: Promise<{ worksp
   }
   try {
     const session = await getSession(workspaceSlug);
-    const { reply } = await askAssistant(session, body, productionAssistantDeps());
-    return NextResponse.json({ reply }, { headers: PRIVATE_HEADERS });
+    const { reply, actions } = await askAssistant(session, body, productionAssistantDeps());
+    return NextResponse.json({ reply, actions }, { headers: PRIVATE_HEADERS });
   } catch (error) {
     if (error instanceof AiError) {
       const code: AiErrorCode = error.code;

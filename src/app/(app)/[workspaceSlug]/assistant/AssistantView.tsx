@@ -5,6 +5,9 @@ import { useState, type FormEvent } from "react";
 import { Button, Icon } from "@/components/ui";
 import { buildChatHistory } from "@/features/assistant/chatHistory";
 import type { Messages } from "@/lib/i18n";
+import { formatDate } from "@/lib/i18n/format";
+import { useI18n } from "@/lib/i18n/I18nProvider";
+import type { ActionCard } from "@/server/ai/actions/types";
 import styles from "./page.module.css";
 import { newLocalId } from "@/lib/browser";
 
@@ -25,7 +28,16 @@ interface ActionMessage {
   role: "assistant";
 }
 
-type ThreadMessage = TextMessage | ActionMessage;
+/** A real proposal of the assistant: nothing is changed until the user presses Confirm. */
+interface CardMessage {
+  kind: "card";
+  id: string;
+  card: ActionCard;
+}
+
+type ThreadMessage = TextMessage | ActionMessage | CardMessage;
+
+type CardState = "idle" | "working" | "done" | "rejected" | "gone" | "slot_taken" | "outside_hours" | "forbidden" | "not_found" | "not_allowed" | "error";
 
 export function AssistantView({
   workspaceSlug,
@@ -37,6 +49,8 @@ export function AssistantView({
   mode: AssistantMode;
 }) {
   const router = useRouter();
+  const { locale } = useI18n();
+  const [cardStates, setCardStates] = useState<Record<string, CardState>>({});
   const [thread, setThread] = useState<ThreadMessage[]>([
     { kind: "text", id: "intro", role: "assistant", text: messages.subtitle },
   ]);
@@ -72,11 +86,15 @@ export function AssistantView({
         body: JSON.stringify({ messages: history }),
       });
       if (response.ok) {
-        const data = (await response.json()) as { reply?: string };
+        const data = (await response.json()) as { reply?: string; actions?: ActionCard[] };
         const reply = typeof data.reply === "string" && data.reply.trim() ? data.reply : null;
+        const cards: CardMessage[] = Array.isArray(data.actions)
+          ? data.actions.map((card) => ({ kind: "card", id: `card-${card.id}`, card }))
+          : [];
         setThread((current) => [
           ...current,
           reply ? { kind: "text", id: newLocalId("assistant"), role: "assistant", text: reply } : notice(messages.errorGeneric),
+          ...cards,
         ]);
       } else if (response.status === 429) {
         const retry = Number(response.headers.get("Retry-After"));
@@ -92,6 +110,30 @@ export function AssistantView({
     } finally {
       setPending(false);
     }
+  }
+
+  async function answerCard(card: ActionCard, decision: "confirm" | "reject") {
+    if ((cardStates[card.id] ?? "idle") !== "idle") return;
+    setCardStates((c) => ({ ...c, [card.id]: "working" }));
+    let next: CardState = "error";
+    try {
+      const response = await fetch(`/api/workspaces/${encodeURIComponent(workspaceSlug)}/ai/actions/${encodeURIComponent(card.id)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision }),
+      });
+      if (response.ok) {
+        const data = (await response.json()) as { status?: string; reason?: string };
+        if (data.status === "done") next = "done";
+        else if (data.status === "rejected") next = "rejected";
+        else if (data.status === "gone") next = "gone";
+        else if (data.status === "failed") next = (["slot_taken", "outside_hours", "forbidden", "not_found", "not_allowed"].includes(data.reason ?? "") ? data.reason : "error") as CardState;
+      }
+    } catch {
+      /* stays "error": nothing was confirmed */
+    }
+    setCardStates((c) => ({ ...c, [card.id]: next }));
+    if (next === "done") router.refresh();
   }
 
   function send(text: string) {
@@ -195,6 +237,53 @@ export function AssistantView({
                       {messages.actionEdit}
                     </Button>
                   </div>
+                </div>
+              </div>
+            );
+          }
+
+          if (message.kind === "card") {
+            const { card } = message;
+            const state = cardStates[card.id] ?? "idle";
+            const day = (iso: string) => formatDate(new Date(`${iso}T00:00:00`), locale, { weekday: "short", day: "numeric", month: "short" });
+            const title = card.kind === "create_appointment" ? messages.cardBook : card.kind === "move_appointment" ? messages.cardMove : messages.cardCancel;
+            const outcome: Partial<Record<CardState, string>> = {
+              done: messages.cardDone,
+              rejected: messages.cardRejected,
+              gone: messages.cardGone,
+              slot_taken: messages.cardSlotTaken,
+              outside_hours: messages.cardOutsideHours,
+              forbidden: messages.cardForbidden,
+              not_found: messages.cardNotFound,
+              not_allowed: messages.cardNotAllowed,
+              error: messages.cardError,
+            };
+            return (
+              <div key={message.id} className={styles.bubbleRow}>
+                <div className={styles.actionCard}>
+                  <div className={styles.actionCardHeader}>{title}</div>
+                  <div className={styles.actionCardBody}>
+                    <div className={styles.actionCardTitle}>{card.client}</div>
+                    <div className={styles.actionCardMeta}>
+                      {card.service} · {messages.cardWith.replace("{staff}", card.staff)}
+                    </div>
+                    <div className={styles.actionCardMeta}>
+                      {card.fromDate && card.fromTime ? `${messages.cardNow}: ${day(card.fromDate)} ${card.fromTime} → ` : ""}
+                      {day(card.date)} {card.time}
+                    </div>
+                  </div>
+                  {state === "idle" || state === "working" ? (
+                    <div className={styles.actionCardActions}>
+                      <Button size="sm" onClick={() => void answerCard(card, "confirm")} disabled={state === "working"}>
+                        {state === "working" ? messages.cardWorking : messages.cardConfirm}
+                      </Button>
+                      <Button size="sm" variant="secondary" onClick={() => void answerCard(card, "reject")} disabled={state === "working"}>
+                        {messages.cardReject}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className={styles.actionCardMeta} role="status">{outcome[state]}</div>
+                  )}
                 </div>
               </div>
             );

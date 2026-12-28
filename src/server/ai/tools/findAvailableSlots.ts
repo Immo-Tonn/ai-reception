@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Session } from "@/server/auth/session";
 import { assertCan } from "@/server/permissions/roles";
-import { computeSlotsFor, type ExternalBusyInput } from "@/features/appointments/availability";
+import { computeSlotsFor, type AvailableSlot, type ExternalBusyInput } from "@/features/appointments/availability";
 import { isDemoWorkspaceSlug } from "@/features/workspace/registry";
 import { addDays, nowAsWallClock, wallToInstant } from "@/lib/time/zonedTime";
 import { getExternalBusyLoader } from "@/server/externalCalendar/deps";
@@ -15,6 +15,9 @@ import {
   getServerStaffRepository,
 } from "@/server/repository/registry";
 import { getWorkspaceTimeZone } from "@/server/services/finance.service";
+import type { ServiceDefinition } from "@/features/services/types";
+import type { StaffMember } from "@/features/staff/types";
+import type { ResourceDefinition } from "@/features/resources/types";
 import type { AiTool } from "../provider";
 
 export const findAvailableSlotsInput = z.object({
@@ -64,27 +67,9 @@ export function createFindAvailableSlotsTool(session: Session): AiTool {
         staffId = person.id;
       }
 
-      const tz = await getWorkspaceTimeZone(session);
-      if (!tz && !isDemoWorkspaceSlug(wid)) return { error: "timezone_unknown" };
-
-      const [existing, scheduling, external] = await Promise.all([
-        getServerAppointmentsRepository(wid).list(),
-        getServerScheduling(wid),
-        externalBusy(session, input.date, tz, activeStaff),
-      ]);
-
-      const slots = computeSlotsFor({
-        serviceId: service.id,
-        staffId,
-        services,
-        staff,
-        resources,
-        existingAppointments: existing,
-        workingHours: scheduling.workingHours,
-        date: input.date,
-        notBefore: tz ? nowAsWallClock(new Date(), tz) : undefined,
-        ...external,
-      }).sort((a, b) => a.time.localeCompare(b.time) || a.staffName.localeCompare(b.staffName));
+      const day = await computeDaySlots(session, { date: input.date, service, staffId, services, staff, resources, activeStaff });
+      if ("error" in day) return { error: day.error };
+      const slots = day.slots;
 
       // Never cut this list: the model reads the last time it gets as the end of the
       // free day. Grouping by person keeps it small (each name is sent once).
@@ -103,6 +88,48 @@ export function createFindAvailableSlotsTool(session: Session): AiTool {
       };
     },
   };
+}
+
+interface DaySlotsParams {
+  date: string;
+  service: ServiceDefinition;
+  staffId: string | null;
+  services: ServiceDefinition[];
+  staff: StaffMember[];
+  resources: ResourceDefinition[];
+  activeStaff: StaffMember[];
+  /** An appointment that is being moved: its current time must not block its own new time. */
+  ignoreAppointmentId?: string;
+}
+
+/** Free slots of one day from the shared engine (also used to check a proposed booking or move). */
+export async function computeDaySlots(
+  session: Session,
+  p: DaySlotsParams,
+): Promise<{ slots: AvailableSlot[] } | { error: "timezone_unknown" }> {
+  const wid = session.workspaceId;
+  const tz = await getWorkspaceTimeZone(session);
+  if (!tz && !isDemoWorkspaceSlug(wid)) return { error: "timezone_unknown" };
+
+  const [existing, scheduling, external] = await Promise.all([
+    getServerAppointmentsRepository(wid).list(),
+    getServerScheduling(wid),
+    externalBusy(session, p.date, tz, p.activeStaff),
+  ]);
+
+  const slots = computeSlotsFor({
+    serviceId: p.service.id,
+    staffId: p.staffId,
+    services: p.services,
+    staff: p.staff,
+    resources: p.resources,
+    existingAppointments: p.ignoreAppointmentId ? existing.filter((a) => a.id !== p.ignoreAppointmentId) : existing,
+    workingHours: scheduling.workingHours,
+    date: p.date,
+    notBefore: tz ? nowAsWallClock(new Date(), tz) : undefined,
+    ...external,
+  }).sort((a, b) => a.time.localeCompare(b.time) || a.staffName.localeCompare(b.staffName));
+  return { slots };
 }
 
 /** Busy time from connected external calendars (browse freshness). If it cannot be read, nobody is offered. */

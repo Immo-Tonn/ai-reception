@@ -243,9 +243,15 @@ async function writeOrConflict<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Who initiated the change, for the audit log. The AI assistant passes "assistant" after the user pressed Confirm. */
+export interface ChangeOptions {
+  source?: "user" | "assistant";
+}
+
 export async function createAppointment(
   session: Session,
   input: CreateAppointmentInput,
+  options: ChangeOptions = {},
 ): Promise<Appointment> {
   assertCan(session.role, "appointments.create");
   const data = createAppointmentSchema.parse(input);
@@ -282,7 +288,7 @@ export async function createAppointment(
     entityType: "appointment",
     entityId: appointment.id,
     summary: `${appointment.service} · ${appointment.date} ${appointment.time}`,
-    source: "user",
+    source: options.source ?? "user",
   });
 
   mailClientAboutChange(session, null, appointment);
@@ -355,6 +361,7 @@ export async function updateAppointment(
 export async function moveAppointment(
   session: Session,
   input: MoveAppointmentInput,
+  options: ChangeOptions = {},
 ): Promise<Appointment | undefined> {
   assertCan(session.role, "appointments.edit");
   const { id, date, time } = moveAppointmentSchema.parse(input);
@@ -376,7 +383,7 @@ export async function moveAppointment(
     entityType: "appointment",
     entityId: id,
     summary: `${before.time} → ${time} (${date})`,
-    source: "user",
+    source: options.source ?? "user",
   });
 
   mailClientAboutChange(session, before, updated);
@@ -386,6 +393,7 @@ export async function moveAppointment(
 export async function cancelAppointment(
   session: Session,
   id: string,
+  options: ChangeOptions = {},
 ): Promise<Appointment | undefined> {
   assertCan(session.role, "appointments.cancel");
   const repo = getServerAppointmentsRepository(session.workspaceId);
@@ -401,7 +409,7 @@ export async function cancelAppointment(
     entityType: "appointment",
     entityId: id,
     summary: `${before.service} · ${before.date} ${before.time}`,
-    source: "user",
+    source: options.source ?? "user",
   });
 
   mailClientAboutChange(session, before, updated);
