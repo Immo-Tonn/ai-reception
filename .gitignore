@@ -44,3 +44,6 @@ next-env.d.ts
 # graphify — local project-map tool state, never committed (build/cache
 # artifacts, not product code); ask before committing anything under here
 /.graphify/
+
+# Local review screenshots and PDFs (not part of the site)
+/shots/
